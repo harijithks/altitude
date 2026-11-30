@@ -579,8 +579,8 @@ function attV(){
     const s=!has?'':(q.rec>0&&q.bal<=0.5?'s-ok':q.rec>0?'s-pa':(!q.estimate&&q.bal>0.5?'s-pe':''));
     return `<button class="${s} ${k==ym?'on':''}" data-a="amset" data-v="${k}">${MN[i]}</button>`}).join('');
   const bad=c.rec>0&&c.bal<=0.5?['ok','Settled']:c.rec>0?['wa','Partly paid']:c.estimate?['ac','Attendance not marked']:c.net<=0?['','Nothing due']:['er','Payment pending'];
-  const ben=a.ben.map(b=>({...b,t:'ben',tag:b.k=='att'?'Attendance-linked':'Fixed'})).concat(a.ded.map(b=>({...b,t:'ded',tag:'Deduction'})));
-  const items=ben.length?ben.map(x=>`<div class="fl"><span><b>${esc(x.name)}</b> <small style="color:var(--mu)">${x.tag}</small></span><b>${x.t=='ded'?'−':''}${inr(x.amt)}</b><button class="ic" data-a="adel" data-id="${r.id}" data-t="${x.t}" data-x="${x.id}" aria-label="Remove">${ic('x',15)}</button></div>`).join(''):'<div class="sub" style="margin-top:8px">Add HRA, travel, PF, ESI or other items. Fixed items are paid in full; attendance-linked items are prorated.</div>';
+  const ben=a.ben.map(b=>({...b,t:'ben',tag:b.k=='att'?'Monthly, prorated':b.k=='day'?'Per present day':'Fixed monthly'})).concat(a.ded.map(b=>({...b,t:'ded',tag:'Deduction'})));
+  const items=ben.length?ben.map(x=>`<div class="fl"><span><b>${esc(x.name)}</b> <small style="color:var(--mu)">${x.tag}</small></span><b>${x.t=='ded'?'−':''}${inr(x.amt)}${x.k=='day'?' per day':''}</b><button class="ic" data-a="adel" data-id="${r.id}" data-t="${x.t}" data-x="${x.id}" aria-label="Remove">${ic('x',15)}</button></div>`).join(''):'<div class="sub" style="margin-top:8px">Add HRA, travel, PF, ESI or other items. Fixed items are paid in full; attendance-linked items are prorated.</div>';
   const hist=[...a.set].sort((x,y)=>y.date.localeCompare(x.date));
   const histHtml=hist.length?hist.map(x=>`<div class="fl"><span>${fd(x.date)} · <b>${mlabel(x.ym)}</b> · ${esc(x.mode)}${x.note?' · '+esc(x.note):''}</span><b>${inr(x.amt)}</b><button class="ic" data-a="adel" data-id="${r.id}" data-t="set" data-x="${x.id}" aria-label="Remove">${ic('x',15)}</button></div>`).join(''):'<div class="sub" style="margin-top:8px">No payments recorded yet.</div>';
   const totRec=a.set.reduce((s,x)=>s+(+x.amt||0),0);
@@ -841,7 +841,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-11-24.2';
+const APP_VER='2026-11-24.3';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -1744,6 +1744,43 @@ H.attcsv=()=>{const r=R(U.ar);if(!r)return;const ym=U.am,a=AT(r),n=dim(ym),q=v=>
  const c=monthStats(r,ym);rows.push([]);
  rows.push(['Summary','',`Present ${c.cnt.P} · Half ${c.cnt.H} · Absent ${c.cnt.A} · Leave/holiday ${c.cnt.L+c.cnt.HD}`,'','']);
  save2(`attendance-${String(r.org).replace(/\W+/g,'_')}-${ym}.csv`,rows.map(x=>x.map(q).join(',')).join('\n'))};
+/* ===== Per-present-day benefits, benefit type picker, salary statement ===== */
+function dayPresentEq(r,ym){const c=monthStats(r,ym).cnt;return c.P+0.5*c.H}
+const _calcPay2=calcPay;
+calcPay=(r,ym)=>{const c=_calcPay2(r,ym),a=AT(r);
+ const dayRaw=a.ben.filter(b=>b.k==='day').reduce((sum,b)=>sum+(+b.amt||0),0);
+ if(!dayRaw)return c;
+ const dayPay=dayRaw*dayPresentEq(r,ym);
+ c.fx-=dayRaw;c.dayPay=dayPay;
+ c.gross=c.gross-dayRaw+dayPay;
+ c.net=Math.max(0,c.gross-c.ded);c.bal=c.net-c.rec;return c};
+H.aitem=t=>modal(`<h3>Add benefit or deduction</h3><form data-s="aitem" data-id="${t.dataset.id}">
+<label class="l">Type</label><select class="in" name="kind">
+<option value="day">Per present day: amount for each day you are present</option>
+<option value="fixed">Fixed monthly: same amount every month</option>
+<option value="att">Monthly total, prorated by attendance</option>
+<option value="ded">Deduction (PF, ESI, TDS, other)</option></select>
+<label class="l">Name *</label><input class="in" name="name" required placeholder="e.g. Daily allowance, HRA">
+<label class="l">Amount (₹) *</label><input class="in" name="amt" type="number" min="0" step="0.01" required>
+<p class="sub" style="margin-top:8px;font-size:12px">For "Per present day", enter the amount for one full day. A half day counts as half. Leave days and absences earn nothing.</p>
+<div class="r2" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn gh" data-a="mx">Cancel</button><button class="btn">Save</button></div></form>`);
+H.stmt=()=>{const r=R(U.ar),ym=U.am;if(!r)return;const c=calcPay(r,ym);
+ const row=(k,v,b)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--bd);${b?'font-weight:800':''}"><span>${k}</span><b>${v}</b></div>`;
+ modal(`<h3>Salary statement · ${mlabel(ym)}</h3><p class="sub">${esc(r.org)} · ${esc(r.title)}</p><div style="margin-top:10px">
+${row('Basic (prorated)',inr(c.basic*c.fac))}
+${row('Monthly allowances, prorated',inr(c.at*c.fac))}
+${row('Per-present-day benefits ('+dayPresentEq(r,ym)+' days)',inr(c.dayPay||0))}
+${row('Fixed benefits',inr(c.fx))}
+${row('Overtime',inr(c.ot||0))}
+${row('Gross',inr(c.gross),1)}
+${row('Deductions','−'+inr(c.ded))}
+${row('Net payable',inr(c.net),1)}
+${row('Received',inr(c.rec))}
+${row('Balance',inr(c.bal),1)}
+</div>${c.estimate?'<p class="sub" style="margin-top:8px;font-size:12px">No attendance is marked for this month, so this is an estimate.</p>':''}
+<div class="r2" style="justify-content:flex-end;margin-top:14px"><button class="btn gh" data-a="mx">Close</button><button class="btn" data-a="printres">Print or save as PDF</button></div>`)};
+const _attV6=attV;
+attV=function(){return _attV6()+`<div class="r2" style="justify-content:center;margin-top:10px"><button class="btn sm" data-a="stmt">Salary statement</button></div>`};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
