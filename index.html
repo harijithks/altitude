@@ -841,7 +841,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-11-24.3';
+const APP_VER='2026-11-27.1';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -1781,6 +1781,27 @@ ${row('Balance',inr(c.bal),1)}
 <div class="r2" style="justify-content:flex-end;margin-top:14px"><button class="btn gh" data-a="mx">Close</button><button class="btn" data-a="printres">Print or save as PDF</button></div>`)};
 const _attV6=attV;
 attV=function(){return _attV6()+`<div class="r2" style="justify-content:center;margin-top:10px"><button class="btn sm" data-a="stmt">Salary statement</button></div>`};
+/* ===== Pay card: full calculation shown row by row, so every total can be traced ===== */
+function paintPayDetail(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
+ const ym=U.am,c=calcPay(r,ym),st=c.st,net=document.querySelector('#app .net');if(!net)return;
+ const pct=Math.round((c.fac||0)*100),pdays=dayPresentEq(r,ym);
+ const sub=net.nextElementSibling;
+ if(sub)sub.textContent=c.estimate?'Estimate: no attendance marked yet, full salary assumed':'Paid '+st.paid+' of '+st.wd+' working days · factor '+pct+'% · present-day equivalent '+pdays;
+ const card=net.closest('.card'),pay=card&&card.querySelector('.pay');if(!pay)return;
+ const rows=[
+  ['Basic (prorated)',c.basic*c.fac],
+  ['Monthly allowances (prorated)',c.at*c.fac],
+  ['Per-present-day benefits ('+pdays+' days)',c.dayPay||0],
+  ['Fixed benefits',c.fx],
+  ['Overtime',c.ot||0],
+  ['Gross',c.gross,1],
+  ['Deductions',-c.ded],
+  ['Net payable',c.net,1],
+  ['Received',c.rec],
+  ['Balance',c.bal,1]];
+ pay.innerHTML=rows.map(([k,v,b])=>`<div style="${b?'font-weight:800':''}"><span>${k}</span><b style="${k==='Balance'&&c.bal>0.5?'color:var(--er)':''}">${v<0?'−':''}${inr(Math.abs(v))}</b></div>`).join('');
+}
+const _render10=render;render=function(){_render10();paintPayDetail()};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
