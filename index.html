@@ -419,6 +419,54 @@ button.kempty{width:100%;background:none;color:var(--ac);font-weight:700;cursor:
 @media (min-width:900px){.mbtn{display:none!important}}
 .mnav{margin-top:4px}
 @media (max-width:560px){.mstats{grid-template-columns:1fr 1fr}.mhero h2{font-size:24px}.mt-tl{padding-left:40px}.mt-dot{left:-40px;width:36px;height:36px;font-size:18px}.mt-tl::before{left:16px}}
+/* ===== Milestones v2: time slider, living dot canvas, photos, birthdays ===== */
+body.mile-view .fab{display:none!important}
+.mh-title{font-weight:900;font-size:18px;margin:20px 0 8px;letter-spacing:-.01em}
+.mslide-wrap{position:relative;border-radius:28px;overflow:hidden;border:1px solid var(--bd);background:var(--cd);margin:14px 0 6px;box-shadow:0 20px 50px -28px rgba(99,102,241,.5)}
+#mcanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.mribbon{display:flex;gap:8px;overflow-x:auto;padding:14px 14px 0;position:relative;z-index:1;scrollbar-width:none}
+.mribbon::-webkit-scrollbar{display:none}
+.mrib{flex:0 0 auto;border:1px solid var(--bd);background:var(--in);color:var(--tx);font-weight:800;font-size:13px;border-radius:999px;padding:7px 14px;cursor:pointer}
+.mrib:hover{background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;border-color:transparent}
+.mslide{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 14px 20px;position:relative;z-index:1;scrollbar-width:none}
+.mslide::-webkit-scrollbar{display:none}
+.mcard{position:relative;flex:0 0 min(82vw,330px);scroll-snap-align:center;border-radius:26px;padding:18px;color:#fff;background:linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c) 45%,#0b1020));box-shadow:0 20px 44px -18px var(--c);overflow:hidden;animation:mfade .6s both;transition:transform .35s}
+.mcard::before{content:"";position:absolute;width:180px;height:180px;right:-60px;top:-60px;border-radius:50%;background:rgba(255,255,255,.14)}
+.mcard-date{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.1em;opacity:.9}
+.mcard-top{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.mcard-e{font-size:40px;animation:mfloat 3.4s ease-in-out infinite}
+.mcard-cat{font-size:11px;font-weight:800;background:rgba(255,255,255,.2);border-radius:999px;padding:5px 10px}
+.mcard h3{margin:12px 0 6px;font-size:22px;font-weight:900;line-height:1.2;text-shadow:0 4px 14px rgba(0,0,0,.25)}
+.mcard p{margin:0;font-size:14px;opacity:.93;line-height:1.5}
+.mcard-pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.mcard-pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.35)}
+.mcard-nopics{margin-top:14px;font-size:12px;font-weight:700;opacity:.8;border:1px dashed rgba(255,255,255,.5);border-radius:14px;padding:12px;text-align:center}
+.mcard-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:800;font-size:12px;position:relative;z-index:2}
+.mcard .mt-fav{position:relative;z-index:2;filter:none;opacity:1;color:#fff}
+.mcard .mt-fav:not(.on){opacity:.5}
+.mcard-open{position:absolute;inset:0;background:transparent;border:0;z-index:1;cursor:pointer}
+.mcard:hover{transform:translateY(-4px)}
+.mcoming{display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:22px;padding:14px 16px;margin-bottom:14px;background:linear-gradient(135deg,rgba(251,113,133,.16),rgba(99,102,241,.12));border:1px solid rgba(251,113,133,.35)}
+.mcoming-list{margin-top:8px;display:grid;gap:6px}
+.mcoming-row{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:700;color:var(--tx)}
+.mcoming-row b{color:#fb7185}
+.mr{display:grid;grid-template-columns:64px 26px minmax(0,1fr);gap:10px;align-items:stretch;animation:mfade .5s both}
+.mr-date{text-align:right;padding-top:2px}
+.mr-date b{display:block;font-size:24px;font-weight:900;line-height:1;color:var(--c)}
+.mr-date span{display:block;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--mu);margin-top:2px}
+.mr-date small{display:block;font-size:11px;color:var(--mu)}
+.mr-line{position:relative}
+.mr-line::before{content:"";position:absolute;left:11px;top:0;bottom:-14px;width:3px;border-radius:3px;background:linear-gradient(var(--c),transparent)}
+.mr-line i{position:absolute;top:6px;left:3px;width:19px;height:19px;border-radius:50%;background:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 25%,transparent)}
+.mr-body{background:var(--cd);border:1px solid var(--bd);border-left:4px solid var(--c);border-radius:18px;padding:13px 15px;margin-bottom:12px;cursor:pointer;transition:transform .2s}
+.mr-body:hover{transform:translateX(4px)}
+.mr-t{font-weight:800;font-size:16px;color:var(--tx)}
+.mpics{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.mpic{position:relative;width:84px;height:84px;border-radius:16px;overflow:hidden;border:1px solid var(--bd)}
+.mpic img{width:100%;height:100%;object-fit:cover}
+.mpic button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.mpic-add{width:84px;height:84px;border-radius:16px;border:2px dashed #ec4899;display:grid;place-items:center;color:#ec4899;font-weight:800;cursor:pointer;font-size:13px;text-align:center}
+@media (max-width:560px){.mr{grid-template-columns:52px 20px minmax(0,1fr)}.mcard{flex-basis:84vw}}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -898,7 +946,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-11-28.1';
+const APP_VER='2026-11-28.2';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -1941,6 +1989,116 @@ render=function(){_render11();
  if(sb&&!sb.querySelector('.mnav'))sb.insertAdjacentHTML('beforeend',`<button class="nv mnav" data-a="mile"><span style="width:20px;text-align:center">⭐</span><span>Milestones</span></button>`);
  if(sb){const b=sb.querySelector('.mnav');if(b)b.classList.toggle('on',U.view==='mile')}
 };
+/* ===== Milestones v2: data, time slider, living dot canvas, photos, birthdays ===== */
+MCATS.push({k:'annual',n:'Birthday & anniversary',e:'🎂',c:'#fb7185'});
+let MFORM_PICS=[];
+const PICS={};
+const MC={cv:null,ctx:null,pat:0,col:'#6366f1',morph:0,t:0,raf:0,idx:-1};
+function mFiltered(){const q=(((document.getElementById('mq')||{}).value)||U.mq||'').trim().toLowerCase(),cat=mcatCur.k;
+ return mList().filter(x=>(cat==='all'||x.cat===cat)&&(!q||(x.title+' '+(x.note||'')+' '+(x.people||'')).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date))}
+function mEmptyCard(){return `<div class="mcard" style="--c:#6366f1"><h3>Nothing here yet</h3><p>Add a milestone to start your time slider.</p></div>`}
+function mCard(x){const c=mCat(x.cat),pics=(x.pics||[]).slice(0,3);
+ return `<div class="mcard" id="mc-${x.id}" data-c="${c.c}" style="--c:${c.c}"><div class="mcard-date">${mDate(x.date)}</div>
+<div class="mcard-top"><span class="mcard-e">${esc(x.emoji||c.e)}</span><span class="mcard-cat">${c.e} ${esc(c.n)}</span></div>
+<h3>${esc(x.title)}</h3>${x.note?`<p>${esc(x.note.slice(0,140))}${x.note.length>140?'…':''}</p>`:''}
+${pics.length?`<div class="mcard-pics">${pics.map(p=>`<img class="pimg" ${p.fid?`data-fid="${p.fid}"`:''} src="${p.d||''}" alt="">`).join('')}</div>`:'<div class="mcard-nopics">Tap to add up to 3 favourite photos</div>'}
+<div class="mcard-foot"><span>${x.yearly?'🎂 Every year':''}</span><button class="mt-fav ${x.fav?'on':''}" data-a="mfav" data-id="${x.id}" aria-label="Favourite">⭐</button></div>
+<button class="mcard-open" data-a="medit" data-id="${x.id}" aria-label="Open milestone"></button></div>`}
+function mRibbon(items){const seen={};return items.filter(x=>{const y=x.date.slice(0,4);if(seen[y])return false;seen[y]=1;return true}).map(x=>`<button class="mrib" data-a="mgo" data-id="${x.id}">${x.date.slice(0,4)}</button>`).join('')}
+function mTimeline(){const items=mFiltered();
+ if(!mList().length)return `<div class="mt-empty"><div class="big">🌈</div><h3 style="margin:10px 0 6px">Your life, beautifully kept</h3><p class="sub">Record the moments that matter. Tap ✨ to add your first milestone.</p><button class="btn" data-a="mnew" style="margin-top:12px">✨ Add first milestone</button></div>`;
+ if(!items.length)return `<div class="mt-empty"><div class="big">🔎</div><p class="sub" style="margin-top:8px">No milestones match this filter.</p></div>`;
+ return items.map((x,i)=>{const c=mCat(x.cat),d=new Date(x.date+'T00:00');
+  return `<div class="mr" style="--c:${c.c};animation-delay:${Math.min(i,14)*60}ms"><div class="mr-date"><b>${d.getDate()}</b><span>${d.toLocaleDateString('en-IN',{month:'short'})}</span><small>${d.getFullYear()}</small></div><div class="mr-line"><i></i></div><div class="mr-body" data-a="medit" data-id="${x.id}"><div class="mr-t">${esc(x.emoji||c.e)} ${esc(x.title)}${x.fav?' ⭐':''}</div><div class="sub">${c.e} ${esc(c.n)}${x.yearly?' · every year':''}</div></div></div>`}).join('')}
+function yearlyNext(x){const t=td(),y=+t.slice(0,4);let d=new Date(y+'-'+x.date.slice(5)+'T00:00');if(d<new Date(t+'T00:00'))d=new Date((y+1)+'-'+x.date.slice(5)+'T00:00');return{date:d,days:Math.round((d-new Date(t+'T00:00'))/864e5)}}
+function yearlyList(){return mList().filter(x=>x.yearly).map(x=>Object.assign({x},yearlyNext(x))).sort((a,b)=>a.days-b.days)}
+function yearlyAlerts(){return yearlyList().filter(o=>o.days<=7).map(o=>({k:'yr'+o.x.id+o.date.getFullYear(),ty:'wa',t:mCat(o.x.cat).e+' '+o.x.title,m:o.days===0?'Today. Remember to celebrate':'In '+o.days+' day'+(o.days>1?'s':''),v:'mile',id:o.x.id}))}
+const _attn4=attn;attn=()=>[..._attn4(),...yearlyAlerts()];
+function notifyYearly(){if(!('Notification' in window)||Notification.permission!=='granted')return;S.remLog=S.remLog||{};let changed=false;
+ yearlyAlerts().forEach(a=>{if(S.remLog[a.k])return;S.remLog[a.k]=1;changed=true;try{new Notification('Altitude reminder',{body:a.t+' · '+a.m})}catch(e){}});if(changed)save()}
+const _ag3=alertGate;alertGate=()=>{_ag3();notifyYearly()};
+function mComing(){const ups=yearlyList().slice(0,3);
+ if(!ups.length)return `<div class="mcoming"><div style="min-width:0"><b>🎂 Birthdays & anniversaries</b><div class="sub" style="margin-top:4px">Add one and tick "Repeats every year". You'll get a reminder before each one.</div></div><button class="btn sm" data-a="remind">Enable reminders</button></div>`;
+ return `<div class="mcoming"><div style="flex:1;min-width:0"><b>🎂 Coming up</b><div class="mcoming-list">${ups.map(o=>`<div class="mcoming-row"><span>${esc(mCat(o.x.cat).e)} ${esc(o.x.title)}</span><b>${o.days===0?'Today':'in '+o.days+'d'}</b></div>`).join('')}</div></div><button class="btn sm gh" data-a="remind">Reminders</button></div>`}
+H.remind=async()=>{if(!('Notification' in window)){toast('Notifications are not supported in this browser');return}
+ const p=await Notification.requestPermission();toast(p==='granted'?'Reminders on for birthdays & anniversaries':'Reminders blocked in browser settings')};
+function mileV(){const cats=MCATS.map(c=>`<button class="mchip ${mcatCur.k===c.k?'on':''}" style="--c:${c.c}" data-a="mcat" data-v="${c.k}">${c.e} ${esc(c.n)}</button>`).join('');
+ const items=mFiltered();
+ return `<div class="mhero"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap"><div><h2>Life Milestones ✨</h2><p>Every good moment, kept beautifully.</p></div><button class="mhero-btn" data-a="mnew">+ Add milestone</button></div></div>
+${mStats()}${mSpotlight()}${mComing()}
+<div class="mchips"><button class="mchip ${mcatCur.k==='all'?'on':''}" style="--c:#6366f1" data-a="mcat" data-v="all">🌍 All</button>${cats}</div>
+<input class="mq" id="mq" placeholder="Search your milestones…" value="${esc(U.mq||'')}" data-i="mq2">
+<div class="mh-title">Time slider</div>
+<div class="mslide-wrap"><canvas id="mcanvas"></canvas><div class="mribbon" id="mribbon">${mRibbon(items)}</div><div class="mslide" id="mslide">${items.length?items.map(mCard).join(''):mEmptyCard()}</div></div>
+<div class="mh-title">Timeline</div>
+<div id="mlist">${mTimeline()}</div>
+<button class="mt-fab" data-a="mnew" aria-label="Add milestone">+</button>`}
+function mRefresh(){const l=document.getElementById('mlist'),sl=document.getElementById('mslide'),rb=document.getElementById('mribbon');const items=mFiltered();
+ if(l)l.innerHTML=mTimeline();if(sl)sl.innerHTML=items.length?items.map(mCard).join(''):mEmptyCard();if(rb)rb.innerHTML=mRibbon(items);paintSlider()}
+document.addEventListener('input',e=>{if(e.target&&e.target.dataset&&e.target.dataset.i==='mq2'){U.mq=e.target.value;mRefresh()}});
+function mcLoop(){const cv=document.getElementById('mcanvas');if(!cv){MC.raf=0;return}
+ if(cv!==MC.cv){MC.cv=cv;MC.ctx=cv.getContext('2d')}
+ const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+ if(w&&h&&(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr))){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+ const ctx=MC.ctx;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ MC.t+=0.018;MC.morph=Math.max(0,MC.morph-0.025);
+ const step=Math.max(20,Math.min(30,w/12)),cx=w/2,cy=h/2;
+ for(let y=step/2;y<h;y+=step)for(let x=step/2;x<w;x+=step){
+  let v;
+  if(MC.pat===0)v=Math.sin(x*0.022+MC.t*2)+Math.cos(y*0.026-MC.t*1.6);
+  else if(MC.pat===1)v=Math.sin(Math.hypot(x-cx,y-cy)*0.05-MC.t*3)*2;
+  else if(MC.pat===2)v=Math.sin(Math.atan2(y-cy,x-cx)*6+MC.t*2)*2;
+  else v=Math.sin((x+y)*0.03+MC.t*2.5)*2;
+  const k=(v+2)/4,r=1.2+k*2.8+MC.morph*3.5;
+  ctx.globalAlpha=0.15+k*0.45;ctx.fillStyle=MC.col;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+ ctx.globalAlpha=1;MC.raf=requestAnimationFrame(mcLoop)}
+async function loadPicFid(fid){if(PICS[fid])return PICS[fid];if(!CL.fb||!CL.u)return '';
+ const fs=CL.fb.fs,db=CL.fb.db,me=CL.u.uid;const meta=await fs.getDoc(fs.doc(db,'users',me,'files',fid));if(!meta.exists())return '';
+ const m=meta.data();if(m.d){PICS[fid]=m.d;return m.d}
+ let d='';for(let i=0;i<(m.parts||1);i++){const c=await fs.getDoc(fs.doc(db,'users',me,'files',fid+'_'+i));if(!c.exists())return '';d+=c.data().d}
+ PICS[fid]=d;return d}
+function paintPics(){document.querySelectorAll('#app img.pimg[data-fid]').forEach(img=>{if(img.getAttribute('src'))return;
+ loadPicFid(img.dataset.fid).then(d=>{if(d)img.src=d}).catch(()=>{})})}
+function paintSlider(){if(U.view!=='mile')return;paintPics();
+ const sl=document.getElementById('mslide');
+ if(sl){sl.onscroll=()=>{const kids=[...sl.children].filter(k=>k.classList&&k.classList.contains('mcard'));if(!kids.length)return;
+   const cw=kids[0].offsetWidth+12,idx=Math.round(sl.scrollLeft/cw);
+   if(idx!==MC.idx){MC.idx=idx;MC.pat=idx%4;if(kids[idx])MC.col=kids[idx].dataset.c||MC.col;MC.morph=1}};
+  if(MC.idx<0&&sl.firstElementChild){const f=sl.querySelector('.mcard');if(f)MC.col=f.dataset.c||MC.col;MC.idx=0}}
+ if(!MC.raf)MC.raf=requestAnimationFrame(mcLoop)}
+function compressImg(file,max,q){return new Promise((res,rej)=>{const fr=new FileReader();
+ fr.onload=()=>{const im=new Image();im.onload=()=>{let w=im.width,h=im.height;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+   const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);
+   const d=cv.toDataURL('image/jpeg',q);res({n:file.name.replace(/\.\w+$/,'')+'.jpg',s:Math.round(d.length*0.75/1024)+' KB',d})};
+   im.onerror=rej;im.src=fr.result};
+ fr.onerror=rej;fr.readAsDataURL(file)})}
+function renderMPics(){const box=document.getElementById('mpics');if(!box)return;
+ box.innerHTML=MFORM_PICS.map((p,i)=>`<div class="mpic"><img class="pimg" ${p.fid?`data-fid="${p.fid}"`:''} src="${p.d||''}" alt=""><button type="button" data-a="mpicrm" data-m="${i}" aria-label="Remove photo">×</button></div>`).join('')
+ +(MFORM_PICS.length<3?`<label class="mpic-add">+ Add photo<input type="file" accept="image/*" multiple hidden data-c="mpic"></label>`:'');
+ paintPics()}
+Object.assign(C,{mpic:async t=>{const room=3-MFORM_PICS.length;const files=[...t.files].slice(0,room);
+ for(const f of files){try{MFORM_PICS.push(await compressImg(f,1000,0.72))}catch(e){toast('Could not read one photo')}}renderMPics()}});
+H.mpicrm=t=>{MFORM_PICS.splice(+t.dataset.m,1);renderMPics()};
+function mileForm(x){const cur=x||{};const sel=cur.emoji||'';const cat=cur.cat||'career';
+ MFORM_PICS=(x&&x.pics)?x.pics.slice(0,3):[];
+ modal(`<h3>${x?'✏️ Edit milestone':'✨ New milestone'}</h3><form data-s="mile" ${x?`data-id="${x.id}"`:''}>
+<label class="l">What happened? *</label><input class="in" name="title" required value="${esc(cur.title||'')}" placeholder="First site handover, Graduation, Wedding…">
+<div class="g2"><div><label class="l">Date *</label><input class="in" type="date" name="date" value="${cur.date||td()}"></div>
+<div><label class="l">Category</label><select class="in" name="cat">${MCATS.map(c=>`<option value="${c.k}" ${c.k===cat?'selected':''}>${c.e} ${esc(c.n)}</option>`).join('')}</select></div></div>
+<label class="l">Symbol</label><div class="mt-emo">${MEMOJI.map(e=>`<button type="button" class="mt-e ${e===sel?'on':''}" data-a="memo" data-v="${e}">${e}</button>`).join('')}</div>
+<input type="hidden" id="m-emoji" name="emoji" value="${esc(sel)}">
+<label class="l">Favourite photos (up to 3)</label><div class="mpics" id="mpics"></div>
+<label class="l">The story</label><textarea class="in" name="note" rows="3" placeholder="How it felt, what it meant…">${esc(cur.note||'')}</textarea>
+<label class="l">People involved</label><input class="in" name="people" value="${esc(cur.people||'')}" placeholder="Family, friends, team (comma separated)">
+<label class="mt-tog"><input type="checkbox" name="yearly" value="yes" ${cur.yearly?'checked':''}> Repeats every year (birthday, anniversary) 🎂</label>
+<label class="mt-tog"><input type="checkbox" name="fav" value="yes" ${cur.fav?'checked':''}> Mark as favourite ⭐</label>
+<div class="r2" style="justify-content:space-between;margin-top:16px">${x?`<button type="button" class="btn dg" data-a="mdel" data-id="${x.id}">Delete</button>`:'<span></span>'}<div class="r2"><button type="button" class="btn gh" data-a="mx">Cancel</button><button class="btn">Save milestone</button></div></div></form>`);
+ renderMPics()}
+const _render12=render;
+render=function(){_render12();document.body.classList.toggle('mile-view',U.view==='mile');if(U.view==='mile')paintSlider()};
+const _go4=H.go;H.go=t=>{if(t.dataset.v==='mile'){U.view='mile';U.bell=false;render();return}_go4(t)};
+H.mgo=t=>{const el=document.getElementById('mc-'+t.dataset.id);if(el)el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})};
+const _allFiles3=allFiles;allFiles=()=>[..._allFiles3(),...mList().flatMap(m=>m.pics||[])];
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
@@ -1969,7 +2127,7 @@ if(k=='tedit'){const o=T(f.dataset.id);if(!o)return;if(!(v.title||'').trim())ret
  Object.assign(o,{title:v.title.trim(),pri:v.pri||'Medium',status:v.status,date:v.date||o.date,due:v.due||'',hrs:+v.hrs||0,project:(v.project||'').trim(),link:(v.link||'').trim(),notes:(v.notes||'').trim()});toast('Task updated')}
 if(k=='mile'){const t=(v.title||'').trim();if(!t)return toast('Give this milestone a title');if(!v.date)return toast('Choose the date');
  const cat=MCATS.find(c=>c.k===v.cat)||MCATS[0];
- const rec={title:t,date:v.date,cat:cat.k,emoji:v.emoji||cat.e,note:(v.note||'').trim(),people:(v.people||'').trim(),fav:v.fav==='yes'};
+ const rec={title:t,date:v.date,cat:cat.k,emoji:v.emoji||cat.e,note:(v.note||'').trim(),people:(v.people||'').trim(),fav:v.fav==='yes',yearly:v.yearly==='yes',pics:MFORM_PICS.slice(0,3)};
  S.miles=S.miles||[];
  if(f.dataset.id){const o=S.miles.find(x=>x.id===f.dataset.id);if(o)Object.assign(o,rec)}else S.miles.push(Object.assign({id:uid()},rec));
  U.view='mile';toast('Milestone saved ✨')}
