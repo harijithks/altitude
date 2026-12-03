@@ -601,6 +601,87 @@ body{background:var(--bg);background-image:radial-gradient(900px 500px at 8% -8%
 .bars>div{animation:soft .45s var(--ease-out) both!important}
 .sp-lock{transition:transform .3s}
 .ch.ok{animation:none}
+/* ===================================================================
+   ALTITUDE DESIGN SYSTEM v2 — one consistent, premium look
+   =================================================================== */
+:root{
+ --r-xl:24px;--r-lg:20px;--r-md:14px;--r-sm:10px;
+ --grad:linear-gradient(135deg,#6366f1 0%,#8b5cf6 55%,#ec4899 100%);
+ --grad-soft:linear-gradient(135deg,rgba(99,102,241,.14),rgba(236,72,153,.10));
+ --surf:var(--cd);
+ --surf2:color-mix(in srgb,var(--cd) 60%,var(--bg));
+ --line:color-mix(in srgb,var(--bd) 85%,transparent);
+ --sh1:0 1px 2px rgba(15,23,42,.06),0 1px 1px rgba(15,23,42,.04);
+ --sh2:0 14px 34px -22px rgba(15,23,42,.35),0 2px 6px -2px rgba(15,23,42,.08);
+}
+html{font-size:15px}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.005em}
+h1,h2,h3,h4{letter-spacing:-.02em}
+.sub{color:var(--mu);letter-spacing:0}
+.ph h2{font-size:28px;font-weight:850}
+.ph{margin-bottom:14px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh1)}
+.card:hover{box-shadow:var(--sh2)!important}
+.kp .card{border-radius:var(--r-lg);position:relative;overflow:hidden}
+.kp .card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--grad);opacity:.85}
+.kp .card small{font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.kp .card b{font-variant-numeric:tabular-nums;font-weight:850;letter-spacing:-.02em}
+.btn{height:42px;padding:0 18px;border-radius:var(--r-md);font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--grad);color:#fff;border:0;box-shadow:0 8px 20px -12px rgba(99,102,241,.7)}
+.btn.sm{height:34px;padding:0 13px;font-size:13px;border-radius:12px}
+.btn.gh{background:var(--surf2);color:var(--tx);border:1px solid var(--line);box-shadow:none}
+.btn.dg{background:linear-gradient(135deg,#ef4444,#f43f5e);box-shadow:0 8px 20px -12px rgba(239,68,68,.7)}
+.ib{width:42px;height:42px;border-radius:var(--r-md);background:var(--surf2);border:1px solid var(--line)}
+.ic{width:36px;height:36px;border-radius:var(--r-sm);background:var(--surf2);border:1px solid var(--line);color:var(--mu)}
+.in{height:44px;border-radius:var(--r-md);background:var(--surf2);border:1px solid var(--line);padding:0 13px;font-size:14px}
+textarea.in{height:auto;padding:11px 13px;line-height:1.5}
+select.in{padding-right:34px}
+label.l{font-size:11px;letter-spacing:.08em;margin:12px 0 6px;color:var(--mu)}
+.ch{border-radius:999px;font-weight:700;font-size:12px;padding:5px 11px;letter-spacing:.01em}
+.tabs{gap:8px;padding:6px 0 12px}
+.tabs button,.pill button{height:38px;border-radius:999px;border:1px solid var(--line);background:var(--surf);color:var(--mu);font-weight:650;padding:0 16px;font-size:13px}
+.tabs button.on,.pill button.on{background:var(--grad);color:#fff;border-color:transparent}
+.pill{gap:8px}
+.tp{height:66px;padding:0 20px;border-bottom:1px solid var(--line)}
+.tp h1{font-size:19px;font-weight:800;background:linear-gradient(90deg,var(--tx),color-mix(in srgb,var(--tx) 70%,var(--ac)));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sb{background:color-mix(in srgb,var(--cd) 92%,transparent);border-right:1px solid var(--line);width:248px;padding:20px 14px;gap:6px}
+.logo{padding:6px 10px 22px}
+.logo i{width:38px;height:38px;border-radius:13px;background:var(--grad);box-shadow:0 10px 24px -10px rgba(99,102,241,.8);font-size:17px;font-weight:800}
+.logo span{font-size:18px;font-weight:850;letter-spacing:-.02em}
+.nv{height:44px;border-radius:var(--r-md);padding:0 12px;font-weight:650;font-size:14px;color:var(--mu)}
+.nv:hover{background:var(--surf2);color:var(--tx)}
+.nv.on{background:var(--grad-soft);color:var(--tx);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 25%,transparent)}
+.nv span:not(:first-child){flex:1}
+.bn{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));border-radius:24px;border:1px solid var(--line);box-shadow:0 18px 40px -18px rgba(15,23,42,.45);padding:6px;background:color-mix(in srgb,var(--cd) 90%,transparent)}
+.bn button{height:56px;border-radius:18px;font-size:11px;font-weight:650;gap:3px}
+.bn button.on{background:var(--grad-soft);color:var(--tx)}
+.bn button.on svg{color:var(--ac)}
+.wrap{padding-bottom:124px}
+.mhero{border-radius:var(--r-xl)}
+.mstat,.kp .card{border-radius:var(--r-lg)}
+.sheet{border-radius:var(--r-xl) var(--r-xl) 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom,0px));border:1px solid var(--line)}
+@media (min-width:600px){.sheet{border-radius:var(--r-xl)}}
+.sheet h3{font-size:20px;font-weight:850}
+.ov{background:rgba(7,10,22,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#toast{background:var(--tx);color:var(--bg);border-radius:999px;padding:11px 18px;font-weight:650;font-size:13px}
+.bn,.tp,.card,.btn,.in,.nv,.tabs button,.pill button{transition:background .3s,border-color .3s,color .3s,box-shadow .3s,transform .2s!important}
+.yr button{border-radius:var(--r-md);border:1px solid var(--line);background:var(--surf2);font-weight:700}
+.yr button.on{background:var(--grad);color:#fff;border-color:transparent}
+.ad{border-radius:var(--r-md);border:1px solid var(--line)}
+.kcard,.kcol{border-radius:var(--r-lg)}
+.kcol{background:var(--surf2)}
+.kh{border-bottom-width:2px}
+.empty,.es{border-radius:var(--r-xl)}
+.es{background:var(--grad-soft);border:1px dashed color-mix(in srgb,var(--ac) 30%,var(--bd))}
+@media (max-width:560px){
+ .tp{height:auto;min-height:62px;padding:12px 14px}
+ .tp h1{font-size:18px}
+ .ph h2{font-size:23px}
+ .card{border-radius:var(--r-lg)}
+ .btn{height:44px}
+ .bn{left:10px;right:10px}
+ .bn button{height:54px}
+}
+@media (min-width:900px){.wrap{padding-bottom:48px}}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1080,7 +1161,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-11-29.3';
+const APP_VER='2026-11-29.4';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
