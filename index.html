@@ -566,6 +566,41 @@ body{background:var(--bg);background-image:radial-gradient(900px 500px at 8% -8%
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+/* ===== LIGHT, ADORABLE MOTION (overrides the heavier premium layer) ===== */
+.rip{display:none!important}
+@keyframes soft{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes boop{0%{transform:scale(1)}35%{transform:scale(1.16) rotate(-7deg)}65%{transform:scale(.96) rotate(3deg)}100%{transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-4deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.wrap.vt{animation:soft .4s var(--ease-out) both!important}
+.wrap.vt>*{animation:soft .42s var(--ease-out) both!important}
+.wrap.vt>*:nth-child(2){animation-delay:.03s!important}
+.wrap.vt>*:nth-child(3){animation-delay:.06s!important}
+.wrap.vt>*:nth-child(4){animation-delay:.09s!important}
+.wrap.vt>*:nth-child(5){animation-delay:.12s!important}
+.wrap.vt>*:nth-child(n+6){animation-delay:.15s!important}
+.card{transition:transform .3s var(--ease-out),box-shadow .3s,background .3s!important}
+@media (hover:hover){.card:hover{transform:translateY(-1px)!important;box-shadow:0 10px 24px -20px rgba(15,23,42,.35)!important}}
+.card:active{transform:scale(.993)!important}
+.btn:not(:disabled):hover{transform:none!important;box-shadow:0 6px 16px -10px rgba(99,102,241,.55)!important}
+.btn:active,.ib:active,.ic:active,.mchip:active,.mrib:active,.tabs button:active,.pill button:active,.yr button:active,.ad:active,.mhero-btn:active,.lz-tog:active{transform:scale(.97)!important}
+.bn button:active svg,.nv:active svg{animation:boop .42s var(--ease-spring)}
+.nv:hover{transform:none!important}
+.yr button.on{animation:none!important}
+.tabs button.on,.pill button.on{box-shadow:0 6px 14px -10px var(--ac)!important}
+.mcard,.mcard:hover{transform:none!important}
+.mr-body:hover{transform:none!important;box-shadow:none!important}
+.mr-body:active{background:color-mix(in srgb,var(--c,#6366f1) 6%,var(--cd))!important}
+.mstat:hover{transform:none!important}
+.kp .card:hover{transform:translateY(-1px)!important}
+.mt-fab:active{transform:scale(.92)!important}
+.logo i{animation:bob 4.5s ease-in-out infinite}
+.mt-empty .big{animation:bob 3.4s ease-in-out infinite!important}
+.sheet{animation:soft .3s var(--ease-out) both!important}
+#toast{animation:soft .28s var(--ease-out) both!important}
+.bars>div{animation:soft .45s var(--ease-out) both!important}
+.sp-lock{transition:transform .3s}
+.ch.ok{animation:none}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1045,7 +1080,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-11-29.2';
+const APP_VER='2026-11-29.3';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
