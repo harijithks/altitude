@@ -738,6 +738,13 @@ body[data-v="mile"] .ph h2{color:var(--tx)}
 .smv-btn:hover:not(:disabled){border-color:var(--ac);color:var(--ac)}
 .smv-btn:disabled{opacity:.35;cursor:not-allowed}
 .smv-btn.undo{background:color-mix(in srgb,#f59e0b 16%,var(--cd));border-color:#f59e0b;color:#b45309}
+/* ===== Stage progress line and brighter attendance green ===== */
+.nd.lit::before{background:var(--ok)!important}
+.nd.cur .dt{background:var(--ac)!important;color:#fff!important;box-shadow:0 0 0 5px color-mix(in srgb,var(--ac) 22%,transparent)}
+.nd.cur .lb{color:var(--ac)}
+body[data-v="att"] .ad.P,.ad.P{background:color-mix(in srgb,#10b981 80%,var(--cd))!important;color:#fff!important;border-color:transparent!important;font-weight:800}
+body[data-v="att"] .ad.P .ndot{box-shadow:0 0 0 2px color-mix(in srgb,#10b981 80%,var(--cd))}
+.nd{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1217,7 +1224,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-11-29.6';
+const APP_VER='2026-12-04.1';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -2405,6 +2412,40 @@ function paintStageTools(){
  sp.parentNode.insertBefore(bar,sp)}
 const _render15=render;
 render=function(){_render15();paintStageTools()};
+/* ===== Stage order revealed by press-and-hold; progress line follows completed stages ===== */
+let _spT=null,_spFired=false;
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#app .nd'))e.preventDefault()});
+document.addEventListener('pointerdown',e=>{const nd=e.target.closest&&e.target.closest('#app .nd[data-a="ss"]');if(!nd)return;
+ _spFired=false;clearTimeout(_spT);
+ _spT=setTimeout(()=>{_spT=null;_spFired=true;U.sorder=nd.dataset.id;try{navigator.vibrate&&navigator.vibrate(18)}catch(x){}render();toast('Stage order is open. Use the arrows, then close it.')},500)},{passive:true});
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{clearTimeout(_spT);_spT=null}));
+document.addEventListener('click',e=>{if(_spFired&&e.target.closest&&e.target.closest('#app .nd[data-a="ss"]')){e.stopPropagation();e.preventDefault();_spFired=false}},true);
+H.sclose=()=>{U.sorder=null;render()};
+function paintTimeline(){
+ document.querySelectorAll('#app .tl').forEach(tl=>{
+  const nodes=[...tl.querySelectorAll('.nd[data-a="ss"]')];if(!nodes.length)return;
+  const j=J(nodes[0].dataset.id);if(!j)return;
+  const curIdx=j.stages.findIndex(x=>!stDone(x));
+  nodes.forEach((nd,i)=>{
+   if(i>0&&stDone(j.stages[i-1]))nd.classList.add('lit');
+   if(i===curIdx)nd.classList.add('cur');
+  });
+ });
+}
+paintStageTools=function(){};
+function paintStageToolsV2(){
+ const inp=document.querySelector('#app .sp [data-c="sn"]');if(!inp)return;const sp=inp.closest('.sp');if(!sp)return;
+ const id=inp.dataset.id,n=+inp.dataset.n,j=J(id);if(!j)return;
+ if(sp.previousElementSibling&&sp.previousElementSibling.classList.contains('smv'))sp.previousElementSibling.remove();
+ if(U.sorder!==id)return;
+ const last=j.stages.length-1,canUndo=UNDO[id]&&Date.now()-UNDO[id].at<300000;
+ const bar=document.createElement('div');bar.className='smv';
+ bar.innerHTML=`<span class="smv-t">Stage order</span><div class="smv-b"><button class="smv-btn" data-a="smove" data-id="${id}" data-n="${n}" data-d="-1" ${n===0?'disabled':''}>◀ Earlier</button><button class="smv-btn" data-a="smove" data-id="${id}" data-n="${n}" data-d="1" ${n===last?'disabled':''}>Later ▶</button>${canUndo?`<button class="smv-btn undo" data-a="sundo" data-id="${id}">↶ Undo delete</button>`:''}<button class="smv-btn" data-a="sclose" aria-label="Close">✕</button></div>`;
+ sp.parentNode.insertBefore(bar,sp)}
+const _render16=render;
+render=function(){_render16();
+ S.jobs.forEach(j=>{const prev=SNAP[j.id];if(prev&&prev.length===j.stages.length+1)UNDO[j.id]={stages:prev,at:Date.now()};SNAP[j.id]=JSON.parse(JSON.stringify(j.stages))});
+ paintTimeline();paintStageToolsV2()};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
