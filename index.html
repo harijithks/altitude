@@ -745,6 +745,13 @@ body[data-v="mile"] .ph h2{color:var(--tx)}
 body[data-v="att"] .ad.P,.ad.P{background:color-mix(in srgb,#10b981 80%,var(--cd))!important;color:#fff!important;border-color:transparent!important;font-weight:800}
 body[data-v="att"] .ad.P .ndot{box-shadow:0 0 0 2px color-mix(in srgb,#10b981 80%,var(--cd))}
 .nd{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* ===== Month lock banner ===== */
+.mlock{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;margin:4px 0 14px;background:color-mix(in srgb,#64748b 14%,var(--cd));border:1px solid var(--line);animation:soft .35s var(--ease-out) both}
+.mlock.open{background:color-mix(in srgb,#10b981 14%,var(--cd));border-color:color-mix(in srgb,#10b981 42%,var(--bd))}
+.mlock-ic{font-size:22px;line-height:1}
+.mlock b{font-size:14px}
+.mlock .sub{font-size:12px;margin-top:2px}
+.cal.is-locked .ad:not(.blank){filter:saturate(.8)}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1224,7 +1231,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-04.1';
+const APP_VER='2026-12-04.2';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -2446,6 +2453,38 @@ const _render16=render;
 render=function(){_render16();
  S.jobs.forEach(j=>{const prev=SNAP[j.id];if(prev&&prev.length===j.stages.length+1)UNDO[j.id]={stages:prev,at:Date.now()};SNAP[j.id]=JSON.parse(JSON.stringify(j.stages))});
  paintTimeline();paintStageToolsV2()};
+/* ===== Attendance months lock once they finish; 5-minute unlock to correct ===== */
+const MUNL={};
+let LOCKKEY=null;
+function monthEndStr(ym){const y=+ym.slice(0,4),m=+ym.slice(5,7);return ym+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0')}
+function isMonthLocked(ym){return td()>monthEndStr(ym)}
+function isUnlocked(r,ym){const e=MUNL[r.id+'|'+ym];return !!e&&e>Date.now()}
+function monthEditable(r,ym){return !isMonthLocked(ym)||isUnlocked(r,ym)}
+function lockedToast(){toast('This month is locked. Tap Unlock to edit for 5 minutes')}
+H.munlock=t=>{const r=R(t.dataset.id),ym=t.dataset.ym;if(!r)return;MUNL[r.id+'|'+ym]=Date.now()+5*60*1000;toast('Unlocked for 5 minutes');render()};
+H.mrelock=t=>{const r=R(t.dataset.id),ym=t.dataset.ym;if(!r)return;delete MUNL[r.id+'|'+ym];toast('Month locked again');render()};
+const _adLock=H.ad;H.ad=t=>{const r=R(t.dataset.id);if(r&&!monthEditable(r,t.dataset.d.slice(0,7)))return lockedToast();return _adLock(t)};
+const _abulkLock=H.abulk;H.abulk=()=>{const r=R(U.ar);if(r&&!monthEditable(r,U.am))return lockedToast();return _abulkLock()};
+const _aclrLock=H.aclr;H.aclr=t=>{const r=R(t.dataset.id);if(r&&!monthEditable(r,U.am))return lockedToast();return _aclrLock(t)};
+const _otLock=H.otadd;H.otadd=t=>{const r=R(t.dataset.id);if(r&&!monthEditable(r,U.am))return lockedToast();return _otLock(t)};
+function paintMonthLock(){
+ const old=document.getElementById('mlock');if(old)old.remove();
+ const cal=document.querySelector('#app .cal');if(!cal||U.view!=='att'||!U.ar)return;
+ const r=R(U.ar);if(!r)return;const ym=U.am;
+ cal.classList.toggle('is-locked',isMonthLocked(ym)&&!isUnlocked(r,ym));
+ if(!isMonthLocked(ym)&&!isUnlocked(r,ym)){LOCKKEY=null;return}
+ const unl=isUnlocked(r,ym);LOCKKEY=r.id+'|'+ym;
+ const div=document.createElement('div');div.id='mlock';div.className='mlock'+(unl?' open':'');
+ div.innerHTML=unl
+  ?`<div class="mlock-ic">🔓</div><div style="flex:1;min-width:0"><b>Editing open</b><div class="sub">Locks again in <span id="mlock-cd">5:00</span></div></div><button class="btn sm gh" data-a="mrelock" data-id="${r.id}" data-ym="${ym}">Lock now</button>`
+  :`<div class="mlock-ic">🔒</div><div style="flex:1;min-width:0"><b>${esc(mlabel(ym))} is locked</b><div class="sub">Protected from accidental changes</div></div><button class="btn sm" data-a="munlock" data-id="${r.id}" data-ym="${ym}">Unlock 5 min</button>`;
+ cal.parentNode.insertBefore(div,cal)}
+setInterval(()=>{if(!LOCKKEY)return;const el=document.getElementById('mlock-cd');const e=MUNL[LOCKKEY];
+ if(!e)return;const left=e-Date.now();
+ if(left<=0){delete MUNL[LOCKKEY];LOCKKEY=null;render();toast('Month locked again');return}
+ if(el){const m=Math.floor(left/60000),sec=Math.floor((left%60000)/1000);el.textContent=m+':'+String(sec).padStart(2,'0')}},1000);
+const _render17=render;
+render=function(){_render17();paintMonthLock()};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
