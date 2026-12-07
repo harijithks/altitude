@@ -860,6 +860,58 @@ textarea.in{height:auto;padding:var(--space-3);line-height:var(--lh-body)}
  .card{padding:var(--space-4)}
  .btn{height:44px}
 }
+/* =====================================================================
+   REDESIGN STAGE 2 — Attendance & Pay
+   ===================================================================== */
+/* Month strip: horizontal, status-aware pills */
+.yr{display:flex;gap:var(--space-2);overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 6px;grid-template-columns:none!important;scrollbar-width:none}
+.yr::-webkit-scrollbar{display:none}
+.yr button{flex:0 0 auto;min-width:68px;height:60px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:750;scroll-snap-align:start;padding:0 var(--space-3)}
+.yr button::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--line)}
+.yr button.s-ok::after{background:#10b981}
+.yr button.s-pa::after{background:#f59e0b}
+.yr button.s-pe::after{background:#ef4444}
+.yr button.on::after{background:#fff}
+/* Calendar: airy grid with clear weekday rhythm */
+.cal{gap:var(--space-2)!important}
+.cal .wd{font-size:10px!important;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);padding:var(--space-1) 0!important}
+.ad{aspect-ratio:1;min-height:0!important;border-radius:14px!important;font-size:14px;font-weight:750;padding:var(--space-2)!important;justify-content:center}
+.ad small{font-size:9px!important;font-weight:700;letter-spacing:.02em;opacity:.9}
+.ad.tod{box-shadow:0 0 0 2px var(--ac),0 0 0 5px color-mix(in srgb,var(--ac) 18%,transparent)!important}
+.ad.off{opacity:.5}
+.ad.fut{opacity:.32}
+.legend{gap:var(--space-2) var(--space-4)!important;margin:var(--space-3) 0!important}
+.legend span{font-size:12px;font-weight:600}
+/* Summary: bento grid, hero percentage */
+.kp{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--space-3)!important}
+.kp .card{padding:var(--space-4)!important;border-left:none!important;border-top:none!important}
+.kp .card::before{display:none!important}
+.kp .card small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.kp .card b{font-size:26px;font-weight:850;font-variant-numeric:tabular-nums;margin-top:var(--space-1)}
+.kp .card:last-child{grid-column:1/-1;background:color-mix(in srgb,var(--ac) 8%,var(--cd))}
+.kp .card:last-child b{font-size:34px}
+/* Pay card: hero amount and clean ledger */
+.net{font-size:36px!important;font-weight:850!important;letter-spacing:-.03em;color:var(--tx)!important;margin-top:var(--space-1)}
+.pay{gap:0 var(--space-6)!important;font-size:14px}
+.pay>div{padding:var(--space-3) 0!important;border-bottom:1px solid var(--line)!important;border-style:solid!important}
+.pay>div span{color:var(--mu);font-weight:600}
+.pay>div b{font-variant-numeric:tabular-nums;font-weight:800}
+/* Quick payment bar: contained, quiet */
+#pq{background:var(--surf2);border:1px solid var(--line);border-radius:16px;padding:var(--space-2);margin:0 0 var(--space-4)!important;gap:var(--space-2)!important}
+#pq select,#pq input{height:38px!important;border-radius:12px!important}
+#pq .btn{height:38px!important;border-radius:12px!important}
+/* Attendance tools row */
+.att-tools{padding:var(--space-3) 0 0;border-top:1px solid var(--line);margin-top:var(--space-4)!important}
+.att-tools .sub{font-size:12px}
+/* Locked month banner */
+.mlock{border-radius:18px!important;padding:var(--space-3) var(--space-4)!important}
+@media (max-width:560px){
+ .ad{border-radius:12px!important}
+ .ad small{display:none}
+ .kp .card b{font-size:22px}
+ .kp .card:last-child b{font-size:30px}
+ .net{font-size:30px!important}
+}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1339,7 +1391,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-05.3';
+const APP_VER='2026-12-05.4';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
