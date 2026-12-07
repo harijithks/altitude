@@ -912,6 +912,17 @@ textarea.in{height:auto;padding:var(--space-3);line-height:var(--lh-body)}
  .kp .card:last-child b{font-size:30px}
  .net{font-size:30px!important}
 }
+/* ===== Attendance: no stray borders in the pay table; position track; swipe-friendly months ===== */
+.pay>div{border:0!important;border-bottom:1px solid var(--line)!important}
+.pay>div:last-child{border-bottom:0!important}
+.atrack{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;margin:0 -2px;scrollbar-width:none;flex-wrap:nowrap!important;justify-content:flex-start!important}
+.atrack::-webkit-scrollbar{display:none}
+.atrack .atc{flex:0 0 min(80vw,320px);scroll-snap-align:start;height:auto!important;border-radius:18px!important;padding:14px 16px!important;font-weight:400!important;background:var(--cd)!important;color:var(--mu)!important;border:1px solid var(--line)!important;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;white-space:normal!important;box-shadow:var(--elev-1)}
+.atrack .atc small{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.atrack .atc b{font-size:15px;color:var(--tx);font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.atrack .atc span{font-size:12px;line-height:1.35}
+.atrack .atc.on{background:color-mix(in srgb,var(--ac) 10%,var(--cd))!important;border-color:color-mix(in srgb,var(--ac) 55%,var(--bd))!important;color:var(--ac)!important;box-shadow:0 14px 30px -20px var(--ac)}
+.yr button.on{box-shadow:0 10px 22px -12px var(--ac)}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1391,7 +1402,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-05.4';
+const APP_VER='2026-12-05.5';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -2735,6 +2746,26 @@ function payWindowV(){
 <div class="pw-sum"><div class="card"><small>Net payable</small><b>${inr(net)}</b></div><div class="card"><small>Received</small><b>${inr(rec)}</b></div><div class="card"><small>Outstanding</small><b style="color:${out>0.5?'#ef4444':'#10b981'}">${inr(out)}</b></div></div>
 <div class="ptrack">${colHTML||'<div class="pcol-empty">Add a company under Career to start tracking pay.</div>'}</div>`}
 H.pcolsel=t=>{U.pcol=t.dataset.v;render()};
+/* ===== Attendance opens on the current position and current month; the rest is a swipe away ===== */
+let _prevAttV=null;
+const _render20=render;
+render=function(){
+ if(U.view==='att'&&_prevAttV!=='att'){const cur=pCols().find(r=>!r.to)||RL()[0];if(cur)U.ar=cur.id;U.am=td().slice(0,7)}
+ _prevAttV=U.view;
+ _render20();
+ paintAttTrack();paintYearScroll();
+};
+function paintAttTrack(){if(U.view!=='att')return;const tabs=document.querySelector('#app .tabs');if(!tabs)return;
+ tabs.classList.add('atrack');
+ tabs.innerHTML=pCols().map(r=>{const isCur=!r.to,on=r.id===U.ar;
+  return `<button class="atc ${on?'on':''}" data-a="asel" data-id="${r.id}"><small>${isCur?'Current':fm(r.from)+' – '+(r.to?fm(r.to):'Now')}</small><b>${esc(r.org)}</b><span>${esc(r.title)}</span></button>`}).join('')}
+function paintYearScroll(){if(U.view!=='att')return;const yr=document.querySelector('#app .yr');if(!yr)return;const b=yr.querySelector('button.on');if(!b)return;
+ const dx=b.getBoundingClientRect().left-yr.getBoundingClientRect().left;yr.scrollLeft+=dx-(yr.clientWidth-b.offsetWidth)/2}
+let _swX=null,_swY=0,_swiped=false;
+document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('#app .cal');_swX=c?e.clientX:null;_swY=e.clientY;_swiped=false},{passive:true});
+document.addEventListener('pointerup',e=>{if(_swX==null)return;const dx=e.clientX-_swX,dy=e.clientY-_swY;_swX=null;
+ if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){_swiped=true;H.amv({dataset:{v:dx<0?'1':'-1'}})}},{passive:true});
+document.addEventListener('click',e=>{if(_swiped&&e.target.closest&&e.target.closest('#app .cal')){e.stopPropagation();e.preventDefault();_swiped=false}},true);
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
