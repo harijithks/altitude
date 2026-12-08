@@ -923,6 +923,48 @@ textarea.in{height:auto;padding:var(--space-3);line-height:var(--lh-body)}
 .atrack .atc span{font-size:12px;line-height:1.35}
 .atrack .atc.on{background:color-mix(in srgb,var(--ac) 10%,var(--cd))!important;border-color:color-mix(in srgb,var(--ac) 55%,var(--bd))!important;color:var(--ac)!important;box-shadow:0 14px 30px -20px var(--ac)}
 .yr button.on{box-shadow:0 10px 22px -12px var(--ac)}
+/* ===== Attendance: year browser, position-bounded marking ===== */
+.ayr{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.ayr::-webkit-scrollbar{display:none}
+.ayr-b{flex:0 0 auto;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surf2);color:var(--mu);font-weight:750;font-size:13px;cursor:pointer}
+.ayr-b.on{background:var(--ac);color:#fff;border-color:transparent}
+.ad.outr{opacity:.18!important;border-style:dotted!important;background:transparent!important;box-shadow:none!important;transform:none!important;cursor:not-allowed}
+.rr-note{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mu);margin:0 0 10px;font-weight:600}
+.rr-note b{color:var(--tx)}
+/* =====================================================================
+   REDESIGN STAGE 3 — Payments
+   ===================================================================== */
+.pw-sum{gap:var(--space-3)!important;margin:var(--space-3) 0 var(--space-5)!important}
+.pw-sum .card{padding:var(--space-4)!important;border-radius:18px!important}
+.pw-sum small{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mu)}
+.pw-sum b{font-size:22px;font-weight:850;font-variant-numeric:tabular-nums;margin-top:var(--space-1)}
+.ptrack{gap:var(--space-3)!important;padding:var(--space-1) var(--space-1) var(--space-4)!important}
+.pcol{flex:0 0 min(86vw,380px)!important;border-radius:20px!important;padding:var(--space-4)!important;background:var(--cd)!important;box-shadow:var(--elev-2)}
+.pcol.sel{border-color:color-mix(in srgb,var(--ac) 45%,var(--bd))!important}
+.pcol-h{padding:0 0 var(--space-3)!important;margin-bottom:var(--space-3)!important;border-bottom:1px solid var(--line)!important}
+.pcol-org{font-size:var(--fs-md);font-weight:800;letter-spacing:-.01em}
+.pcol-role{font-size:var(--fs-sm)}
+.pcol-dates{font-size:var(--fs-xs);font-weight:650;letter-spacing:.02em}
+.pcol-now{font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px}
+.pm{border-radius:16px!important;margin-bottom:var(--space-2)!important;border-color:var(--line)!important;background:var(--surf2)!important}
+.pm-h{padding:var(--space-3) var(--space-4)!important;min-height:56px}
+.pm-m{font-size:var(--fs-md);font-weight:750}
+.pm-amt{font-size:var(--fs-md);font-weight:800}
+.pm-st{font-size:10px;letter-spacing:.05em;text-transform:uppercase;padding:4px 10px;font-weight:800}
+.pm-b{padding:var(--space-1) var(--space-3) var(--space-4)!important}
+.pc{border-radius:14px!important;padding:var(--space-3) var(--space-4)!important;margin-top:var(--space-2)!important;background:var(--cd)!important;box-shadow:var(--elev-1)}
+.pc-top{font-size:var(--fs-sm);font-weight:700}
+.pc-n{font-size:var(--fs-sm)}
+.pc-stats{gap:var(--space-2)!important;margin-top:var(--space-3)!important}
+.pc-stats small{font-size:10px!important;letter-spacing:.07em}
+.pc-stats b{font-size:var(--fs-md)!important;font-weight:800!important}
+.pm-tot{margin-top:var(--space-3)!important;padding:var(--space-3) 0 0;border-top:1px dashed var(--line);font-size:10px!important}
+.pm-tot b{font-size:var(--fs-md)!important}
+.pw-hist{margin-top:var(--space-3)!important}
+.pw-hist .fl{border-radius:12px!important;padding:var(--space-2) var(--space-3)!important;background:var(--cd)!important;margin-top:var(--space-2)!important}
+.pm-b .btn.sm{margin-top:var(--space-3)!important}
+.pcol-empty{border-radius:14px!important;padding:var(--space-6) var(--space-4)!important;font-size:var(--fs-sm)}
+@media (max-width:560px){.pw-sum b{font-size:19px}.pcol{flex-basis:88vw!important}}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1402,7 +1444,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-05.5';
+const APP_VER='2026-12-08.2';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -2766,6 +2808,39 @@ document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.c
 document.addEventListener('pointerup',e=>{if(_swX==null)return;const dx=e.clientX-_swX,dy=e.clientY-_swY;_swX=null;
  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){_swiped=true;H.amv({dataset:{v:dx<0?'1':'-1'}})}},{passive:true});
 document.addEventListener('click',e=>{if(_swiped&&e.target.closest&&e.target.closest('#app .cal')){e.stopPropagation();e.preventDefault();_swiped=false}},true);
+/* ===== Attendance: year browser and position-bounded marking ===== */
+function inRoleRange(r,ds){const ym=ds.slice(0,7);return (!r.from||ym>=r.from)&&(!r.to||ym<=r.to)}
+function roleOverlapsYear(r,Y){const fy=+((r.from||'0001-01').slice(0,4)),ty=r.to?+r.to.slice(0,4):+td().slice(0,4);return fy<=+Y&&+Y<=ty}
+function yearsList(){const ys=RL().filter(r=>r.from).map(r=>+r.from.slice(0,4));const hi=+td().slice(0,4),lo=ys.length?Math.min(...ys):hi;const out=[];for(let y=hi;y>=lo;y--)out.push(y);return out}
+function clampMonth(r){if(r.to&&U.am>r.to)U.am=r.to;if(r.from&&U.am<r.from)U.am=r.from}
+H.ayear=t=>{const Y=t.dataset.v;U.am=Y+U.am.slice(4);const r=R(U.ar);
+ if(!r||!roleOverlapsYear(r,Y)){const cand=pCols().find(x=>roleOverlapsYear(x,Y));if(cand){U.ar=cand.id;clampMonth(cand)}}
+ render()};
+H.asel=t=>{const r=R(t.dataset.id);if(!r)return;U.ar=r.id;clampMonth(r);render()};
+const _adRange=H.ad;H.ad=t=>{const r=R(t.dataset.id);if(r&&!inRoleRange(r,t.dataset.d))return toast('That date is outside this position\'s working dates');return _adRange(t)};
+H.abulk=()=>{const r=R(U.ar);if(!r)return;if(!monthEditable(r,U.am))return lockedToast();
+ const a=AT(r),ym=U.am,n=dim(ym),t=td();let k=0;
+ for(let d=1;d<=n;d++){const ds=ym+'-'+String(d).padStart(2,'0');if(ds>t||dayOff(ds)||a.days[ds]||!inRoleRange(r,ds))continue;a.days[ds]='P';k++}
+ save();toast(k+' day(s) marked present');render()};
+function paintAttTrack(){if(U.view!=='att')return;const tabs=document.querySelector('#app .tabs');if(!tabs)return;
+ const Y=U.am.slice(0,4);
+ const old=document.getElementById('ayr');if(old)old.remove();
+ const yr=document.createElement('div');yr.id='ayr';yr.className='ayr';
+ yr.innerHTML=yearsList().map(y=>`<button class="ayr-b ${String(y)===Y?'on':''}" data-a="ayear" data-v="${y}">${y}</button>`).join('');
+ tabs.parentNode.insertBefore(yr,tabs);
+ const inYear=pCols().filter(r=>roleOverlapsYear(r,Y));
+ tabs.classList.add('atrack');
+ tabs.innerHTML=inYear.map(r=>{const isCur=!r.to,on=r.id===U.ar;
+  return `<button class="atc ${on?'on':''}" data-a="asel" data-id="${r.id}"><small>${isCur?'Current':fm(r.from)+' – '+(r.to?fm(r.to):'Now')}</small><b>${esc(r.org)}</b><span>${esc(r.title)}</span></button>`}).join('')
+  ||'<div class="pcol-empty" style="width:100%">No position was held in this year.</div>'}
+function paintRoleRange(){if(U.view!=='att')return;const r=R(U.ar);if(!r)return;
+ document.querySelectorAll('#app .ad[data-d]').forEach(b=>{if(!inRoleRange(r,b.dataset.d)){b.classList.add('outr');b.setAttribute('disabled','')}});
+ const cal=document.querySelector('#app .cal');const old=document.getElementById('rr');if(old)old.remove();
+ if(cal){const n=document.createElement('div');n.id='rr';n.className='rr-note';
+  n.innerHTML=`<span>Working dates at this position:</span><b>${fm(r.from)} – ${r.to?fm(r.to):'Present'}</b>`;
+  cal.parentNode.insertBefore(n,cal)}}
+const _render21=render;
+render=function(){_render21();paintRoleRange()};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
