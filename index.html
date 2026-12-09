@@ -1038,7 +1038,8 @@ body[data-v="jobs"] .wsearch,body[data-v="jobs"] input.in[placeholder*="Search e
 .syl-card,.exam-edit{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--cd);margin-bottom:12px}
 .syl-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .syl-h b{font-size:var(--fs-md)}
-.exam-edit{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.exam-edit{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.exam-edit>.admit-row{width:100%;margin-top:4px}
 .exam-edit .in{max-width:172px;height:40px}
 .fview{height:min(68vh,620px);border-radius:14px;overflow:hidden;background:var(--surf2);border:1px solid var(--line)}
 .fview iframe,.fview img{width:100%;height:100%;border:0;object-fit:contain;display:block}
@@ -1071,6 +1072,45 @@ body[data-v="work"] .lnk{color:var(--ac);font-weight:750;font-size:var(--fs-sm)}
 @media (max-width:560px){
  body[data-v="work"] .card .hd{padding:var(--space-3) var(--space-4)}
  body[data-v="work"] .sum{flex-direction:column;align-items:flex-start;gap:var(--space-2)}
+}
+/* ===== Full-screen file viewer, admit card dates ===== */
+.fsv{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.fsv-top{display:flex;align-items:center;gap:var(--space-3);height:56px;padding:0 var(--space-4);border-bottom:1px solid var(--line);background:var(--cd);flex:none}
+.fsv-back{height:38px;padding:0 var(--space-4);border-radius:12px;border:1px solid var(--line);background:var(--surf2);color:var(--tx);font-weight:750;font-size:var(--fs-sm);cursor:pointer;flex:none}
+.fsv-t{font-weight:800;font-size:var(--fs-md);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.fsv-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:var(--space-3);background:var(--surf2);text-align:center}
+.fsv-body img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:10px}
+.fsv-body iframe{width:100%;height:100%;border:0;display:block}
+.fsv-msg{padding:var(--space-8) var(--space-4);color:var(--mu);font-size:var(--fs-sm)}
+.admit-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
+.admit-row .in{max-width:172px;height:40px}
+.admit-row .lnk{padding:0;font-size:12px}
+/* =====================================================================
+   REDESIGN STAGE 6 — Career
+   ===================================================================== */
+body[data-v="career"] .ph h2{font-family:Georgia,"Times New Roman",serif;font-size:var(--fs-2xl);font-weight:700;letter-spacing:-.01em;color:var(--tx)}
+body[data-v="career"] .kp{gap:var(--space-3)!important}
+body[data-v="career"] .kp .card{border-radius:18px;padding:var(--space-4)!important}
+body[data-v="career"] .kp .card b{font-family:Georgia,"Times New Roman",serif;font-size:24px;font-weight:700}
+body[data-v="career"] .card{border-radius:20px;padding:var(--space-4);margin-bottom:var(--space-3)}
+body[data-v="career"] .card .hd{align-items:center;gap:var(--space-3)}
+body[data-v="career"] .card .nm{font-family:Georgia,"Times New Roman",serif;font-size:var(--fs-lg);font-weight:700;letter-spacing:-.005em}
+body[data-v="career"] .card .sub{font-size:var(--fs-sm);color:var(--mu);line-height:1.5;margin-top:var(--space-1)}
+body[data-v="career"] .ch{height:26px;display:inline-flex;align-items:center;font-size:11px;font-weight:800;border-radius:999px;padding:0 10px}
+body[data-v="career"] .bd{border-top:1px solid var(--line);padding:var(--space-4) 0 0;margin-top:var(--space-3)}
+body[data-v="career"] .fl{border-radius:12px;background:var(--surf2);border:1px solid var(--line);padding:var(--space-2) var(--space-3);margin-top:var(--space-2)}
+body[data-v="career"] .bars{gap:var(--space-2)!important;padding:var(--space-2) 0}
+body[data-v="career"] .bars>div{border-radius:999px;overflow:hidden}
+body[data-v="career"] .pill{display:flex;gap:var(--space-2);overflow-x:auto;scrollbar-width:none;margin:var(--space-3) 0}
+body[data-v="career"] .pill::-webkit-scrollbar{display:none}
+body[data-v="career"] .pill button{flex:0 0 auto}
+body[data-v="career"] .r2{gap:var(--space-2)}
+body[data-v="career"] .es{border-radius:18px;padding:var(--space-8) var(--space-5);text-align:center;color:var(--mu);border:1px dashed var(--line)}
+body[data-v="career"] .lnk{color:var(--ac);font-weight:750;font-size:var(--fs-sm)}
+body[data-v="career"] .g2 .in{background:var(--surf2)}
+@media (max-width:560px){
+ body[data-v="career"] .kp .card b{font-size:20px}
+ body[data-v="career"] .card .hd{align-items:flex-start}
 }
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1551,7 +1591,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-09.2';
+const APP_VER='2026-12-10.2';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -3038,6 +3078,59 @@ function paintJobs(){
 }
 const _render23=render;
 render=function(){_render23();document.querySelectorAll('#app button[data-a="df"]').forEach(b=>{b.innerHTML=ic('eye',15);b.setAttribute('aria-label','View');b.title='View'});paintJobs()};
+/* ===== Syllabus files sync, full-screen viewer with Back, admit card release alerts ===== */
+const _allFiles2=allFiles;
+allFiles=function(){const o=_allFiles2();S.jobs.forEach(j=>o.push(...(j.syl||[])));return o};
+let _pdfjsP=null;
+function loadPdfJs(){if(_pdfjsP)return _pdfjsP;_pdfjsP=new Promise((ok,no)=>{const s2=document.createElement('script');
+ s2.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+ s2.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)};
+ s2.onerror=()=>{_pdfjsP=null;no(new Error('pdf viewer'))};document.head.appendChild(s2)});return _pdfjsP}
+async function renderPdfInto(el,dataUrl){const lib=await loadPdfJs();const bin=atob(dataUrl.split(',')[1]);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+ const pdf=await lib.getDocument({data:u8}).promise;const w=Math.min(el.clientWidth||360,900)-24;
+ for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p);const vp0=page.getViewport({scale:1});const sc=w/vp0.width*Math.min(window.devicePixelRatio||1,2);const vp=page.getViewport({scale:sc});
+  const c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.cssText='display:block;width:100%;height:auto;margin:0 0 12px;border-radius:8px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.25)';
+  el.appendChild(c);await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}}
+function openFullView(f,d){
+ document.getElementById('fsv')?.remove();
+ const v=document.createElement('div');v.id='fsv';v.className='fsv';
+ v.innerHTML=`<div class="fsv-top"><button class="fsv-back" type="button">← Back</button><div class="fsv-t">${esc(f.n)}</div></div><div class="fsv-body"><div class="fsv-msg">Opening…</div></div>`;
+ document.body.appendChild(v);
+ const body=v.querySelector('.fsv-body');
+ const close=()=>{v.remove();window.removeEventListener('popstate',onpop)};
+ const onpop=()=>close();
+ v.querySelector('.fsv-back').onclick=()=>{if(history.state&&history.state.fsv)history.back();else close()};
+ history.pushState({fsv:1},'');
+ window.addEventListener('popstate',onpop);
+ if(/^data:image\//.test(d)){body.innerHTML=`<img src="${d}" alt="${esc(f.n)}">`;return}
+ if(/^data:application\/pdf/.test(d)){body.innerHTML='';renderPdfInto(body,d).catch(()=>{
+   const u=URL.createObjectURL(new Blob([Uint8Array.from(atob(d.split(',')[1]),c=>c.charCodeAt(0))],{type:'application/pdf'}));
+   body.innerHTML=`<iframe src="${u}" title="${esc(f.n)}"></iframe>`});return}
+ body.innerHTML='<div class="fsv-msg">This file type can\'t be previewed here.</div>';
+}
+async function viewFileObj(f){
+ let d=f.d;
+ if(!d&&f.fid){try{d=await loadPicFid(f.fid)}catch(e){d=''}}
+ if(!d){toast(f.fid?'Could not load this file. Check your internet connection and try again.':'This file is missing. Upload it again.');return}
+ openFullView(f,d)}
+H.notifyon=()=>{if('Notification' in window)Notification.requestPermission().then(()=>render())};
+function admitRowHTML(j){const d=j.admitDate?days(j.admitDate):null;
+ const note=!j.admitDate?'Add the admit card release date. You will get an alert on that day.':d>0?`Admit card releases in ${d} day(s). You will get an alert that day.`:d===0?'Admit card releases today.':'Admit card release date has passed.';
+ const perm=('Notification' in window)&&Notification.permission==='default';
+ return `<div class="admit-row"><div style="min-width:0"><b>Admit card release</b><div class="sub">${note}</div>${perm?'<button class="lnk" data-a="notifyon">Allow phone alerts</button>':''}</div><input class="in" type="date" value="${j.admitDate||''}" data-c="jf" data-id="${j.id}" data-k="admitDate" aria-label="Admit card release date"></div>`}
+const _examEdit2=examEditHTML;
+examEditHTML=function(j){const base=_examEdit2(j);return base.replace(/<\/div>$/,'')+admitRowHTML(j)+'</div>'};
+const _attn2=attn;
+attn=function(){const r=_attn2();
+ S.jobs.filter(j=>j.status==='Active'&&j.admitDate).forEach(j=>{
+  const a=j.stages.find(x=>/admit|hall/i.test(x.name));if(a&&(a.files.length||a.st==='done'))return;
+  const d=days(j.admitDate);if(d===null)return;
+  if(d<=0){r.push({k:'adm'+j.id+j.admitDate,ty:'er',t:j.name,m:d===0?'Admit card releases today. Check the exam portal and upload it.':'Admit card release date has passed. Check the exam portal now.',v:'jobs',id:j.id});
+   const key='adm'+j.id+j.admitDate;S.notified=S.notified||{};
+   if(d===0&&'Notification' in window&&Notification.permission==='granted'&&!S.notified[key]){S.notified[key]=1;save();try{new Notification(j.name,{body:'Admit card releases today. Check the exam portal.'})}catch(e){}}}
+  else if(d<=3)r.push({k:'adp'+j.id+j.admitDate,ty:'wa',t:j.name,m:`Admit card releases in ${d} day(s)`,v:'jobs',id:j.id});
+ });
+ return r};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
