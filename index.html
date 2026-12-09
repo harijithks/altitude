@@ -1112,6 +1112,60 @@ body[data-v="career"] .g2 .in{background:var(--surf2)}
  body[data-v="career"] .kp .card b{font-size:20px}
  body[data-v="career"] .card .hd{align-items:flex-start}
 }
+/* =====================================================================
+   REDESIGN STAGE 7 — Life Milestones (keeps its vibrant identity, refines the craft)
+   ===================================================================== */
+.mhero{border-radius:24px!important;padding:var(--space-6)!important;margin-bottom:var(--space-4)!important;box-shadow:var(--elev-2)!important}
+.mhero h2{font-size:var(--fs-2xl);font-weight:800;letter-spacing:-.025em;margin:0}
+.mhero p{font-size:var(--fs-sm);margin-top:var(--space-1);opacity:.9}
+.mhero-btn{height:40px;padding:0 var(--space-4);border-radius:999px;font-size:var(--fs-sm);font-weight:750;box-shadow:none!important}
+.mstats{gap:var(--space-3)!important;margin-bottom:var(--space-4)!important}
+.mstat{border-radius:18px!important;padding:var(--space-4)!important;box-shadow:var(--elev-1)!important}
+.mstat small{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.mstat b{font-size:26px;font-weight:850;letter-spacing:-.02em;margin-top:var(--space-1)}
+.mspot{border-radius:20px!important;padding:var(--space-4)!important;margin-bottom:var(--space-4)!important;box-shadow:var(--elev-1)}
+.mchips{gap:var(--space-2)!important;margin-bottom:var(--space-3)!important;padding:var(--space-1) 0!important;scrollbar-width:none}
+.mchips::-webkit-scrollbar{display:none}
+.mchip{height:36px!important;padding:0 var(--space-4)!important;font-size:var(--fs-sm)!important;font-weight:700!important;border-radius:999px!important;white-space:nowrap;flex:0 0 auto}
+.mq{height:46px!important;border-radius:14px!important;margin-bottom:var(--space-4)!important;padding:0 var(--space-4)!important;font-size:var(--fs-md)!important;background:var(--cd)!important;border:1px solid var(--line)!important;width:100%;color:var(--tx)}
+.mq:focus{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 30%,transparent)}
+.mt-empty{border-radius:22px!important;padding:var(--space-8) var(--space-5)!important;text-align:center;border:1px dashed var(--line)}
+.mt-empty .big{font-size:44px}
+.mt-fab{width:56px!important;height:56px!important;border-radius:18px!important;box-shadow:var(--elev-3)!important;font-size:26px!important}
+@media (max-width:560px){
+ .mhero{padding:var(--space-5)!important;border-radius:20px!important}
+ .mhero h2{font-size:var(--fs-xl)}
+ .mstat b{font-size:22px}
+}
+/* =====================================================================
+   REDESIGN STAGE 8 — Device Finder
+   ===================================================================== */
+.fdr-head{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--space-3);margin:var(--space-2) 0 var(--space-3)}
+.fdr-head h2{font-size:var(--fs-2xl)!important;font-weight:800;letter-spacing:-.025em}
+.fdr-head .sub{font-size:var(--fs-xs);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ac)}
+.fdr-head .btn{height:42px;flex:none}
+.bt-warn{border-radius:14px;padding:var(--space-3) var(--space-4);margin:var(--space-3) 0;background:color-mix(in srgb,#f59e0b 12%,var(--cd));border:1px solid color-mix(in srgb,#f59e0b 35%,var(--bd));font-size:var(--fs-sm)}
+.fdr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:var(--space-3)}
+.bt-dev{background:var(--cd);border:1px solid var(--line);border-radius:20px;padding:var(--space-4);box-shadow:var(--elev-1);transition:box-shadow .25s var(--ease),transform .25s var(--ease)}
+.bt-dev:hover{box-shadow:var(--elev-2);transform:translateY(-1px)}
+.bt-dev b{font-size:var(--fs-md);font-weight:800;letter-spacing:-.01em}
+.bt-dev .sub{line-height:1.45}
+.bt-dev .g2{gap:var(--space-2)!important;margin-top:var(--space-3)!important}
+.bt-dev .g2 .in{height:40px;font-size:var(--fs-sm)}
+.bt-dev .l{margin:0 0 var(--space-1)!important}
+.bt-badge{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);white-space:nowrap}
+.bt-dev .btn{margin-top:var(--space-3)}
+.fdr-empty{border-radius:22px;padding:var(--space-8) var(--space-5);text-align:center;border:1px dashed var(--line);background:var(--cd)}
+.fdr-orb{width:72px;height:72px;margin:0 auto var(--space-3);border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
+.lzpage{padding-bottom:var(--space-6)}
+.lz-top{display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4)}
+.lz-top>div{flex:1;min-width:0}
+.lz-top .ib{height:40px;min-width:40px;border-radius:12px;padding:0 var(--space-3)}
+.lz-found{height:52px;padding:0 var(--space-8);border-radius:16px;font-size:var(--fs-md)}
+@media (max-width:560px){
+ .fdr-head h2{font-size:var(--fs-xl)!important}
+ .fdr-grid{grid-template-columns:1fr}
+}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1591,7 +1645,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-10.2';
+const APP_VER='2026-12-11.2';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
