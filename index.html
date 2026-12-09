@@ -1166,6 +1166,99 @@ body[data-v="career"] .g2 .in{background:var(--surf2)}
  .fdr-head h2{font-size:var(--fs-xl)!important}
  .fdr-grid{grid-template-columns:1fr}
 }
+/* =====================================================================
+   REDESIGN STAGE 9 — Dashboard (home)
+   ===================================================================== */
+body[data-v="dash"] .card{border-radius:20px;padding:var(--space-4);margin-bottom:var(--space-3);box-shadow:var(--elev-1)}
+body[data-v="dash"] .hero{padding:var(--space-5)!important;border-radius:24px!important;margin-bottom:var(--space-4)!important;box-shadow:var(--elev-2)!important;position:relative;overflow:hidden}
+body[data-v="dash"] .hero small{font-size:var(--fs-sm);font-weight:700;letter-spacing:.02em;opacity:.85}
+body[data-v="dash"] .hero b{display:block;font-size:34px;font-weight:850;letter-spacing:-.03em;margin:var(--space-1) 0;font-variant-numeric:tabular-nums}
+body[data-v="dash"] .hero>span{font-size:var(--fs-sm);opacity:.85}
+body[data-v="dash"] .hero .ch{background:rgba(255,255,255,.14);color:inherit;border:0;font-size:11px;font-weight:750;height:26px;display:inline-flex;align-items:center;padding:0 10px;border-radius:999px}
+body[data-v="dash"] .kp{gap:var(--space-3)!important;margin-bottom:var(--space-4)!important}
+body[data-v="dash"] .kp .card{padding:var(--space-4)!important;margin:0!important}
+body[data-v="dash"] .kp .card small{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+body[data-v="dash"] .kp .card b{font-size:24px;font-weight:850;font-variant-numeric:tabular-nums;margin-top:var(--space-1)}
+body[data-v="dash"] .card b{letter-spacing:-.01em}
+body[data-v="dash"] .card>b:first-child{font-size:var(--fs-md);font-weight:800;display:block;margin-bottom:var(--space-3)}
+body[data-v="dash"] .r2{gap:var(--space-2)}
+body[data-v="dash"] .card .btn.sm{height:36px;padding:0 var(--space-4);border-radius:12px}
+body[data-v="dash"] .card .btn.sm.gh{background:var(--surf2)}
+body[data-v="dash"] .card .sub{font-size:var(--fs-sm);line-height:1.5}
+body[data-v="dash"] .card .ch{height:26px;display:inline-flex;align-items:center;font-size:11px;font-weight:800;border-radius:999px;padding:0 10px}
+body[data-v="dash"] .tl-row{padding:var(--space-2) 0}
+body[data-v="dash"] .tl-l{font-size:12px;font-weight:700;color:var(--mu)}
+body[data-v="dash"] .tl-t{border-radius:999px}
+@media (max-width:560px){
+ body[data-v="dash"] .hero b{font-size:28px}
+ body[data-v="dash"] .kp .card b{font-size:20px}
+}
+/* =====================================================================
+   POLISH PASS — accessibility, touch targets, motion comfort, theme parity
+   ===================================================================== */
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+@media (max-width:560px){
+ .ic,.ib{min-width:40px;min-height:40px}
+ .bn button{min-height:52px}
+ .nv,.tabs button,.pill button,.mchip{min-height:36px}
+}
+.bn button,.nv,.btn,.ic,.ib,.mchip,.tabs button,.pill button{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.card,.pcol,.bt-dev,.syl-card,.exam-edit,.pm{color:var(--tx)}
+.card .sub,.pm .sub,.pcol .sub{color:var(--mu)}
+:root[data-theme="light"] .hero .ch,:root[data-theme="light"] .hero{color:#0f172a}
+:root[data-theme="light"] .xbub.amber{color:#b45309}
+:root[data-theme="light"] .xbub.red{color:#b91c1c}
+:root[data-theme="light"] .bt-warn{color:var(--tx)}
+/* =====================================================================
+   READABILITY FIX — an older accent rule was painting every ghost button orange,
+   which hid "Open portal" and "Delete application" text. Ghost buttons now stay neutral.
+   ===================================================================== */
+.btn.gh{background:var(--surf2)!important;color:var(--tx)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.btn.gh[style*="--er"]{color:var(--er)!important}
+a.btn{text-decoration:none!important;display:inline-flex;align-items:center;justify-content:center}
+a.btn:hover{text-decoration:none!important}
+.btn.dg{color:#fff!important}
+/* ===== Attendance tools alignment; locked entries with Edit (5 min) ===== */
+.att-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) 0 0}
+.att-tools>.sub{flex:1 1 220px;min-width:0}
+.att-tools .btn{flex:none}
+.ot-rate,.alw-row{flex-wrap:wrap}
+.ot-rate>div:first-child{flex:1 1 180px;min-width:0}
+.ot-rate .lockv{font-size:var(--fs-lg);font-weight:800;font-variant-numeric:tabular-nums}
+.alw-row>div:first-child{flex:1 1 180px;min-width:0}
+.alw-row .in{flex:1 1 180px}
+.fl-lock-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--mu);margin-top:4px}
+.fl-lock-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:#10b981}
+/* ===== Portal link on the collapsed application card ===== */
+.portal-chip{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:999px;font-size:11px;font-weight:800;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 35%,transparent);text-decoration:none;white-space:nowrap;cursor:pointer}
+.portal-chip:hover{background:color-mix(in srgb,var(--ac) 22%,transparent)}
+/* ===== Syllabus: link for 5 minutes, then a tab; editable only in the details editing row ===== */
+.syl-chip.link{background:transparent!important;border:1.5px dashed color-mix(in srgb,var(--ac) 55%,transparent)!important;color:var(--ac)!important}
+.syl-chip.tab{background:color-mix(in srgb,var(--ac) 16%,transparent)!important;border:1px solid color-mix(in srgb,var(--ac) 45%,transparent)!important;color:var(--ac)!important}
+.syl-edit{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--cd);margin:12px 0}
+/* ===== Admit card release countdown on the timeline ===== */
+.rel-cd{display:flex;align-items:center;gap:10px;margin:4px 0 14px;padding:12px 14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ac) 35%,var(--bd));background:color-mix(in srgb,var(--ac) 8%,var(--cd));font-size:var(--fs-sm)}
+.rel-cd .rel-n{font-size:22px;font-weight:850;font-variant-numeric:tabular-nums;color:var(--ac);line-height:1;min-width:52px;text-align:center}
+.rel-cd small{display:block;font-size:11px;font-weight:700;color:var(--mu);letter-spacing:.03em;margin-top:3px}
+.rel-cd.soon{border-color:rgba(245,158,11,.55);background:rgba(245,158,11,.1)}
+.rel-cd.soon .rel-n{color:#d97706}
+.rel-cd.due{border-color:rgba(239,68,68,.6);background:rgba(239,68,68,.1)}
+.rel-cd.due .rel-n{color:#dc2626}
+.nd .rel-tag{display:block;font-size:10px;font-weight:800;color:var(--ac);margin-top:2px;white-space:nowrap}
+/* ===== Syllabus: Google Drive link option ===== */
+.syl-link-row{display:flex;gap:8px;align-items:center;width:100%;flex-wrap:wrap}
+.syl-link-row .in{flex:1 1 200px;height:40px;font-size:var(--fs-sm)}
+.syl-or{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+/* ===== Bug fixes: PDF viewer; Work task cards and their status/importance selects ===== */
+body[data-v="work"] .card{overflow:visible!important}
+body[data-v="work"] .card .rt{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;max-width:60%;flex:none}
+body[data-v="work"] select.ch{height:30px!important;line-height:1.2!important;padding:0 26px 0 10px!important;font-size:11px!important;font-weight:800!important;border-radius:999px!important;width:auto!important;max-width:140px;white-space:nowrap;border:1px solid var(--line);background-color:var(--surf2);color:var(--tx);cursor:pointer;appearance:auto;-webkit-appearance:menulist}
+body[data-v="work"] .card .cv{flex:none}
+.fsv-body canvas{display:block;width:100%;height:auto;margin:0 0 12px;border-radius:8px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.fsv-err{padding:var(--space-8) var(--space-5);text-align:center;color:var(--tx)}
+.fsv-err p{color:var(--mu);font-size:var(--fs-sm);margin:var(--space-2) 0 var(--space-4)}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1645,7 +1738,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-11.2';
+const APP_VER='2026-12-15.1';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -3185,6 +3278,176 @@ attn=function(){const r=_attn2();
   else if(d<=3)r.push({k:'adp'+j.id+j.admitDate,ty:'wa',t:j.name,m:`Admit card releases in ${d} day(s)`,v:'jobs',id:j.id});
  });
  return r};
+/* ===== Attendance: aligned tools row; per-hour rate and allowance links lock after entry (Edit = 5 min) ===== */
+const FLK={};
+function flOpen(k){const e=FLK[k];return !!e&&e>Date.now()}
+H.flunlock=t=>{const k=t.dataset.key;FLK[k]=Date.now()+5*60*1000;toast('Editable for 5 minutes');render();setTimeout(()=>render(),5*60*1000+100)};
+H.fllock=t=>{delete FLK[t.dataset.key];render()};
+otCard=function(){const r=R(U.ar);if(!r)return _otCard3();
+ const prev=OT_MONTH_RATE;OT_MONTH_RATE=otRateFor(r,U.am);let base;try{base=_otCard3()}finally{OT_MONTH_RATE=prev}
+ const val=otRateFor(r,U.am),def=OTC(r).rate,key='ot|'+r.id+'|'+U.am,ml=esc(mlabel(U.am));
+ if(val!=null&&!flOpen(key))return base+`<div class="ot-rate"><div><b>Hourly rate for ${ml}</b><div class="fl-lock-tag">Saved · locked</div></div><span class="lockv">₹${val}/h</span><button class="btn sm gh" data-a="flunlock" data-key="${key}">Edit</button></div>`;
+ return base+`<div class="ot-rate"><div><b>Hourly rate for ${ml}</b><div class="sub">Leave empty to use the default ₹${def}/h</div></div><div style="display:flex;gap:8px;align-items:center"><input class="in" type="number" min="0" step="1" value="${val==null?'':val}" placeholder="₹/h" data-c="otrate" data-id="${r.id}" data-ym="${U.am}" style="max-width:120px;height:38px">${val!=null?`<button class="btn sm gh" data-a="fllock" data-key="${key}">Lock</button>`:''}</div></div>`};
+Object.assign(C,{otrate:t=>{const r=R(t.dataset.id);if(!r)return;const a=AT(r);a.otRates=a.otRates||{};
+ if(t.value==='')delete a.otRates[t.dataset.ym];else a.otRates[t.dataset.ym]=+t.value;
+ delete FLK['ot|'+r.id+'|'+t.dataset.ym];save();render();toast('Overtime rate saved and locked')}});
+allowanceCard=function(){const r=R(U.ar);if(!r)return'';const items=AT(r).ben;if(!items.length)return '';
+ return `<div class="card alw-card"><b>Allowances & links</b><div class="sub" style="margin:4px 0 6px">Add the link to a portal, sheet or payslip for any allowance. Optional. Once saved, a link is locked. Tap Edit to change it for 5 minutes.</div>${items.map(b=>{const key='alw|'+b.id;const type=b.k==='day'?'Per present day':b.k==='att'?'Prorated':'Fixed';
+  if(b.link&&!flOpen(key))return `<div class="alw-row"><div style="min-width:0"><b>${esc(b.name)}</b><div><small>${type} · ${inr(b.amt)}</small></div><div class="fl-lock-tag">Link saved · locked</div></div><a class="alw-open" href="${esc(b.link)}" target="_blank" rel="noreferrer">Open ↗</a><button class="btn sm gh" data-a="flunlock" data-key="${key}">Edit</button></div>`;
+  return `<div class="alw-row"><div style="min-width:0"><b>${esc(b.name)}</b><div><small>${type} · ${inr(b.amt)}</small></div></div><div style="display:flex;gap:8px;align-items:center;flex:1 1 200px;min-width:0"><input class="in" value="${esc(b.link||'')}" placeholder="Paste link" data-c="blink" data-id="${r.id}" data-bid="${b.id}">${b.link?`<button class="btn sm gh" data-a="fllock" data-key="${key}">Lock</button>`:''}</div></div>`}).join('')}</div>`};
+Object.assign(C,{blink:t=>{const r=R(t.dataset.id);if(!r)return;const b=AT(r).ben.find(x=>x.id===t.dataset.bid);if(!b)return;b.link=t.value.trim();delete FLK['alw|'+b.id];save();render();toast(b.link?'Link saved and locked':'Link removed')}});
+function paintAttTools(){if(U.view!=='att')return;const tools=document.querySelector('#app .att-tools');if(!tools)return;
+ const btn=document.querySelector('#app [data-a="stmt"]');if(!btn||tools.contains(btn))return;
+ const wrap=btn.parentElement;tools.appendChild(btn);if(wrap&&wrap.classList.contains('r2')&&!wrap.children.length)wrap.remove()}
+const _render24=render;
+render=function(){_render24();paintAttTools()};
+/* ===== Official portal opens from the collapsed application card ===== */
+H.portal=t=>{const u=t.dataset.url;if(u)window.open(u,'_blank','noopener,noreferrer')};
+const _paintJobs2=paintJobs;
+paintJobs=function(){_paintJobs2();
+ if(U.view!=='jobs')return;
+ document.querySelectorAll('#app .card[id^="j"]').forEach(card=>{const j=J(card.id.slice(1));if(!j||!j.url)return;
+  const rt=card.querySelector('.hd .rt');if(!rt||rt.querySelector('.portal-chip'))return;
+  rt.insertAdjacentHTML('afterbegin',`<button class="portal-chip" data-a="portal" data-url="${esc(j.url)}" type="button" aria-label="Open official portal">↗ Portal</button>`)});
+};
+/* ===== Cleaner expanded card; syllabus editing lives in the details editing row ===== */
+const SYL_WIN=5*60*1000;
+function sylIsTab(j){return !!((j.syl||[]).length)&&(!j.sylAt||Date.now()-j.sylAt>=SYL_WIN)}
+sylCardHTML=function(){return ''};
+examEditHTML=function(j){return `<div class="exam-edit">${admitRowHTML(j)}</div>`};
+C.syl=async t=>{const j=J(t.dataset.id),f=t.files[0];if(!f||!j)return;
+ try{const o=await rdf(f);j.syl=[o];j.sylAt=Date.now();delete FLK['syl|'+j.id];logJ(j,'Syllabus uploaded: '+o.n);save();render();toast('Syllabus saved. It becomes a tab in 5 minutes.')}catch(e){}};
+function sylEditHTML(j){const has=(j.syl||[]).length,key='syl|'+j.id;
+ const open=!has||(j.sylAt&&Date.now()-j.sylAt<SYL_WIN)||flOpen(key);
+ const f=has?j.syl[0]:null;
+ return `<div class="syl-edit"><div style="min-width:0;flex:1 1 180px"><b>Syllabus</b><div class="sub">${f?'📎 '+esc(f.n):'No syllabus uploaded yet'}${has&&!open?' · locked as a tab':''}</div></div><div style="display:flex;gap:8px;align-items:center;flex:none">${open?`<label class="btn sm gh" style="cursor:pointer">${has?'Replace':'Upload'}<input type="file" accept="application/pdf,image/*" hidden data-c="syl" data-id="${j.id}"></label>`:`<button class="btn sm gh" data-a="flunlock" data-key="${key}">Edit</button>`}${has&&open?`<button class="ic" data-a="sdel" data-id="${j.id}" data-m="0" aria-label="Remove syllabus">${ic('x',15)}</button>`:''}</div></div>`}
+H.sdel=t=>{const j=J(t.dataset.id);if(!j)return;ask('Remove this syllabus file?',()=>{j.syl=[];delete j.sylAt;logJ(j,'Syllabus removed');save();render()})};
+const _paintJobs3=paintJobs;
+paintJobs=function(){_paintJobs3();
+ if(U.view!=='jobs')return;
+ let nextAt=null;
+ document.querySelectorAll('#app .card[id^="j"]').forEach(card=>{const j=J(card.id.slice(1));if(!j)return;
+  const chip=card.querySelector('.syl-chip');
+  if(chip&&(j.syl||[]).length){const tab=sylIsTab(j);chip.classList.toggle('tab',tab);chip.classList.toggle('link',!tab);chip.textContent='📄 Syllabus';
+   if(!tab){const at=j.sylAt+SYL_WIN-Date.now();if(nextAt===null||at<nextAt)nextAt=at}}
+  const bd=card.querySelector('.bd');
+  const inp=bd&&bd.querySelector('input[data-k="examDate"]');
+  if(inp){const wrap=inp.parentElement;const nx=wrap.nextElementSibling;
+   if(!(nx&&nx.classList.contains('syl-edit')))wrap.insertAdjacentHTML('afterend',sylEditHTML(j))}
+ });
+ if(nextAt!==null&&nextAt>0)setTimeout(()=>render(),nextAt+150);
+};
+/* ===== Countdown to admit card release on the stage timeline ===== */
+function admitCountdownHTML(j){if(!j.admitDate)return '';const d=days(j.admitDate);if(d===null)return '';
+ const cls=d<=0?'due':d<=30?'soon':'';
+ const big=d>0?d:(d===0?'Today':'—');
+ const msg=d>0?`${d===1?'day':'days'} left for admit card release`:d===0?'Admit card releases today':'Admit card release date has passed';
+ return `<div class="rel-cd ${cls}"><div class="rel-n">${big}</div><div style="min-width:0"><b>${msg}</b><small>Release date ${fd(j.admitDate)}</small></div></div>`}
+const _paintJobs4=paintJobs;
+paintJobs=function(){_paintJobs4();
+ if(U.view!=='jobs')return;
+ document.querySelectorAll('#app .card[id^="j"]').forEach(card=>{const j=J(card.id.slice(1));if(!j||!j.admitDate)return;
+  const bd=card.querySelector('.bd');if(!bd)return;
+  const tl=bd.querySelector('.tl');
+  const d=days(j.admitDate);
+  if(tl&&!(tl.nextElementSibling&&tl.nextElementSibling.classList.contains('rel-cd'))){
+   tl.insertAdjacentHTML('afterend',admitCountdownHTML(j));
+  }
+  bd.querySelectorAll('.nd').forEach(nd=>{const lb=nd.querySelector('.lb');if(!lb||!/admit|hall/i.test(lb.textContent))return;
+   if(nd.querySelector('.rel-tag'))return;
+   const txt=d===null?'':d>0?`${d} days left`:d===0?'Releases today':'Released';
+   if(txt)nd.insertAdjacentHTML('beforeend',`<span class="rel-tag">${txt}</span>`)});
+ });
+};
+/* ===== Syllabus can be an uploaded file or a Google Drive link ===== */
+function hasSyl(j){return !!((j.syl||[]).length||j.sylLink)}
+function driveFullUrl(u){if(!u)return null;
+ const m=u.match(/\/d\/([a-zA-Z0-9_-]+)/)||u.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+ if(u.includes('drive.google.com')&&m)return `https://drive.google.com/file/d/${m[1]}/preview`;
+ if(u.includes('docs.google.com')&&m){const kind=(u.match(/docs\.google\.com\/(\w+)\//)||[])[1]||'document';return `https://docs.google.com/${kind}/d/${m[1]}/preview`}
+ return null}
+function openLinkFull(name,u){
+ const url=driveFullUrl(u);if(!url){window.open(u,'_blank','noopener,noreferrer');return}
+ document.getElementById('fsv')?.remove();
+ const v=document.createElement('div');v.id='fsv';v.className='fsv';
+ v.innerHTML=`<div class="fsv-top"><button class="fsv-back" type="button">← Back</button><div class="fsv-t">${esc(name)}</div></div><div class="fsv-body" style="padding:0;background:var(--surf2)"><iframe src="${url}" title="${esc(name)}" allow="autoplay" style="width:100%;height:100%;border:0;display:block"></iframe></div>`;
+ document.body.appendChild(v);
+ const close=()=>{v.remove();window.removeEventListener('popstate',onpop)};
+ const onpop=()=>close();
+ v.querySelector('.fsv-back').onclick=()=>{if(history.state&&history.state.fsv)history.back();else close()};
+ history.pushState({fsv:1},'');
+ window.addEventListener('popstate',onpop)}
+H.sylview=t=>{const j=J(t.dataset.id);if(!j)return;
+ if((j.syl||[]).length){viewFileObj((j.syl||[])[+(t.dataset.m||0)]);return}
+ if(j.sylLink)openLinkFull('Syllabus',j.sylLink)};
+C.sylink=t=>{const j=J(t.dataset.id);if(!j)return;const u=t.value.trim();
+ if(!u){delete j.sylLink;save();render();return}
+ if(!/^https?:\/\//i.test(u))return toast('Paste a full link starting with https://');
+ j.sylLink=u;j.syl=[];j.sylAt=Date.now();delete FLK['syl|'+j.id];logJ(j,'Syllabus link added');save();render();toast('Syllabus link saved. It becomes a tab in 5 minutes.')};
+C.syl=async t=>{const j=J(t.dataset.id),f=t.files[0];if(!f||!j)return;
+ try{const o=await rdf(f);j.syl=[o];delete j.sylLink;j.sylAt=Date.now();delete FLK['syl|'+j.id];logJ(j,'Syllabus uploaded: '+o.n);save();render();toast('Syllabus saved. It becomes a tab in 5 minutes.')}catch(e){}};
+function sylIsTab(j){return sylIsTabNow(j)}
+function sylIsTabNow(j){return hasSyl(j)&&(!j.sylAt||Date.now()-j.sylAt>=SYL_WIN)}
+function sylEditHTML(j){const hs=hasSyl(j),key='syl|'+j.id;
+ const open=!hs||(j.sylAt&&Date.now()-j.sylAt<SYL_WIN)||flOpen(key);
+ const f=(j.syl||[])[0];
+ const label=f?'📎 '+esc(f.n):j.sylLink?'🔗 Google Drive link':'No syllabus added yet';
+ const actions=open
+  ?`<div class="syl-link-row"><input class="in" type="url" placeholder="Paste Google Drive link" value="${esc(j.sylLink||'')}" data-c="sylink" data-id="${j.id}" aria-label="Syllabus link"><span class="syl-or">or</span><label class="btn sm gh" style="cursor:pointer">${hs?'Replace file':'Upload file'}<input type="file" accept="application/pdf,image/*" hidden data-c="syl" data-id="${j.id}"></label>${hs?`<button class="ic" data-a="sdel" data-id="${j.id}" data-m="0" aria-label="Remove syllabus">${ic('x',15)}</button>`:''}</div>`
+  :`<button class="btn sm gh" data-a="flunlock" data-key="${key}">Edit</button>`;
+ return `<div class="syl-edit"><div style="min-width:0;flex:1 1 180px"><b>Syllabus</b><div class="sub">${label}${hs&&!open?' · locked as a tab':''}</div></div>${open?'':'<div style="display:flex;gap:8px;align-items:center;flex:none">'+actions+'</div>'}${open?actions:''}</div>`}
+H.sdel=t=>{const j=J(t.dataset.id);if(!j)return;ask('Remove this syllabus?',()=>{j.syl=[];delete j.sylLink;delete j.sylAt;logJ(j,'Syllabus removed');save();render()})};
+const _paintJobs5=paintJobs;
+paintJobs=function(){_paintJobs5();
+ if(U.view!=='jobs')return;
+ let nextAt=null;
+ document.querySelectorAll('#app .card[id^="j"]').forEach(card=>{const j=J(card.id.slice(1));if(!j)return;
+  const rt=card.querySelector('.hd .rt');
+  if(rt&&hasSyl(j)&&!rt.querySelector('.syl-chip'))rt.insertAdjacentHTML('afterbegin',`<button class="ch syl-chip" data-a="sylview" data-id="${j.id}">📄 Syllabus</button>`);
+  const chip=card.querySelector('.syl-chip');
+  if(chip&&hasSyl(j)){const tab=sylIsTabNow(j);chip.classList.toggle('tab',tab);chip.classList.toggle('link',!tab);
+   if(!tab&&j.sylAt){const at=j.sylAt+SYL_WIN-Date.now();if(nextAt===null||at<nextAt)nextAt=at}}
+  const bd=card.querySelector('.bd');
+  const inp=bd&&bd.querySelector('input[data-k="examDate"]');
+  if(inp){const wrap=inp.parentElement;const nx=wrap.nextElementSibling;
+   if(nx&&nx.classList.contains('syl-edit'))nx.outerHTML=sylEditHTML(j);
+   else wrap.insertAdjacentHTML('afterend',sylEditHTML(j))}
+ });
+ if(nextAt!==null&&nextAt>0)setTimeout(()=>render(),nextAt+150);
+};
+/* ===== PDF viewer: reliable sizing, clear loading and error states ===== */
+renderPdfInto=async function(el,dataUrl){
+ const lib=await loadPdfJs();
+ const bin=atob(dataUrl.split(',')[1]);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+ const pdf=await lib.getDocument({data:u8}).promise;
+ const cw=el.clientWidth||window.innerWidth||360;const w=Math.max(260,cw-24);
+ el.innerHTML='';
+ for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p);const vp0=page.getViewport({scale:1});
+  const sc=w/vp0.width*Math.min(window.devicePixelRatio||1,2);const vp=page.getViewport({scale:sc});
+  const c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width='100%';
+  el.appendChild(c);await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}
+ return pdf.numPages};
+openFullView=function(f,d){
+ document.getElementById('fsv')?.remove();
+ const v=document.createElement('div');v.id='fsv';v.className='fsv';
+ v.innerHTML=`<div class="fsv-top"><button class="fsv-back" type="button">← Back</button><div class="fsv-t">${esc(f.n)}</div></div><div class="fsv-body"><div class="fsv-msg">Loading…</div></div>`;
+ document.body.appendChild(v);
+ const body=v.querySelector('.fsv-body');
+ const close=()=>{v.remove();window.removeEventListener('popstate',onpop)};
+ const onpop=()=>close();
+ v.querySelector('.fsv-back').onclick=()=>{if(history.state&&history.state.fsv)history.back();else close()};
+ history.pushState({fsv:1},'');
+ window.addEventListener('popstate',onpop);
+ if(/^data:image\//.test(d)){body.innerHTML=`<img src="${d}" alt="${esc(f.n)}">`;return}
+ if(/^data:application\/pdf/.test(d)){
+  body.innerHTML='<div class="fsv-msg">Loading PDF…</div>';
+  renderPdfInto(body,d).then(n=>{if(!n)throw new Error('This PDF has no pages')}).catch(err=>{
+   const u=(()=>{try{const b=atob(d.split(',')[1]);const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:'application/pdf'}))}catch(e){return null}})();
+   body.innerHTML=`<div class="fsv-err"><b>Couldn't show this PDF inside the app.</b><p>${esc(String(err&&err.message||err))}</p>${u?`<button class="btn" id="fsv-ext" type="button">Open in browser</button>`:''}</div>`;
+   const b=body.querySelector('#fsv-ext');if(b&&u)b.onclick=()=>window.open(u,'_blank','noopener');
+  });return}
+ body.innerHTML='<div class="fsv-msg">This file type can\'t be previewed here.</div>';
+};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
