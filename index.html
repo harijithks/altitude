@@ -1313,6 +1313,68 @@ body[data-v="work"] .card .cv{flex:none}
 #toast{transition:transform .5s var(--spring),opacity .35s var(--glide)}
 /* Inputs focus softly */
 .in{transition:border-color .3s,box-shadow .35s var(--glide),background-color .3s}
+/* =====================================================================
+   PREMIUM LAYER — refined type, depth, hairlines, glass, quiet detail
+   Visual only. No behaviour changes.
+   ===================================================================== */
+html{font-feature-settings:"cv11","ss01","ss03";-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:color-mix(in srgb,var(--ac) 32%,transparent);color:inherit}
+body{background-image:radial-gradient(1200px 600px at 110% -10%,color-mix(in srgb,var(--ac) 9%,transparent),transparent 60%),radial-gradient(900px 500px at -10% 110%,color-mix(in srgb,var(--ac) 6%,transparent),transparent 55%);background-attachment:fixed}
+h1,h2,h3,.ph h2{letter-spacing:-.03em}
+.sub{letter-spacing:.005em}
+/* Hairline depth: every surface gets a faint top highlight and a soft ambient shadow */
+.card,.pcol,.bt-dev,.pw-sum .card,.kp .card,.mstat,.hero,.syl-card,.exam-edit,.rename-row,.syl-edit,.pm,.pc{box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 1px 2px rgba(2,6,23,.25),0 12px 32px -22px rgba(2,6,23,.55)}
+:root[data-theme="light"] .card,:root[data-theme="light"] .pcol,:root[data-theme="light"] .kp .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(15,23,42,.05),0 14px 34px -26px rgba(15,23,42,.35)}
+.card,.pcol,.bt-dev{border-color:color-mix(in srgb,var(--line) 80%,transparent)}
+/* Premium primary: a subtle sheen, never a loud gradient */
+.btn:not(.gh):not(.dg){background-image:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 55%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 2px rgba(2,6,23,.3),0 10px 24px -14px var(--ac)}
+.btn:not(.gh):not(.dg):hover{filter:brightness(1.05)}
+.btn.gh{box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 1px 2px rgba(2,6,23,.2)!important}
+/* Glass chrome */
+.tp{background:color-mix(in srgb,var(--cd) 72%,transparent)!important;backdrop-filter:saturate(180%) blur(22px)!important;-webkit-backdrop-filter:saturate(180%) blur(22px)!important;border-bottom-color:color-mix(in srgb,var(--line) 70%,transparent)!important}
+.bn{background:color-mix(in srgb,var(--cd) 70%,transparent)!important;backdrop-filter:saturate(180%) blur(24px)!important;-webkit-backdrop-filter:saturate(180%) blur(24px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 48px -20px rgba(2,6,23,.6)!important;border-color:color-mix(in srgb,var(--line) 70%,transparent)!important}
+.sb{background:color-mix(in srgb,var(--cd) 82%,transparent)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#toast{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:color-mix(in srgb,var(--tx) 92%,transparent)!important;color:var(--bg)!important;letter-spacing:.01em;box-shadow:0 18px 40px -16px rgba(2,6,23,.6)!important}
+.sheet{background:color-mix(in srgb,var(--cd) 94%,transparent)!important;backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 40px 90px -30px rgba(2,6,23,.75)!important}
+.sheet h3{letter-spacing:-.025em}
+/* Money and figures read like a statement */
+.net,.pm-amt,.pw-sum b,.kp .card b,.hero b,.mstat b,.pc-stats b,.pm-tot b,.pay>div b,.rel-n,.lockv{font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em}
+.kp .card b,.hero b{font-weight:760!important}
+/* Typographic labels */
+label.l,.kp .card small,.pw-sum small,.pc-stats small,.mstat small{letter-spacing:.09em!important;font-weight:700!important}
+/* Inputs: quiet, precise */
+.in{background:color-mix(in srgb,var(--surf2) 85%,transparent);box-shadow:inset 0 1px 2px rgba(2,6,23,.18)}
+.in:focus{background:var(--surf2)}
+/* Refined selection pills */
+.tabs button.on,.pill button.on,.mchip.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 24px -14px var(--ac)!important}
+/* Bottom bar: active indicator as a soft glass well */
+.bn button.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 22px -14px var(--ac)}
+/* Quiet scrollbars */
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mu) 35%,transparent) transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mu) 30%,transparent);border-radius:999px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-track{background:transparent}
+/* Focus: a crisp double ring */
+:focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px color-mix(in srgb,var(--ac) 70%,transparent)!important}
+/* Empty states feel intentional */
+.es,.fdr-empty,.pcol-empty,.mt-empty{background:color-mix(in srgb,var(--cd) 60%,transparent)}
+/* =====================================================================
+   LIVELY LAYER — ambient light, ripples, celebrations, number roll-ups
+   ===================================================================== */
+#app{position:relative;z-index:1}
+body::before,body::after{content:"";position:fixed;pointer-events:none;z-index:0;border-radius:50%;filter:blur(70px);opacity:.5}
+body::before{width:46vmax;height:46vmax;left:-14vmax;top:-12vmax;background:color-mix(in srgb,var(--ac) 28%,transparent);animation:orbA 26s ease-in-out infinite}
+body::after{width:40vmax;height:40vmax;right:-12vmax;bottom:-10vmax;background:color-mix(in srgb,#8b5cf6 22%,transparent);animation:orbB 32s ease-in-out infinite}
+@keyframes orbA{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(8vmax,6vmax) scale(1.12)}}
+@keyframes orbB{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-7vmax,-5vmax) scale(1.1)}}
+.btn,.ic,.ib,.bn button,.tabs button,.pill button,.yr button,.mchip,.hd{position:relative;overflow:hidden}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);pointer-events:none;animation:ripOut .7s var(--glide) forwards}
+.hd .rip{background:color-mix(in srgb,var(--ac) 22%,transparent)}
+@keyframes ripOut{to{transform:scale(1);opacity:0}}
+.cf{position:fixed;width:8px;height:12px;border-radius:2px;pointer-events:none;z-index:400;top:-20px;animation:cfFall var(--d,1.8s) cubic-bezier(.25,.6,.4,1) forwards}
+@keyframes cfFall{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x,0px),105vh) rotate(var(--r,540deg));opacity:0}}
+.cnt{display:inline-block;transition:none}
+.cnt-pop{animation:mPop .5s var(--spring)}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1792,7 +1854,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-16.1';
+const APP_VER='2026-12-17.1';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -3529,6 +3591,61 @@ render=function(){_render26();
  const w=document.querySelector('#app .wrap');
  if(w&&_mvLast!==U.view)w.classList.add('viewIn');
  _mvLast=U.view};
+/* ===== Exam name is editable only from the first stage, not on every stage ===== */
+const _paintJobs7=paintJobs;
+paintJobs=function(){_paintJobs7();
+ if(U.view!=='jobs')return;
+ document.querySelectorAll('#app .card[id^="j"]').forEach(card=>{const j=J(card.id.slice(1));if(!j)return;
+  const bd=card.querySelector('.bd');if(!bd)return;
+  const tl=bd.querySelector('.tl');
+  const on=tl&&tl.querySelector('.nd.on');
+  const show=!!(on&&on.dataset.n==='0');
+  let row=bd.querySelector('.rename-row');
+  if(show){
+   if(!row){if(tl)tl.insertAdjacentHTML('afterend',renameRowHTML(j))}
+   else if(tl&&row.previousElementSibling!==tl)tl.insertAdjacentElement('afterend',row);
+  }else if(row)row.remove();
+ });
+};
+/* ===== Lively interactions: ripples, celebrations, haptics, number roll-ups ===== */
+(function(){
+ document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest&&e.target.closest('.btn,.ic,.ib,.bn button,.tabs button,.pill button,.yr button,.mchip,.hd');
+  if(!el||el.disabled)return;
+  const r=el.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2;
+  const sp=document.createElement('span');sp.className='rip';
+  sp.style.width=sp.style.height=d+'px';sp.style.left=(e.clientX-r.left-d/2)+'px';sp.style.top=(e.clientY-r.top-d/2)+'px';
+  el.appendChild(sp);setTimeout(()=>sp.remove(),750);
+ },{passive:true});
+})();
+function celebrate(n){
+ const colors=['#10b981','#f59e0b','#3b82f6','#ec4899','#8b5cf6','#f97316'];
+ const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduce)return;
+ for(let i=0;i<(n||36);i++){
+  const c=document.createElement('span');c.className='cf';
+  c.style.left=(Math.random()*100)+'vw';c.style.background=colors[i%colors.length];
+  c.style.setProperty('--x',((Math.random()-.5)*160)+'px');c.style.setProperty('--r',(360+Math.random()*720)+'deg');
+  c.style.setProperty('--d',(1.4+Math.random()*1.1)+'s');c.style.animationDelay=(Math.random()*.25)+'s';
+  document.body.appendChild(c);setTimeout(()=>c.remove(),3000);
+ }
+ if(navigator.vibrate)try{navigator.vibrate([12,40,12])}catch(e){}
+}
+const _toast2=toast;
+toast=function(m){_toast2(m);if(/recorded|renamed|updated|saved|marked|released|unlocked/i.test(String(m||'')))celebrate(28)};
+function rollNumbers(){
+ document.querySelectorAll('#app .kp .card b, #app .hero b, #app .pw-sum b, #app .mstat b').forEach(b=>{
+  const t=b.textContent.trim();const m=t.match(/^([^\d-]*)([\d,]+)(.*)$/);if(!m)return;
+  const target=parseInt(m[2].replace(/,/g,''),10);if(!isFinite(target)||target<=0)return;
+  const pre=m[1],suf=m[3];const dur=800,st=performance.now();
+  const step=now=>{const k=Math.min(1,(now-st)/dur),e=1-Math.pow(1-k,3),v=Math.round(target*e);
+   b.textContent=pre+v.toLocaleString('en-IN')+suf;if(k<1)requestAnimationFrame(step)};
+  b.textContent=pre+'0'+suf;requestAnimationFrame(step);
+ });
+}
+const _render27=render;
+render=function(){const changed=_mvLast!==U.view;_render27();
+ if(changed&&U.view!=='jobs'&&U.view!=='work')setTimeout(rollNumbers,120)};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
