@@ -1022,6 +1022,26 @@ body[data-v="jobs"] .wsearch,body[data-v="jobs"] input.in[placeholder*="Search e
  body[data-v="jobs"] .bd{padding:var(--space-3) var(--space-4) var(--space-4)}
  body[data-v="jobs"] .nd{min-width:84px}
 }
+/* ===== Jobs: syllabus, exam countdown glow, live exam bubbles ===== */
+.xbub{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap;letter-spacing:.02em}
+.xbub i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:xpulse 1.4s ease-in-out infinite;display:inline-block}
+.xbub.amber{background:rgba(245,158,11,.16);color:#d97706}
+.xbub.red{background:rgba(239,68,68,.16);color:#dc2626}
+@keyframes xpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.7);opacity:.3}}
+.card.exam-amber{box-shadow:0 0 0 1px rgba(245,158,11,.55),0 0 22px -8px rgba(245,158,11,.5)!important;animation:glowA 3s ease-in-out infinite}
+.card.exam-red{box-shadow:0 0 0 1px rgba(239,68,68,.7),0 0 26px -6px rgba(239,68,68,.6)!important;animation:glowR 2.2s ease-in-out infinite}
+@keyframes glowA{0%,100%{box-shadow:0 0 0 1px rgba(245,158,11,.45),0 0 14px -8px rgba(245,158,11,.35)}50%{box-shadow:0 0 0 1px rgba(245,158,11,.7),0 0 26px -6px rgba(245,158,11,.55)}}
+@keyframes glowR{0%,100%{box-shadow:0 0 0 1px rgba(239,68,68,.55),0 0 16px -8px rgba(239,68,68,.45)}50%{box-shadow:0 0 0 1px rgba(239,68,68,.85),0 0 30px -6px rgba(239,68,68,.7)}}
+.exam-nav-red{box-shadow:0 0 0 2px rgba(239,68,68,.6),0 0 16px -2px rgba(239,68,68,.7);border-radius:14px}
+.exam-nav-amber{box-shadow:0 0 0 2px rgba(245,158,11,.55),0 0 14px -2px rgba(245,158,11,.6);border-radius:14px}
+.syl-chip{background:var(--surf2)!important;color:var(--tx)!important;border:1px solid var(--line)!important}
+.syl-card,.exam-edit{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--cd);margin-bottom:12px}
+.syl-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.syl-h b{font-size:var(--fs-md)}
+.exam-edit{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.exam-edit .in{max-width:172px;height:40px}
+.fview{height:min(68vh,620px);border-radius:14px;overflow:hidden;background:var(--surf2);border:1px solid var(--line)}
+.fview iframe,.fview img{width:100%;height:100%;border:0;object-fit:contain;display:block}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1501,7 +1521,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-08.4';
+const APP_VER='2026-12-09.1';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -2947,6 +2967,47 @@ const _render22=render;
 render=function(){_render22();paintMonthRange()};
 function paintMonthRange(){if(U.view!=='att')return;const r=R(U.ar);if(!r)return;
  document.querySelectorAll('#app .yr button[data-v]').forEach(b=>{const k=b.dataset.v;if(/^\d{4}-\d{2}$/.test(k)&&!inMonthRange(r,k)){b.classList.add('mout');b.setAttribute('disabled','')}})}
+/* ===== Jobs: exam-first ordering, syllabus, in-app viewing instead of downloads ===== */
+function examLeft(j){if(j.status!=='Active'||!j.examDate)return null;const d=days(j.examDate);return d===null?null:d}
+function jobList(){const q=U.jq.toLowerCase();
+ const L=S.jobs.filter(j=>(U.jt=='All'||j.status==U.jt)&&(!q||(j.name+j.board+j.regId).toLowerCase().includes(q)));
+ const key=j=>{const d=examLeft(j);return d===null?1e6:(d<0?1e5-d:d)};
+ L.sort((a,b)=>{if(a.status!==b.status)return a.status==='Active'?-1:1;return key(a)-key(b)});
+ return L.length?L.map(jobCard).join(''):`<div class="es">No applications here yet.<br><br><button class="btn" data-a="aj">Add application</button></div>`}
+async function viewFileObj(f){
+ let d=f.d;if(!d&&f.fid){try{d=await loadPicFid(f.fid)}catch(e){d=''}}
+ if(!d){toast('This file needs an internet connection to open');return}
+ const pdf=/^data:application\/pdf/.test(d),img=/^data:image\//.test(d);
+ modal(`<h3 style="margin-bottom:10px">${esc(f.n)}</h3><div class="fview">${pdf?`<iframe src="${d}" title="${esc(f.n)}"></iframe>`:img?`<img src="${d}" alt="${esc(f.n)}">`:`<div style="padding:30px;text-align:center" class="sub">This file type can't be previewed here.</div>`}</div><div class="r2" style="justify-content:flex-end;margin-top:12px"><button class="btn gh" data-a="mx">Close</button></div>`)}
+H.df=t=>{const o=own(t),f=o&&o.files&&o.files[+t.dataset.m];if(f)viewFileObj(f)};
+H.dvdl=t=>{const x=DV[+t.dataset.m];if(x)viewFileObj(x.f)};
+H.sylview=t=>{const j=J(t.dataset.id);if(!j)return;const f=(j.syl||[])[+(t.dataset.m||0)];if(f)viewFileObj(f)};
+H.sdel=t=>{const j=J(t.dataset.id);const i=+t.dataset.m;ask('Remove this syllabus file?',()=>{j.syl.splice(i,1);logJ(j,'Syllabus removed');save();render()})};
+Object.assign(C,{syl:async t=>{const j=J(t.dataset.id),f=t.files[0];if(!f||!j)return;try{const o=await rdf(f);j.syl=j.syl||[];j.syl.push(o);logJ(j,'Syllabus uploaded: '+o.n);save();render();toast('Syllabus saved')}catch(e){}}});
+function sylCardHTML(j){const list=j.syl||[];
+ return `<div class="syl-card"><div class="syl-h"><b>Syllabus</b><label class="btn sm gh" style="cursor:pointer">Upload<input type="file" accept="application/pdf,image/*" hidden data-c="syl" data-id="${j.id}"></label></div>${list.length?list.map((f,i)=>`<div class="fl"><span style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📎 ${esc(f.n)}</span><button class="ic" data-a="sylview" data-id="${j.id}" data-m="${i}" aria-label="View">${ic('eye',15)}</button><button class="ic" data-a="sdel" data-id="${j.id}" data-m="${i}" aria-label="Remove">${ic('x',15)}</button></div>`).join(''):'<div class="sub">No syllabus uploaded yet. Upload it once and view it from here any time.</div>'}</div>`}
+function examEditHTML(j){const d=j.examDate?days(j.examDate):null;
+ return `<div class="exam-edit"><div style="min-width:0"><b>Exam date</b><div class="sub">${j.examDate?fd(j.examDate)+(d!==null&&d>=0?' · '+(d===0?'today':d+' days to go'):' · completed'):'Not set. Add it to move this application to the top.'}</div></div><input class="in" type="date" value="${j.examDate||''}" data-c="jf" data-id="${j.id}" data-k="examDate" aria-label="Exam date"></div>`}
+function paintJobs(){
+ if(U.view!=='jobs')return;
+ let redNav=false,amberNav=false;
+ document.querySelectorAll('#app .card[id^="j"]').forEach(card=>{const j=J(card.id.slice(1));if(!j)return;
+  const left=examLeft(j);
+  card.classList.toggle('exam-red',left!==null&&left>=0&&left<=30);
+  card.classList.toggle('exam-amber',left!==null&&left>30&&left<=60);
+  if(left!==null&&left>=0&&left<=30)redNav=true;else if(left!==null&&left>30&&left<=60)amberNav=true;
+  const rt=card.querySelector('.hd .rt');
+  if(rt){
+   if(!rt.querySelector('.xbub')&&left!==null&&left>=0&&left<=60)rt.insertAdjacentHTML('afterbegin',`<span class="xbub ${left<=30?'red':'amber'}"><i></i>${left===0?'Exam today':'Exam in '+left+' days'}</span>`);
+   if(!rt.querySelector('.syl-chip')&&j.syl&&j.syl.length)rt.insertAdjacentHTML('afterbegin',`<button class="ch syl-chip" data-a="sylview" data-id="${j.id}">📄 Syllabus</button>`);
+  }
+  const bd=card.querySelector('.bd');
+  if(bd&&!bd.querySelector('.syl-card'))bd.insertAdjacentHTML('afterbegin',sylCardHTML(j)+examEditHTML(j));
+ });
+ document.querySelectorAll('.bn button[data-v="jobs"],.nv[data-v="jobs"]').forEach(b=>{b.classList.toggle('exam-nav-red',redNav);b.classList.toggle('exam-nav-amber',!redNav&&amberNav)});
+}
+const _render23=render;
+render=function(){_render23();document.querySelectorAll('#app button[data-a="df"]').forEach(b=>{b.innerHTML=ic('eye',15);b.setAttribute('aria-label','View');b.title='View'});paintJobs()};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
