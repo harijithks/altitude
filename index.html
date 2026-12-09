@@ -1259,6 +1259,60 @@ body[data-v="work"] .card .cv{flex:none}
 .fsv-body canvas{display:block;width:100%;height:auto;margin:0 0 12px;border-radius:8px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.25)}
 .fsv-err{padding:var(--space-8) var(--space-5);text-align:center;color:var(--tx)}
 .fsv-err p{color:var(--mu);font-size:var(--fs-sm);margin:var(--space-2) 0 var(--space-4)}
+/* ===== Rename exam with two-step confirmation ===== */
+.rename-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--cd);margin-bottom:12px}
+.rename-row .in{flex:1 1 200px;height:40px}
+.rn-steps{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
+.rn-steps i{width:28px;height:4px;border-radius:999px;background:var(--line)}
+.rn-steps i.on{background:var(--ac)}
+/* =====================================================================
+   MOTION LAYER — fluid transitions, springy feedback, staggered entrances
+   Uses backwards fill so hover and other transforms are never locked after an animation.
+   ===================================================================== */
+:root{--glide:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.4,.64,1)}
+@keyframes mRise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes mFade{from{opacity:0}to{opacity:1}}
+@keyframes mSheet{from{opacity:0;transform:translateY(44px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes mGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes mPop{0%{transform:scale(.7)}55%{transform:scale(1.14)}100%{transform:scale(1)}}
+/* Screen entrance: content rises in with a gentle stagger */
+.wrap.viewIn>*{animation:mRise .6s var(--glide) backwards}
+.wrap.viewIn>*:nth-child(2){animation-delay:.05s}
+.wrap.viewIn>*:nth-child(3){animation-delay:.1s}
+.wrap.viewIn>*:nth-child(4){animation-delay:.15s}
+.wrap.viewIn>*:nth-child(5){animation-delay:.2s}
+.wrap.viewIn .card{animation:mRise .55s var(--glide) backwards}
+.wrap.viewIn .card:nth-child(2){animation-delay:.05s}
+.wrap.viewIn .card:nth-child(3){animation-delay:.1s}
+.wrap.viewIn .card:nth-child(4){animation-delay:.15s}
+.wrap.viewIn .card:nth-child(5){animation-delay:.2s}
+.wrap.viewIn .card:nth-child(6){animation-delay:.25s}
+/* Overlays and sheets */
+.ov{animation:mFade .28s ease backwards}
+.sheet{animation:mSheet .55s var(--spring) backwards}
+/* Expanding cards and new panels */
+.bd{animation:mFade .34s var(--glide) backwards}
+.rel-cd,.admit-row,.syl-edit,.rename-row,.pkg-card,.alw-card,.ot-rate,.exam-edit,.pm-b,.pw-hist,.mlock{animation:mFade .42s var(--glide) backwards}
+/* Progress bars fill smoothly */
+.pb i{transform-origin:left center;animation:mGrow .9s var(--glide) backwards}
+/* Buttons: liquid press feedback */
+.btn{transition:transform .22s var(--glide),box-shadow .35s var(--glide),background-color .35s,color .35s,opacity .25s}
+.btn:active{transform:scale(.95)}
+.ic,.ib{transition:transform .22s var(--glide),background-color .35s,border-color .35s}
+.ic:active,.ib:active{transform:scale(.88)}
+/* Cards lift softly */
+.card{transition:box-shadow .4s var(--glide),border-color .35s,transform .4s var(--glide)}
+/* Selectors, tabs and chips glide between states */
+.tabs button,.pill button,.mchip,.ayr-b,.yr button,.atc,.nv,.bn button{transition:background-color .4s var(--glide),color .4s var(--glide),transform .28s var(--glide),box-shadow .4s var(--glide),border-color .4s}
+.tabs button:active,.pill button:active,.mchip:active,.yr button:active,.ayr-b:active,.atc:active,.nv:active,.bn button:active{transform:scale(.93)}
+.bn button.on svg,.nv.on svg{animation:mPop .55s var(--spring)}
+/* Floating action button */
+.fab{transition:transform .35s var(--spring),box-shadow .35s var(--glide)}
+.fab:active{transform:scale(.88)}
+/* Toasts settle in */
+#toast{transition:transform .5s var(--spring),opacity .35s var(--glide)}
+/* Inputs focus softly */
+.in{transition:border-color .3s,box-shadow .35s var(--glide),background-color .3s}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1738,7 +1792,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-15.1';
+const APP_VER='2026-12-16.1';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -3448,6 +3502,33 @@ openFullView=function(f,d){
   });return}
  body.innerHTML='<div class="fsv-msg">This file type can\'t be previewed here.</div>';
 };
+/* ===== Rename an exam: two confirmations before it changes ===== */
+function renameRowHTML(j){return `<div class="rename-row"><div style="min-width:0;flex:1 1 160px"><b>Exam name</b><div class="sub">Change it if the name is wrong. You will confirm twice.</div></div><div style="display:flex;gap:8px;flex:1 1 220px;min-width:0"><input class="in" value="${esc(j.name||'')}" maxlength="80" aria-label="Exam name" data-rn="${j.id}"><button class="btn sm gh" data-a="rn1" data-id="${j.id}" type="button">Rename</button></div></div>`}
+H.rn1=t=>{const j=J(t.dataset.id);if(!j)return;const inp=document.querySelector(`input[data-rn="${j.id}"]`);
+ const nv=(inp?inp.value:'').trim();
+ if(!nv)return toast('Enter a name first');
+ if(nv===j.name)return toast('That is already the name');
+ U.rnPending={id:j.id,name:nv};
+ modal(`<div class="rn-steps"><i class="on"></i><i></i></div><h3>Rename this exam?</h3><p class="sub" style="margin:8px 0 14px">From <b style="color:var(--tx)">${esc(j.name)}</b> to <b style="color:var(--tx)">${esc(nv)}</b>. The name changes everywhere in the app.</p><div class="r2" style="justify-content:flex-end"><button type="button" class="btn gh" data-a="mx">Cancel</button><button class="btn" data-a="rn2" type="button">Continue</button></div>`)};
+H.rn2=()=>{const p=U.rnPending;if(!p)return;const j=J(p.id);if(!j)return;
+ modal(`<div class="rn-steps"><i></i><i class="on"></i></div><h3>Confirm the new name</h3><p class="sub" style="margin:8px 0 14px">Final step. Tap <b style="color:var(--tx)">Rename now</b> to save <b style="color:var(--tx)">${esc(p.name)}</b> in place of <b style="color:var(--tx)">${esc(j.name)}</b>.</p><div class="r2" style="justify-content:flex-end"><button type="button" class="btn gh" data-a="mx">Cancel</button><button class="btn" data-a="rnDo" type="button">Rename now</button></div>`)};
+H.rnDo=()=>{const p=U.rnPending;U.rnPending=null;if(!p)return;const j=J(p.id);if(!j)return;
+ const old=j.name;j.name=p.name;j.upd=td();logJ(j,'Renamed from '+old+' to '+p.name);save();render();toast('Exam renamed to '+p.name)};
+const _paintJobs6=paintJobs;
+paintJobs=function(){_paintJobs6();
+ if(U.view!=='jobs')return;
+ document.querySelectorAll('#app .card[id^="j"]').forEach(card=>{const j=J(card.id.slice(1));if(!j)return;
+  const bd=card.querySelector('.bd');if(!bd||bd.querySelector('.rename-row'))return;
+  bd.insertAdjacentHTML('afterbegin',renameRowHTML(j));
+ });
+};
+/* ===== Motion: mark each screen change so only that change animates ===== */
+let _mvLast=null;
+const _render26=render;
+render=function(){_render26();
+ const w=document.querySelector('#app .wrap');
+ if(w&&_mvLast!==U.view)w.classList.add('viewIn');
+ _mvLast=U.view};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
