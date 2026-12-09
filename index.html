@@ -1042,6 +1042,36 @@ body[data-v="jobs"] .wsearch,body[data-v="jobs"] input.in[placeholder*="Search e
 .exam-edit .in{max-width:172px;height:40px}
 .fview{height:min(68vh,620px);border-radius:14px;overflow:hidden;background:var(--surf2);border:1px solid var(--line)}
 .fview iframe,.fview img{width:100%;height:100%;border:0;object-fit:contain;display:block}
+/* =====================================================================
+   REDESIGN STAGE 5 — Work Register
+   ===================================================================== */
+body[data-v="work"] .ph h2{font-size:var(--fs-2xl);font-weight:800;letter-spacing:-.025em}
+body[data-v="work"] .in{height:44px}
+body[data-v="work"] .pill{display:flex;gap:var(--space-2);overflow-x:auto;padding:var(--space-1) 0 var(--space-2);scrollbar-width:none;margin:var(--space-3) 0}
+body[data-v="work"] .pill::-webkit-scrollbar{display:none}
+body[data-v="work"] .pill button{flex:0 0 auto}
+body[data-v="work"] .r2{gap:var(--space-2)}
+body[data-v="work"] .tabs{display:flex;gap:var(--space-2);overflow-x:auto;padding:var(--space-1) 0 var(--space-3);scrollbar-width:none}
+body[data-v="work"] .tabs::-webkit-scrollbar{display:none}
+body[data-v="work"] .tabs button{flex:0 0 auto;font-weight:750}
+body[data-v="work"] .sum{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);margin:0 0 var(--space-3);padding:var(--space-3) var(--space-4);border-radius:16px;background:var(--surf2);border:1px solid var(--line);font-size:var(--fs-sm);color:var(--mu)}
+body[data-v="work"] .sum b{color:var(--tx);font-weight:800}
+body[data-v="work"] .card{border-radius:18px;padding:0;overflow:hidden;margin-bottom:var(--space-3)}
+body[data-v="work"] .card .hd{padding:var(--space-4) var(--space-4);align-items:center;gap:var(--space-3)}
+body[data-v="work"] .card .nm{font-size:var(--fs-md);font-weight:800;letter-spacing:-.01em;line-height:1.3}
+body[data-v="work"] .card .sub{font-size:var(--fs-xs);margin-top:var(--space-1);line-height:1.5;color:var(--mu)}
+body[data-v="work"] .card .ch{height:26px;display:inline-flex;align-items:center;font-size:11px;font-weight:800;border-radius:999px;padding:0 10px}
+body[data-v="work"] .card .cv{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--surf2);transition:transform .25s var(--ease)}
+body[data-v="work"] .card .cv.up{transform:rotate(180deg)}
+body[data-v="work"] .card .gr{min-width:0;flex:1}
+body[data-v="work"] .card .rt{gap:var(--space-2);flex:none;align-items:center}
+body[data-v="work"] .es{border-radius:18px;padding:var(--space-8) var(--space-5);text-align:center;color:var(--mu);border:1px dashed var(--line)}
+body[data-v="work"] .card .tb,body[data-v="work"] .card .bd{padding:var(--space-4);border-top:1px solid var(--line);background:color-mix(in srgb,var(--surf2) 55%,transparent)}
+body[data-v="work"] .lnk{color:var(--ac);font-weight:750;font-size:var(--fs-sm)}
+@media (max-width:560px){
+ body[data-v="work"] .card .hd{padding:var(--space-3) var(--space-4)}
+ body[data-v="work"] .sum{flex-direction:column;align-items:flex-start;gap:var(--space-2)}
+}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1521,7 +1551,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-09.1';
+const APP_VER='2026-12-09.2';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
