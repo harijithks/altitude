@@ -979,6 +979,49 @@ textarea.in{height:auto;padding:var(--space-3);line-height:var(--lh-body)}
 .pkg-grid{display:grid;grid-template-columns:1.4fr .9fr 1fr;gap:var(--space-2);align-items:center;margin-top:var(--space-2)}
 .pkg-grid .in{height:40px}
 @media (max-width:560px){.pkg-grid{grid-template-columns:1fr 1fr}.pkg-grid>input:first-child{grid-column:1/-1}}
+/* =====================================================================
+   REDESIGN STAGE 4 — Jobs
+   ===================================================================== */
+body[data-v="jobs"] .ph h2{font-size:var(--fs-2xl);font-weight:800;letter-spacing:-.025em;text-transform:none}
+body[data-v="jobs"] .card{border-radius:20px;padding:0;overflow:hidden}
+body[data-v="jobs"] .card .hd{padding:var(--space-4) var(--space-5);gap:var(--space-3);align-items:center}
+body[data-v="jobs"] .card .nm{font-size:var(--fs-lg);font-weight:800;letter-spacing:-.015em}
+body[data-v="jobs"] .card .sub{font-size:var(--fs-sm);margin-top:var(--space-1)}
+body[data-v="jobs"] .card.al{border-color:#ef4444;box-shadow:0 0 0 3px color-mix(in srgb,#ef4444 14%,transparent)}
+body[data-v="jobs"] .pb{height:6px;border-radius:999px;background:var(--surf2);margin-top:var(--space-3)}
+body[data-v="jobs"] .pb i{border-radius:999px;background:var(--ac)}
+body[data-v="jobs"] .rt{gap:var(--space-2)}
+body[data-v="jobs"] .rt .ch{height:28px;display:inline-flex;align-items:center}
+body[data-v="jobs"] .bd{padding:var(--space-4) var(--space-5) var(--space-5);border-top:1px solid var(--line);background:color-mix(in srgb,var(--surf2) 60%,transparent)}
+/* Stage timeline: calm nodes, clear current stage */
+body[data-v="jobs"] .tl{gap:var(--space-2);padding:var(--space-2) 0 var(--space-4)}
+body[data-v="jobs"] .nd{min-width:92px;max-width:118px}
+body[data-v="jobs"] .nd .dt{width:30px;height:30px;font-size:12px;font-weight:800;border-radius:50%}
+body[data-v="jobs"] .nd .lb{font-size:12px;font-weight:700;margin-top:2px}
+body[data-v="jobs"] .nd .dd{font-size:10px;color:var(--mu);margin-top:2px}
+body[data-v="jobs"] .nd.add .dt{border:2px dashed var(--line);background:none;color:var(--ac)}
+/* Stage detail panel */
+body[data-v="jobs"] .sp{background:var(--cd);border:1px solid var(--line);border-radius:18px;padding:var(--space-4);box-shadow:var(--elev-1)}
+body[data-v="jobs"] .sp .r2{gap:var(--space-2)}
+body[data-v="jobs"] .sp .in:disabled{background:transparent;border-color:transparent;font-weight:700;padding-left:0}
+body[data-v="jobs"] .sp .up{border-radius:14px;padding:var(--space-3);font-weight:700;border:1.5px dashed color-mix(in srgb,var(--ac) 40%,var(--bd));background:color-mix(in srgb,var(--ac) 5%,transparent);color:var(--ac)}
+body[data-v="jobs"] .fl{border-radius:12px;background:var(--surf2);border:1px solid var(--line);padding:var(--space-2) var(--space-3);margin-top:var(--space-2)}
+body[data-v="jobs"] .sp-lock{font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px}
+/* Stage order bar */
+body[data-v="jobs"] .smv{border-radius:14px;background:var(--cd);border-style:dashed;margin:var(--space-2) 0 var(--space-3)}
+/* Action banner */
+body[data-v="jobs"] .bn2{border-radius:16px;padding:var(--space-4);border:1px solid color-mix(in srgb,#ef4444 35%,var(--bd));background:color-mix(in srgb,#ef4444 10%,var(--cd));color:var(--tx)}
+body[data-v="jobs"] .bn2 b{font-size:11px;letter-spacing:.08em;color:#ef4444}
+/* Details disclosure */
+body[data-v="jobs"] .lnk{font-size:var(--fs-sm);font-weight:750;color:var(--ac);padding:var(--space-3) 0 0;display:inline-block}
+body[data-v="jobs"] .g2 .in{background:var(--cd)}
+/* Tabs and search */
+body[data-v="jobs"] .wsearch,body[data-v="jobs"] input.in[placeholder*="Search exam"]{height:46px;border-radius:14px}
+@media (max-width:560px){
+ body[data-v="jobs"] .card .hd{padding:var(--space-4)}
+ body[data-v="jobs"] .bd{padding:var(--space-3) var(--space-4) var(--space-4)}
+ body[data-v="jobs"] .nd{min-width:84px}
+}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1458,7 +1501,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-08.3';
+const APP_VER='2026-12-08.4';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
