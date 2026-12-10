@@ -1397,6 +1397,19 @@ body[data-v="dash"] .kp .card{min-width:0}
 #toast{z-index:500!important}
 /* ===== Fix: no flash of final numbers before they count up ===== */
 .kp .card b,.hero b,.pw-sum b,.mstat b{font-variant-numeric:tabular-nums}
+/* ===== Fix: remove scroll flicker ===== */
+/* Fixed background attachment forces a repaint on every scroll frame on phones */
+body{background-attachment:scroll!important}
+/* Blurred, animated blobs were re-blurred on every scroll frame. Replace the blur
+   with a soft radial gradient and animate only the transform, on its own layer. */
+body::before,body::after{filter:none!important;opacity:1!important;will-change:transform;
+  background-image:radial-gradient(closest-side,color-mix(in srgb,var(--ac) 22%,transparent),transparent 72%)!important;
+  background-color:transparent!important;border-radius:50%}
+body::after{background-image:radial-gradient(closest-side,color-mix(in srgb,#8b5cf6 18%,transparent),transparent 72%)!important}
+/* Glass bars get their own compositing layer so scrolling beneath them stays steady */
+.tp,.bn,.sb,.sheet{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+/* Scroll containers stay smooth without repainting the whole screen */
+.wrap,.ptrack,.tabs,.pill,.yr,.ayr,.mchips{contain:layout style}
 </style></div><div id="modal"></div><div id="toast"></div>
 <script>
 const KEY='altitude.v1',$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1872,7 +1885,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-18.3';
+const APP_VER='2026-12-18.4';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
