@@ -1375,11 +1375,29 @@ body::after{width:40vmax;height:40vmax;right:-12vmax;bottom:-10vmax;background:c
 @keyframes cfFall{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x,0px),105vh) rotate(var(--r,540deg));opacity:0}}
 .cnt{display:inline-block;transition:none}
 .cnt-pop{animation:mPop .5s var(--spring)}
+/* ===== Bug fixes: header badges, dashboard grid, small labels, bottom bar text ===== */
+/* Header and icon buttons must not clip their notification badges */
+.ib,.ic{overflow:visible!important}
+.ib .badge,.ib .dot,.ic .badge,.ic .dot,.ib .cnt,.ic .cnt{z-index:2}
+/* Dashboard: four KPI cards in an even 2 x 2 grid */
+body[data-v="dash"] .kp .card:last-child{grid-column:auto!important;background:var(--cd)!important}
+body[data-v="dash"] .kp .card:last-child b{font-size:24px!important}
+body[data-v="dash"] .kp .card{min-width:0}
+/* Small KPI captions wrap cleanly instead of breaking mid-phrase */
+.kp .card small{letter-spacing:.05em;line-height:1.5;font-size:10.5px;white-space:normal}
+/* Bottom bar labels fit their slot */
+.bn button{min-width:0;overflow:hidden}
+.bn button>span:last-child,.bn button>div:last-child{font-size:10.5px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bn button{gap:3px}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
-<body><div id="app"><div style="min-height:100vh;display:grid;place-items:center;background:#0b1020;font-family:Inter,system-ui,sans-serif;color:#e8ecf8;text-align:center"><div><div style="width:64px;height:64px;margin:0 auto 16px;border-radius:18px;background:linear-gradient(135deg,#4f46e5,#db2777);display:grid;place-items:center;font-size:30px;font-weight:800">A</div><div style="width:40px;height:40px;margin:0 auto 14px;border:4px solid #252d47;border-top-color:#818cf8;border-radius:50%;animation:altspin .9s linear infinite"></div><div style="font-size:14px;opacity:.8">Opening Altitude…</div></div></div><style>@keyframes altspin{to{transform:rotate(360deg)}}</style></div><div id="modal"></div><div id="toast"></div>
+<body><div id="app"><div style="min-height:100vh;display:grid;place-items:center;background:#0b1020;font-family:Inter,system-ui,sans-serif;color:#e8ecf8;text-align:center"><div><div style="width:64px;height:64px;margin:0 auto 16px;border-radius:18px;background:linear-gradient(135deg,#4f46e5,#db2777);display:grid;place-items:center;font-size:30px;font-weight:800">A</div><div style="width:40px;height:40px;margin:0 auto 14px;border:4px solid #252d47;border-top-color:#818cf8;border-radius:50%;animation:altspin .9s linear infinite"></div><div style="font-size:14px;opacity:.8">Opening Altitude…</div></div></div><style>@keyframes altspin{to{transform:rotate(360deg)}}/* ===== Bug fixes: messages stay above the full-screen viewer ===== */
+#toast{z-index:500!important}
+/* ===== Fix: no flash of final numbers before they count up ===== */
+.kp .card b,.hero b,.pw-sum b,.mstat b{font-variant-numeric:tabular-nums}
+</style></div><div id="modal"></div><div id="toast"></div>
 <script>
 const KEY='altitude.v1',$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9),td=()=>new Date().toISOString().slice(0,10),fd=d=>d?new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'2-digit'}):'—';
@@ -1854,7 +1872,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-17.2';
+const APP_VER='2026-12-18.3';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -3644,7 +3662,7 @@ function rollNumbers(){
 }
 const _render27=render;
 render=function(){const changed=_mvLast!==U.view;_render27();
- if(changed&&U.view!=='jobs'&&U.view!=='work')setTimeout(rollNumbers,120)};
+ if(changed&&U.view!=='jobs'&&U.view!=='work')rollNumbers()};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
