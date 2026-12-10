@@ -1392,7 +1392,7 @@ jobs:[],tasks:[]});
 let S=seed();
 const save=()=>{S.ts=Date.now();schedulePush()};
 const U={view:'dash',open:null,si:{},more:{},to:null,bell:false,jt:'Active',jq:'',wt:'Ongoing',wq:'',sort:'new',per:'all',from:'',to2:''};
-const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)};
+const toast=m=>{if(typeof celebrateMaybe==='function')celebrateMaybe(m);const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)};
 const SC={Ongoing:'ac','In progress':'ip','Decision Required':'wa',Completed:'ok'},ST=['Ongoing','In progress','Decision Required','Completed'];
 const J=id=>S.jobs.find(j=>j.id==id),T=id=>S.tasks.find(t=>t.id==id);
 function alertOf(j){if(j.status!=='Active')return '';if(j.alert)return j.alert;const d=days(j.examDate),a=j.stages.find(s=>/admit|hall/i.test(s.name));if(d!==null&&d>=0&&d<=7&&a&&!a.files.length&&a.st!=='done'&&j.ackDate!==td())return `Exam in ${d} day(s) and no hall ticket is uploaded. Download it now.`;return ''}
@@ -1854,7 +1854,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-17.1';
+const APP_VER='2026-12-17.2';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -3618,6 +3618,7 @@ paintJobs=function(){_paintJobs7();
   el.appendChild(sp);setTimeout(()=>sp.remove(),750);
  },{passive:true});
 })();
+function celebrateMaybe(m){if(/recorded|renamed|updated|saved|marked|released|unlocked/i.test(String(m||'')))celebrate(28)}
 function celebrate(n){
  const colors=['#10b981','#f59e0b','#3b82f6','#ec4899','#8b5cf6','#f97316'];
  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3631,8 +3632,6 @@ function celebrate(n){
  }
  if(navigator.vibrate)try{navigator.vibrate([12,40,12])}catch(e){}
 }
-const _toast2=toast;
-toast=function(m){_toast2(m);if(/recorded|renamed|updated|saved|marked|released|unlocked/i.test(String(m||'')))celebrate(28)};
 function rollNumbers(){
  document.querySelectorAll('#app .kp .card b, #app .hero b, #app .pw-sum b, #app .mstat b').forEach(b=>{
   const t=b.textContent.trim();const m=t.match(/^([^\d-]*)([\d,]+)(.*)$/);if(!m)return;
