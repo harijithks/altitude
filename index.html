@@ -2035,7 +2035,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-26.1';
+const APP_VER='2026-12-27.1';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -4044,6 +4044,60 @@ const _renderLast3=render;
 render=function(){_renderLast3();
  document.querySelectorAll('#app .ex-track').forEach(t=>{});
 };
+/* ===== Exam track: one card visible, nearest first, swipe for the next (inline so it always renders) ===== */
+function examTrackHTML(){
+ const list=S.jobs.filter(j=>j.status==='Active'&&j.examDate&&days(j.examDate)!==null&&days(j.examDate)>=0).sort((a,b)=>days(a.examDate)-days(b.examDate));
+ if(!list.length)return '';
+ const CARD='flex:0 0 100%;width:100%;scroll-snap-align:start;box-sizing:border-box;display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,rgba(245,158,11,.14),var(--cd));border:1px solid rgba(245,158,11,.3)';
+ const cards=list.map((j,i)=>{const d=days(j.examDate),p=Math.max(0,Math.min(100,(90-d)/90*100));
+  return `<div style="${CARD}"><div style="width:86px;height:86px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#f59e0b ${p.toFixed(1)}%,rgba(148,163,184,.25) 0)"><div style="width:70px;height:70px;border-radius:50%;background:var(--cd);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1"><b style="font-size:22px;font-weight:850;color:var(--tx)">${d}</b><span style="font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin-top:2px">days</span></div></div><div style="min-width:0;flex:1"><div style="font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#d97706">Next exam${list.length>1?' · '+(i+1)+' of '+list.length:''}</div><div style="font-size:17px;font-weight:800;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx)">${esc(j.name)}</div><div style="font-size:12px;color:var(--mu)">${fd(j.examDate)}</div></div></div>`}).join('');
+ const dots=list.length>1?`<div data-dots style="display:flex;justify-content:center;gap:6px;margin-top:10px">${list.map((_,i)=>`<i style="display:block;height:6px;width:${i?6:18}px;border-radius:999px;background:${i?'var(--line)':'#f59e0b'};transition:width .3s,background .3s"></i>`).join('')}</div>`:'';
+ return `<div style="margin:0"><div data-track style="display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:0" onscroll="exDot(this)">${cards}</div>${dots}</div>`}
+function exDot(t){const w=t.clientWidth||1;const i=Math.round(t.scrollLeft/w);const box=t.parentElement.querySelector('[data-dots]');if(!box)return;
+ [...box.querySelectorAll('i')].forEach((d,k)=>{d.style.width=(k===i?18:6)+'px';d.style.background=k===i?'#f59e0b':'var(--line)'})}
+
+/* ===== Benefits: one simple card, one-tap add, Tool diary naming ===== */
+const BEN_SUB={mon:'Tool diary · you enter each month',fixed:'Fixed every month',att:'Monthly · reduced by attendance',day:'Per present day'};
+H.bexp=t=>{U.bexp=U.bexp||{};U.bexp[t.dataset.id]=!U.bexp[t.dataset.id];render()};
+function benefitsCard(){const r=R(U.ar);if(!r)return '';const items=AT(r).ben;
+ const L=compList(r,U.am);
+ const card='margin-top:16px;padding:18px;border-radius:22px;background:var(--cd);border:1px solid var(--line);box-sizing:border-box';
+ const head=`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div style="font-size:16px;font-weight:800">Benefits</div><div style="font-size:12px;color:var(--mu)">${esc(mlabel(U.am))}</div></div><button type="button" data-a="aitem" data-id="${r.id}" style="all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:800;background:var(--ac);color:#fff">+ Add</button></div>`;
+ if(!items.length)return `<div style="${card}">${head}<div style="font-size:13px;color:var(--mu);padding:14px 0 4px">Add a Tool diary amount, a fixed allowance or a per-day benefit.</div></div>`;
+ const rows=items.map(b=>{const exp=(L.find(x=>x.id===b.id)||{}).exp||0;const key='mon|'+b.id+'|'+U.am;const isMon=b.k==='mon';
+  let amount;
+  if(isMon){const v=monAmt(r,b.id,U.am);
+   amount=(v>0&&!flOpen(key))
+    ?`<div style="display:flex;align-items:center;gap:8px"><b style="font-size:15px">${inr(v)}</b><button type="button" data-a="flunlock" data-key="${key}" style="all:unset;cursor:pointer;font-size:11px;font-weight:800;color:var(--ac);padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--ac) 12%,transparent)">Edit</button></div>`
+    :`<input class="in" type="number" min="0" step="1" value="${v>0?v:''}" placeholder="₹ this month" data-c="monamt" data-id="${r.id}" data-bid="${b.id}" data-ym="${U.am}" style="width:130px;height:40px;text-align:right">`}
+  else amount=`<b style="font-size:15px">${inr(exp)}</b>`;
+  const open=U.bexp&&U.bexp[b.id];
+  const link=b.link?`<a href="${esc(b.link)}" target="_blank" rel="noreferrer" style="font-size:12px;font-weight:800;color:var(--ac);text-decoration:none">Open ↗</a>`:'';
+  const linkBox=(open||!b.link)?`<div style="margin-top:8px"><input class="in" value="${esc(b.link||'')}" placeholder="Paste link (optional)" data-c="blink" data-id="${r.id}" data-bid="${b.id}" style="height:38px;font-size:12px;width:100%"></div>`:'';
+  return `<div style="padding:14px 0;border-top:1px solid var(--line)"><div style="display:flex;align-items:center;gap:12px"><div style="min-width:0;flex:1"><div style="font-weight:750;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.name)}</div><div style="font-size:11px;color:var(--mu);margin-top:2px">${BEN_SUB[b.k]||''}</div></div>${amount}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px">${link}<button type="button" data-a="bexp" data-id="${b.id}" style="all:unset;cursor:pointer;font-size:11px;font-weight:700;color:var(--mu);margin-left:auto">${open||!b.link?'Hide link':'Link'}</button></div>${linkBox}</div>`}).join('');
+ return `<div style="${card}">${head}${rows}</div>`}
+monthlyCard=function(){return ''};
+allowanceCard=function(){return ''};
+attV=function(){return _attVMon()+benefitsCard()};
+Object.assign(H,{aitem:t=>{U.kind='mon';modal(`<h3 style="margin-bottom:4px">New benefit</h3><p class="sub" style="margin-bottom:14px">Choose how this amount is paid.</p>
+<div id="kt-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+ ${[['mon','Tool diary','Enter the amount for any month. Works without attendance.','🗓'],['fixed','Fixed monthly','The same amount every month, paid in full.','📌'],['att','Prorated monthly','Monthly total, reduced by attendance.','⚖️'],['day','Per present day','Amount for each day you are present.','📅']].map(([k,t,d,e])=>`<button type="button" data-a="kpick" data-v="${k}" class="kt${k==='mon'?' on':''}" style="all:unset;cursor:pointer;box-sizing:border-box;padding:14px;border-radius:18px;border:1.5px solid ${k==='mon'?'var(--ac)':'var(--line)'};background:${k==='mon'?'color-mix(in srgb,var(--ac) 10%,var(--cd))':'var(--surf2)'}"><div style="font-size:20px">${e}</div><div style="font-weight:800;font-size:14px;margin-top:6px">${t}</div><div style="font-size:11px;color:var(--mu);margin-top:3px;line-height:1.4">${d}</div></button>`).join('')}
+</div>
+<form data-s="aitem" data-id="${t.dataset.id}"><input type="hidden" name="kind" value="mon"><input type="hidden" name="half" value="no">
+<label class="l">Name</label><input class="in" name="name" required value="Tool diary" placeholder="e.g. Tool diary, HRA">
+<label class="l" data-amtlbl>Amount (₹)</label><input class="in" name="amt" type="number" min="0" step="0.01" placeholder="0">
+<div data-monthbox><label class="l">Month</label>${mp('month',U.am)}</div>
+<details style="margin-top:12px"><summary style="cursor:pointer;font-size:12px;font-weight:800;color:var(--ac)">+ Add a link (optional)</summary><input class="in" name="link" placeholder="https://…" style="margin-top:8px"></details>
+<div class="r2" style="justify-content:flex-end;margin-top:16px"><button type="button" class="btn gh" data-a="mx">Cancel</button><button class="btn">Save benefit</button></div></form>`)},
+ kpick:t=>{const k=t.dataset.v;const root=document.getElementById('kt-grid');
+  if(root)root.querySelectorAll('button.kt').forEach(b=>{const on=b.dataset.v===k;b.style.borderColor=on?'var(--ac)':'var(--line)';b.style.background=on?'color-mix(in srgb,var(--ac) 10%,var(--cd))':'var(--surf2)'});
+  const f=document.querySelector('#modal form[data-s="aitem"]');if(!f)return;
+  f.querySelector('input[name="kind"]').value=k;
+  const nm=f.querySelector('input[name="name"]');const names={mon:'Tool diary',fixed:'',att:'',day:''};
+  if(nm&&(nm.value===''||nm.value==='Tool diary'||nm.value===names[U.kind]))nm.value=names[k]||(k==='mon'?'Tool diary':'');
+  U.kind=k;
+  const mb=f.querySelector('[data-monthbox]');if(mb)mb.style.display=k==='mon'?'block':'none';
+  const al=f.querySelector('[data-amtlbl]');if(al)al.textContent=k==='mon'?'Amount for the month (₹)':'Amount (₹)'}});
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
