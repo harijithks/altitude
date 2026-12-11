@@ -2038,7 +2038,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.3';
+const APP_VER='2026-12-31.4';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -4464,6 +4464,32 @@ compHTML=function(cp,r,ym){
  const lk=blinkFor(r,cp.id,ym);
  const doc=lk?`<a href="${esc(lk)}" target="_blank" rel="noreferrer" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;font-weight:800;color:#0ea5e9;text-decoration:none;padding:6px 12px;border-radius:999px;background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.3)">📄 Open document ↗</a>`:'';
  return `<div class="pc"><div class="pc-top"><span class="pc-n">${esc(cp.name)}</span><button class="ic" data-a="pquick2" data-r="${r.id}" data-ym="${ym}" data-comp="${cp.id}" aria-label="Record payment for ${esc(cp.name)}">+</button></div><div class="pc-stats"><div><small>Expected</small><b>${inr(exp)}</b></div><div><small>Received</small><b>${inr(rc)}</b></div><div><small>Balance</small><b style="color:${bal>0.5?'#ef4444':'#10b981'}">${inr(bal)}</b></div></div>${doc}</div>`};
+/* ===== Benefits for the selected month: only items recorded for that month are listed ===== */
+H.bshow=t=>{U.bopen=U.bopen||{};U.bopen[t.dataset.bid+'|'+U.am]=true;render()};
+benefitsCard=function(){const r=R(U.ar);if(!r)return '';const a=AT(r);const items=a.ben,ded=a.ded||[];
+ const L=compList(r,U.am);
+ const expOf=b=>((L.find(x=>x.id===b.id)||{}).exp)||0;
+ const shown=b=>expOf(b)>0.5||!!(U.bopen&&U.bopen[b.id+'|'+U.am]);
+ const card='margin-top:10px;padding:18px;border-radius:22px;background:var(--cd);border:1px solid var(--line);box-sizing:border-box';
+ const head=`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div style="font-size:16px;font-weight:800">Benefits &amp; deductions</div><div style="font-size:12px;color:var(--mu)">${esc(mlabel(U.am))}</div></div><button type="button" data-a="aitem" data-id="${r.id}" style="all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:800;background:var(--ac);color:#fff">+ Add</button></div>`;
+ const del=(t,id)=>`<button type="button" data-a="bdel" data-id="${r.id}" data-t="${t}" data-bid="${id}" aria-label="Delete" style="all:unset;cursor:pointer;width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#ef4444;background:rgba(239,68,68,.1);font-size:16px;font-weight:800;flex:none">×</button>`;
+ const rowFor=b=>{const exp=expOf(b);const key='mon|'+b.id+'|'+U.am;const isMon=b.k==='mon';
+  let amount;
+  if(isMon){const v=monAmt(r,b.id,U.am);
+   amount=(v>0&&!flOpen(key))
+    ?`<div style="display:flex;align-items:center;gap:8px"><b style="font-size:15px">${inr(v)}</b><button type="button" data-a="flunlock" data-key="${key}" style="all:unset;cursor:pointer;font-size:11px;font-weight:800;color:var(--ac);padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--ac) 12%,transparent)">Edit</button></div>`
+    :`<input class="in" type="number" min="0" step="1" value="${v>0?v:''}" placeholder="₹ this month" data-c="monamt" data-id="${r.id}" data-bid="${b.id}" data-ym="${U.am}" style="width:124px;height:38px;text-align:right">`}
+  else amount=`<b style="font-size:15px">${inr(exp)}</b>`;
+  const lk=blinkFor(r,b.id,U.am);const open=U.bexp&&U.bexp[b.id];
+  const link=lk?`<a href="${esc(lk)}" target="_blank" rel="noreferrer" style="font-size:12px;font-weight:800;color:var(--ac);text-decoration:none">📄 Open document ↗</a>`:'';
+  const linkBox=(open||!lk)?`<div style="margin-top:8px"><input class="in" value="${esc(lk)}" placeholder="Paste link for this month (optional)" data-c="blink" data-id="${r.id}" data-bid="${b.id}" data-ym="${U.am}" style="height:36px;font-size:12px;width:100%"></div>`:'';
+  return `<div style="padding:14px 0;border-top:1px solid var(--line)"><div style="display:flex;align-items:center;gap:10px"><div style="min-width:0;flex:1"><div style="font-weight:750;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.name)}</div><div style="font-size:11px;color:var(--mu);margin-top:2px">${BEN_SUB[b.k]||''}</div></div>${amount}${del('ben',b.id)}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px">${link}<button type="button" data-a="bexp" data-id="${b.id}" style="all:unset;cursor:pointer;font-size:11px;font-weight:700;color:var(--mu);margin-left:auto">${open||!lk?'Hide link':'Link'}</button></div>${linkBox}</div>`};
+ const listB=items.filter(shown).map(rowFor).join('');
+ const hidden=items.filter(b=>!shown(b));
+ const hidRow=hidden.length?`<div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:14px;border-top:1px solid var(--line);margin-top:4px"><div style="width:100%;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)">Not recorded for this month</div>${hidden.map(b=>`<button type="button" data-a="bshow" data-bid="${b.id}" style="all:unset;cursor:pointer;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:750;background:var(--surf2);border:1px dashed var(--line);color:var(--tx)">+ ${esc(b.name)}</button>`).join('')}</div>`:'';
+ const rowsD=ded.map(d=>`<div style="display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)"><div style="min-width:0;flex:1"><div style="font-weight:750;font-size:14px">${esc(d.name)}</div><div style="font-size:11px;color:var(--mu);margin-top:2px">Deduction</div></div><b style="font-size:15px;color:#ef4444">−${inr(d.amt)}</b>${del('ded',d.id)}</div>`).join('');
+ const empty=!listB&&!rowsD?`<div style="font-size:13px;color:var(--mu);padding:14px 0 4px">No benefits recorded for ${esc(mlabel(U.am))}.</div>`:'';
+ return `<div class="ben-card" style="${card}">${head}${empty}${listB}${rowsD}${hidRow}</div>`};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
