@@ -1497,6 +1497,14 @@ body[data-v="dash"] .db-link:hover{color:var(--tx);background:var(--surf2)}
  body[data-v="dash"] .db-quote .qt-txt{font-size:20px}
  body[data-v="dash"] .db-earn b{font-size:26px}
 }
+/* ===== Monthly amount benefit and attendance payments link ===== */
+.mon-card{margin-top:var(--space-4);padding:var(--space-4);border-radius:22px;background:var(--cd);border:1px solid var(--line);box-sizing:border-box}
+.mon-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;padding:12px 0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.mon-row:first-of-type{border-top:0}
+.mon-row .in{height:40px;max-width:170px}
+.att-pay-bar{display:flex;justify-content:flex-end;margin:-2px 0 10px}
+.att-pay{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.02em;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 35%,transparent)}
+.att-pay:active{transform:scale(.96)}
 </style></div><div id="modal"></div><div id="toast"></div>
 <script>
 const KEY='altitude.v1',$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2002,7 +2010,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-22.1';
+const APP_VER='2026-12-23.1';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -3422,7 +3430,7 @@ H.aitem=t=>modal(`<h3>Add benefit or deduction</h3><form data-s="aitem" data-id=
 <option value="day">Per present day: amount for each day you are present</option>
 <option value="fixed">Fixed monthly: same amount every month</option>
 <option value="att">Monthly total, prorated by attendance</option>
-<option value="ded">Deduction (PF, ESI, TDS, other)</option></select>
+<option value="mon">Monthly amount: you enter a different amount each month (e.g. calculated internally)</option><option value="ded">Deduction (PF, ESI, TDS, other)</option></select>
 <label class="l">Half days (only for Per present day)</label><select class="in" name="half">
 <option value="no">Full days only: a half day earns nothing</option>
 <option value="yes">Half days pay half the amount</option></select>
@@ -3916,6 +3924,34 @@ qtNext=async function(){
   QTST.cur=x;QTST.startedAt=Date.now();QTST.fresh=true;qtPaint();
  }finally{QTST.busy=false}
 };
+/* ===== Monthly amount benefit: recorded each month, tracked in Payments ===== */
+function monAmt(r,bid,ym){const m=AT(r).mon||{};return +((m[bid]||{})[ym])||0}
+function monTotal(r,ym){return AT(r).ben.filter(b=>b.k==='mon').reduce((q,b)=>q+monAmt(r,b.id,ym),0)}
+const _calcPayMon=calcPay;
+calcPay=function(r,ym){const c=_calcPayMon(r,ym);const extra=monTotal(r,ym);
+ if(extra){c.gross+=extra;c.net=Math.max(0,c.gross-c.ded);c.bal=c.net-c.rec}
+ c.mon=extra;return c};
+const _compListMon=compList;
+compList=function(r,ym){const L=_compListMon(r,ym);
+ AT(r).ben.forEach(b=>{if(b.k==='mon'){const it=L.find(x=>x.id===b.id);if(it)it.exp=monAmt(r,b.id,ym)}});
+ return L};
+Object.assign(C,{monamt:t=>{const r=R(t.dataset.id);if(!r)return;const a=AT(r);a.mon=a.mon||{};const bid=t.dataset.bid,ym=t.dataset.ym;
+ const v=t.value.trim();a.mon[bid]=a.mon[bid]||{};
+ if(v===''){delete a.mon[bid][ym]}else{a.mon[bid][ym]=+v}
+ delete FLK['mon|'+bid+'|'+ym];save();render();toast(v===''?'Amount cleared':'Amount saved and locked')}});
+function monthlyCard(){const r=R(U.ar);if(!r)return'';const items=AT(r).ben.filter(b=>b.k==='mon');if(!items.length)return'';
+ const ym=U.am,ml=esc(mlabel(ym));
+ return `<div class="mon-card"><b>Monthly amounts · ${ml}</b><div class="sub" style="margin:4px 0 6px">Enter the amount for this month. It is added to your pay and shows in Payments, where you record when it is received.</div>${items.map(b=>{
+  const v=monAmt(r,b.id,ym),key='mon|'+b.id+'|'+ym,has=v>0;
+  if(has&&!flOpen(key))return `<div class="mon-row"><div style="min-width:0"><b>${esc(b.name)}</b><div class="fl-lock-tag">Saved · locked</div></div><span class="lockv">${inr(v)}</span><button class="btn sm gh" data-a="flunlock" data-key="${key}">Edit</button></div>`;
+  return `<div class="mon-row"><div style="min-width:0"><b>${esc(b.name)}</b><div class="sub">Enter this month's amount</div></div><div style="display:flex;gap:8px;align-items:center"><input class="in" type="number" min="0" step="1" value="${has?v:''}" placeholder="₹" data-c="monamt" data-id="${r.id}" data-bid="${b.id}" data-ym="${ym}">${has?`<button class="btn sm gh" data-a="fllock" data-key="${key}">Lock</button>`:''}</div></div>`}).join('')}</div>`}
+const _attVMon=attV;
+attV=function(){return _attVMon()+monthlyCard()};
+function paintAttPayLink(){if(U.view!=='att')return;if(document.querySelector('#app .att-pay-bar'))return;
+ const yr=document.querySelector('#app #ayr');const tabs=document.querySelector('#app .tabs');const anchor=yr||tabs;if(!anchor)return;
+ anchor.insertAdjacentHTML('beforebegin','<div class="att-pay-bar"><button type="button" class="att-pay" data-a="pays">₹ Payments window ↗</button></div>')}
+const _renderMon=render;
+render=function(){_renderMon();paintAttPayLink()};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
