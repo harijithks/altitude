@@ -1426,6 +1426,17 @@ body::after{background-image:radial-gradient(closest-side,color-mix(in srgb,#8b5
 }
 /* Keep the last card clear of the bottom bar so content never slides under it */
 .wrap{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}
+/* ===== Motivational quote on the Dashboard greeting ===== */
+.qt-card{position:relative;overflow:hidden;margin-top:18px;padding:16px 18px 18px;border-radius:18px;background:color-mix(in srgb,var(--ac) 9%,var(--cd));border:1px solid color-mix(in srgb,var(--ac) 24%,var(--line));box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.qt-card.fresh{animation:qtIn .7s var(--glide) backwards}
+.qt-txt{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:16px;line-height:1.55;color:var(--tx);padding-left:2px}
+.qt-txt::before{content:"\201C";font-size:34px;line-height:0;color:var(--ac);vertical-align:-.36em;margin-right:4px;font-style:normal}
+.qt-txt.fresh{animation:qtIn .8s var(--glide) backwards}
+.qt-a{margin-top:10px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.qt-next{background:none;border:0;color:var(--ac);font-weight:750;font-size:11px;letter-spacing:.04em;text-transform:none;cursor:pointer;padding:4px 0;flex:none}
+.qt-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,var(--ac),#8b5cf6);transform-origin:left center;animation:qtRun 30s linear forwards}
+@keyframes qtRun{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes qtIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style></div><div id="modal"></div><div id="toast"></div>
 <script>
 const KEY='altitude.v1',$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1901,7 +1912,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-18.5';
+const APP_VER='2026-12-19.1';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -3692,6 +3703,48 @@ function rollNumbers(){
 const _render27=render;
 render=function(){const changed=_mvLast!==U.view;_render27();
  if(changed&&U.view!=='jobs'&&U.view!=='work')rollNumbers()};
+/* ===== Motivational quote: fetched from the web every 30 seconds, with an offline fallback ===== */
+const QTS=[
+ {q:'Well begun is half done.',a:'Aristotle'},
+ {q:'It always seems impossible until it is done.',a:'Nelson Mandela'},
+ {q:'The secret of getting ahead is getting started.',a:'Mark Twain'},
+ {q:'Small steps every day add up to big results.',a:'Anonymous'},
+ {q:'Do what you can, with what you have, where you are.',a:'Theodore Roosevelt'},
+ {q:'The best time to plant a tree was twenty years ago. The second best time is now.',a:'Chinese proverb'},
+ {q:'Success is the sum of small efforts, repeated day in and day out.',a:'Robert Collier'},
+ {q:'You do not have to see the whole staircase. Just take the first step.',a:'Martin Luther King Jr.'},
+ {q:'Energy and persistence conquer all things.',a:'Benjamin Franklin'},
+ {q:'The expert in anything was once a beginner.',a:'Helen Hayes'},
+ {q:'What you do today can improve all your tomorrows.',a:'Ralph Marston'},
+ {q:'Focus on being productive instead of busy.',a:'Tim Ferriss'},
+ {q:'Quality is not an act, it is a habit.',a:'Aristotle'},
+ {q:'Progress, not perfection.',a:'Anonymous'}
+];
+const QTST={cur:null,idx:0,timer:null,startedAt:0,fresh:false,busy:false};
+async function qtFetch(){
+ try{const c=new AbortController();const t=setTimeout(()=>c.abort(),4000);
+  const r=await fetch('https://zenquotes.io/api/random',{signal:c.signal,cache:'no-store'});clearTimeout(t);
+  const d=await r.json();if(Array.isArray(d)&&d[0]&&d[0].q)return {q:d[0].q,a:d[0].a||'Unknown'}}catch(e){}
+ return null}
+async function qtNext(){
+ if(QTST.busy)return;QTST.busy=true;
+ try{let x=await qtFetch();
+  if(!x){x=QTS[QTST.idx%QTS.length];QTST.idx++}
+  QTST.cur=x;QTST.startedAt=Date.now();QTST.fresh=true;qtPaint();
+ }finally{QTST.busy=false}}
+function qtPaint(){
+ const host=document.getElementById('qtc');if(!host||!QTST.cur)return;
+ const elapsed=Math.min(30000,Date.now()-QTST.startedAt);
+ const fresh=QTST.fresh;QTST.fresh=false;
+ host.innerHTML=`<div class="qt-card${fresh?' fresh':''}"><div class="qt-txt${fresh?' fresh':''}">${esc(QTST.cur.q)}</div><div class="qt-a"><span>${esc(QTST.cur.a)}</span><button class="qt-next" type="button" data-a="qtskip">Another ↻</button></div><div class="qt-bar" style="animation-delay:-${elapsed}ms"></div></div>`;
+}
+function qtStart(){if(QTST.timer)return;qtNext();QTST.timer=setInterval(qtNext,30000)}
+H.qtskip=()=>{clearInterval(QTST.timer);QTST.timer=null;qtStart()};
+const _render28=render;
+render=function(){_render28();
+ if(U.view==='dash'){const h=document.querySelector('#app .hero');
+  if(h&&!h.querySelector('#qtc')){h.insertAdjacentHTML('beforeend','<div id="qtc"></div>');qtStart();qtPaint()}
+ }};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
