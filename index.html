@@ -2038,7 +2038,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-29.1';
+const APP_VER='2026-12-30.1';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -4228,6 +4228,102 @@ const _renderPdf=render;
 render=function(){_renderPdf();
  if(U.view==='pays'){const h=document.querySelector('#app .ph');
   if(h&&!h.querySelector('.pdf-btn')){h.insertAdjacentHTML('beforeend','<button type="button" class="pdf-btn" data-a="pdfpend" style="all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:14px;font-size:13px;font-weight:800;background:linear-gradient(135deg,#0f766e,#0ea5e9);color:#fff;margin-left:10px;box-shadow:0 12px 26px -16px rgba(14,165,233,.9)">⬇ Export PDF</button>')}}};
+/* ===== Attendance layout: benefits under Payment history; Paid KPI beside Attendance ===== */
+function attLayout(){if(U.view!=='att')return;const w=document.querySelector('#app .wrap');if(!w)return;
+ [...w.querySelectorAll('.card:not(.ben-card)')].filter(c=>/Benefits & deductions/.test(c.textContent)).forEach(c=>c.remove());
+ w.querySelectorAll('.att-pay-bar').forEach(b=>b.remove());
+ w.insertAdjacentHTML('afterbegin','<div class="att-pay-bar" style="margin:0 0 14px"><button type="button" data-a="pays" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,#0f766e,#0ea5e9) !important;color:#fff !important;box-shadow:0 14px 30px -18px rgba(14,165,233,.8)"><span style="width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.22);font-size:19px;font-weight:850;color:#fff !important;flex:none">₹</span><span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:850;color:#fff !important">Payments</span><span style="display:block;font-size:12px;color:rgba(255,255,255,.88) !important;margin-top:2px">Record received amounts &amp; pending balances</span></span><span style="font-size:22px;color:#fff !important;line-height:1">›</span></button></div>');
+ const r=R(U.ar);
+ // Benefits card directly below Payment history
+ const ben=w.querySelector('.ben-card');
+ const ph=[...w.querySelectorAll('.card')].find(c=>!c.classList.contains('ben-card')&&/Payment history/.test(c.textContent));
+ if(ben&&ph&&ph.nextElementSibling!==ben)ph.insertAdjacentElement('afterend',ben);
+ // KPI row: Attendance | Paid so far ; Net payable full width below
+ const kp=[...w.querySelectorAll('.kp')].find(k=>/Present/.test(k.textContent));
+ if(kp&&r){const c=calcPay(r,U.am);
+  const att=[...kp.children].find(x=>!x.classList.contains('kp-net')&&!x.classList.contains('kp-rec')&&/attendance/i.test(x.textContent));
+  if(!kp.querySelector('.kp-rec')&&att)att.insertAdjacentHTML('afterend',`<div class="card kp-rec"><small>Paid so far</small><b>${inr(c.rec||0)}</b></div>`);
+  else{const rb=kp.querySelector('.kp-rec b');if(rb)rb.textContent=inr(c.rec||0)}
+  let net=kp.querySelector('.kp-net');
+  if(!net){kp.insertAdjacentHTML('beforeend',`<div class="card kp-net"><small>Net payable</small><b>${inr(c.net)}</b></div>`);net=kp.querySelector('.kp-net')}
+  else{const nb=net.querySelector('b');if(nb)nb.textContent=inr(c.net)}
+  if(net)net.style.gridColumn='1 / -1';
+ }
+ const pc=[...w.querySelectorAll('.card')].find(c=>c.querySelector('.net'));
+ if(pc){const pq=document.getElementById('pq');w.appendChild(pc);if(pq)pc.insertAdjacentElement('afterend',pq)}
+}
+/* ===== PDF: month-by-month breakdown under each month, only items with amounts ===== */
+function pendingItems(){const groups={};
+ allMonthsRows().forEach(x=>{
+  const c=calcPay(x.r,x.ym);
+  const comps=compList(x.r,x.ym).map(cp=>{const rc=recvFor(x.r,x.ym,cp.id);return{name:cp.name,exp:cp.exp||0,rc:rc,bal:(cp.exp||0)-rc}}).filter(k=>k.exp>0.5);
+  const bal=(c.net||0)-(c.rec||0);
+  if(bal<=0.5||!comps.length)return;
+  const key=x.r.org+'|'+x.r.title;
+  groups[key]=groups[key]||{org:x.r.org,title:x.r.title,from:x.r.from,to:x.r.to,months:[]};
+  groups[key].months.push({ym:x.ym,items:comps,gross:c.gross||0,ded:c.ded||0,net:c.net||0,rec:c.rec||0,bal:bal});
+ });
+ return Object.values(groups).map(g=>{g.months.sort((a,b)=>a.ym.localeCompare(b.ym));g.total=g.months.reduce((q,m)=>q+m.bal,0);return g}).filter(g=>g.total>0.5)}
+async function buildPendingPdf(){
+ const lib=await loadJsPdf();const doc=new lib.jsPDF({unit:'mm',format:'a4'});
+ const W=210,M=16,TEAL=[15,118,110],INK=[15,23,42],MUTE=[100,116,139],LINE=[226,232,240],RED=[190,18,60];
+ const money=n=>'Rs. '+Math.round(n).toLocaleString('en-IN');
+ const groups=pendingItems();
+ const grand=groups.reduce((q,g)=>q+g.total,0);
+ const monthsCount=groups.reduce((q,g)=>q+g.months.length,0);
+ let y=0;
+ const drawHeader=(first)=>{doc.setFillColor(...TEAL);doc.rect(0,0,W,first?44:26,'F');
+  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(first?20:14);doc.text('Pending Payments Statement',M,first?20:15);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);
+  doc.text('Generated '+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}),M,first?29:21);
+  if(first){doc.text('Altitude · Career & pay record',M,35)}
+  y=first?56:36};
+ drawHeader(true);
+ const cardW=(W-2*M-8)/3;
+ [['Total still owed',money(grand)],['Companies',String(groups.length)],['Months pending',String(monthsCount)]].forEach((c,i)=>{
+  const x=M+i*(cardW+4);doc.setFillColor(240,253,250);doc.setDrawColor(...LINE);doc.roundedRect(x,y,cardW,22,3,3,'FD');
+  doc.setTextColor(...MUTE);doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.text(c[0].toUpperCase(),x+4,y+7);
+  doc.setTextColor(...INK);doc.setFontSize(i===0?13:12);doc.text(c[1],x+4,y+16);});
+ y+=32;
+ if(!groups.length){doc.setTextColor(...INK);doc.setFont('helvetica','normal');doc.setFontSize(12);doc.text('Nothing is pending. Everything has been received.',M,y+10);}
+ const ensure=h=>{if(y+h>278){doc.addPage();drawHeader(false)}};
+ const cX=W-M-62,rX=W-M-34,bX=W-M-4;
+ const colHead=()=>{doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...MUTE);doc.text('COMPONENT',M+4,y+4);doc.text('EXPECTED',cX,y+4,{align:'right'});doc.text('RECEIVED',rX,y+4,{align:'right'});doc.text('BALANCE',bX,y+4,{align:'right'});y+=7};
+ groups.forEach(g=>{
+  ensure(30);
+  doc.setFillColor(248,250,252);doc.setDrawColor(...LINE);doc.rect(M,y,W-2*M,12,'FD');
+  doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(g.org+' · '+g.title,M+4,y+8);
+  doc.setTextColor(...TEAL);doc.text(money(g.total),W-M-4,y+8,{align:'right'});
+  y+=16;
+  g.months.forEach(m=>{
+   ensure(24+m.items.length*7+30);
+   doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(...INK);doc.text(mlabel(m.ym),M+2,y+5);
+   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUTE);doc.text('Balance due '+money(m.bal),W-M-2,y+5,{align:'right'});
+   y+=8;
+   colHead();
+   m.items.forEach((it,i)=>{
+    ensure(8);
+    if(i%2===0){doc.setFillColor(250,250,250);doc.rect(M,y-1,W-2*M,7,'F')}
+    doc.setTextColor(...INK);doc.setFont('helvetica','normal');doc.setFontSize(9);
+    doc.text(String(it.name).slice(0,52),M+4,y+4);
+    doc.text(money(it.exp),cX,y+4,{align:'right'});
+    doc.text(money(it.rc),rX,y+4,{align:'right'});
+    doc.setFont('helvetica','bold');doc.setTextColor(...(it.bal>0.5?RED:TEAL));doc.text(money(it.bal),bX,y+4,{align:'right'});
+    y+=7});
+   doc.setDrawColor(...LINE);doc.line(M,y+0.5,W-M,y+0.5);y+=3;
+   const sumRow=(label,val,bold)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(9);doc.setTextColor(...(bold?INK:MUTE));doc.text(label,cX-20,y+4,{align:'right'});doc.setTextColor(...INK);doc.text(money(val),bX,y+4,{align:'right'});y+=6};
+   if(m.ded>0.5)sumRow('Deductions',-m.ded,false);
+   sumRow('Net payable',m.net,false);
+   sumRow('Received',m.rec,false);
+   sumRow('Balance due',m.bal,true);
+   y+=5;
+  });
+  y+=4;
+ });
+ const pages=doc.internal.getNumberOfPages();
+ for(let p=1;p<=pages;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUTE);
+  doc.text('Altitude · Pending payments statement',M,290);doc.text('Page '+p+' of '+pages,W-M,290,{align:'right'})}
+ return doc}
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
