@@ -2038,7 +2038,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.1';
+const APP_VER='2026-12-31.3';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -4075,9 +4075,9 @@ function benefitsCard(){const r=R(U.ar);if(!r)return '';const items=AT(r).ben;
     :`<input class="in" type="number" min="0" step="1" value="${v>0?v:''}" placeholder="₹ this month" data-c="monamt" data-id="${r.id}" data-bid="${b.id}" data-ym="${U.am}" style="width:130px;height:40px;text-align:right">`}
   else amount=`<b style="font-size:15px">${inr(exp)}</b>`;
   const open=U.bexp&&U.bexp[b.id];
-  const link=b.link?`<a href="${esc(b.link)}" target="_blank" rel="noreferrer" style="font-size:12px;font-weight:800;color:var(--ac);text-decoration:none">Open ↗</a>`:'';
-  const linkBox=(open||!b.link)?`<div style="margin-top:8px"><input class="in" value="${esc(b.link||'')}" placeholder="Paste link (optional)" data-c="blink" data-id="${r.id}" data-bid="${b.id}" style="height:38px;font-size:12px;width:100%"></div>`:'';
-  return `<div style="padding:14px 0;border-top:1px solid var(--line)"><div style="display:flex;align-items:center;gap:12px"><div style="min-width:0;flex:1"><div style="font-weight:750;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.name)}</div><div style="font-size:11px;color:var(--mu);margin-top:2px">${BEN_SUB[b.k]||''}</div></div>${amount}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px">${link}<button type="button" data-a="bexp" data-id="${b.id}" style="all:unset;cursor:pointer;font-size:11px;font-weight:700;color:var(--mu);margin-left:auto">${open||!b.link?'Hide link':'Link'}</button></div>${linkBox}</div>`}).join('');
+  const lk=blinkFor(r,b.id,U.am);const link=lk?`<a href="${esc(lk)}" target="_blank" rel="noreferrer" style="font-size:12px;font-weight:800;color:var(--ac);text-decoration:none">Open ↗</a>`:'';
+  const linkBox=(open||!lk)?`<div style="margin-top:8px"><input class="in" value="${esc(lk)}" placeholder="Paste link for this month (optional)" data-c="blink" data-id="${r.id}" data-bid="${b.id}" data-ym="${U.am}" style="height:38px;font-size:12px;width:100%"></div>`:'';
+  return `<div style="padding:14px 0;border-top:1px solid var(--line)"><div style="display:flex;align-items:center;gap:12px"><div style="min-width:0;flex:1"><div style="font-weight:750;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.name)}</div><div style="font-size:11px;color:var(--mu);margin-top:2px">${BEN_SUB[b.k]||''}</div></div>${amount}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px">${link}<button type="button" data-a="bexp" data-id="${b.id}" style="all:unset;cursor:pointer;font-size:11px;font-weight:700;color:var(--mu);margin-left:auto">${open||!lk?'Hide link':'Link'}</button></div>${linkBox}</div>`}).join('');
  return `<div style="${card}">${head}${rows}</div>`}
 monthlyCard=function(){return ''};
 allowanceCard=function(){return ''};
@@ -4125,9 +4125,9 @@ benefitsCard=function(){const r=R(U.ar);if(!r)return '';const a=AT(r);const item
     :`<input class="in" type="number" min="0" step="1" value="${v>0?v:''}" placeholder="₹ this month" data-c="monamt" data-id="${r.id}" data-bid="${b.id}" data-ym="${U.am}" style="width:124px;height:38px;text-align:right">`}
   else amount=`<b style="font-size:15px">${inr(exp)}</b>`;
   const open=U.bexp&&U.bexp[b.id];
-  const link=b.link?`<a href="${esc(b.link)}" target="_blank" rel="noreferrer" style="font-size:12px;font-weight:800;color:var(--ac);text-decoration:none">Open ↗</a>`:'';
-  const linkBox=(open||!b.link)?`<div style="margin-top:8px"><input class="in" value="${esc(b.link||'')}" placeholder="Paste link (optional)" data-c="blink" data-id="${r.id}" data-bid="${b.id}" style="height:36px;font-size:12px;width:100%"></div>`:'';
-  return `<div style="padding:14px 0;border-top:1px solid var(--line)"><div style="display:flex;align-items:center;gap:10px"><div style="min-width:0;flex:1"><div style="font-weight:750;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.name)}</div><div style="font-size:11px;color:var(--mu);margin-top:2px">${BEN_SUB[b.k]||''}</div></div>${amount}${del('ben',b.id)}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px">${link}<button type="button" data-a="bexp" data-id="${b.id}" style="all:unset;cursor:pointer;font-size:11px;font-weight:700;color:var(--mu);margin-left:auto">${open||!b.link?'Hide link':'Link'}</button></div>${linkBox}</div>`}).join('');
+  const lk=blinkFor(r,b.id,U.am);const link=lk?`<a href="${esc(lk)}" target="_blank" rel="noreferrer" style="font-size:12px;font-weight:800;color:var(--ac);text-decoration:none">Open ↗</a>`:'';
+  const linkBox=(open||!lk)?`<div style="margin-top:8px"><input class="in" value="${esc(lk)}" placeholder="Paste link for this month (optional)" data-c="blink" data-id="${r.id}" data-bid="${b.id}" data-ym="${U.am}" style="height:36px;font-size:12px;width:100%"></div>`:'';
+  return `<div style="padding:14px 0;border-top:1px solid var(--line)"><div style="display:flex;align-items:center;gap:10px"><div style="min-width:0;flex:1"><div style="font-weight:750;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.name)}</div><div style="font-size:11px;color:var(--mu);margin-top:2px">${BEN_SUB[b.k]||''}</div></div>${amount}${del('ben',b.id)}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px">${link}<button type="button" data-a="bexp" data-id="${b.id}" style="all:unset;cursor:pointer;font-size:11px;font-weight:700;color:var(--mu);margin-left:auto">${open||!lk?'Hide link':'Link'}</button></div>${linkBox}</div>`}).join('');
  const rowsD=ded.map(d=>`<div style="display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)"><div style="min-width:0;flex:1"><div style="font-weight:750;font-size:14px">${esc(d.name)}</div><div style="font-size:11px;color:var(--mu);margin-top:2px">Deduction</div></div><b style="font-size:15px;color:#ef4444">−${inr(d.amt)}</b>${del('ded',d.id)}</div>`).join('');
  const empty=!items.length&&!ded.length?`<div style="font-size:13px;color:var(--mu);padding:14px 0 4px">Nothing added yet. Tap + Add to record a tool diary, benefit or deduction.</div>`:'';
  return `<div class="ben-card" style="${card}">${head}${empty}${rowsB}${rowsD}</div>`};
@@ -4348,6 +4348,122 @@ compHTML=function(cp,r,ym){
 /* Benefit card: the document link is labelled clearly */
 const _benCardLink=benefitsCard;
 benefitsCard=function(){return _benCardLink().replace(/Open ↗/g,'📄 Open document ↗')};
+/* ===== PDF: choose a company first, then generate a more polished statement ===== */
+U.pdfSel=U.pdfSel||'all';
+function pdfPicker(){
+ const groups=pendingItems();
+ if(!groups.length)return toast('Nothing is pending. There is nothing to export.');
+ U.pdfKeys=groups.map(g=>g.org+'|'+g.title);
+ U.pdfSel='all';
+ const tile=(v,title,sub,amt,hl)=>`<button type="button" data-a="pdfpick" data-v="${v}" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;border:1.5px solid ${hl?'#0f766e':'var(--line)'};background:${hl?'color-mix(in srgb,#0f766e 10%,var(--cd))':'var(--surf2)'}"><span style="width:38px;height:38px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f766e,#0ea5e9);color:#fff;font-weight:850">${v==='all'?'∑':esc((title||'?').charAt(0))}</span><span style="min-width:0;flex:1"><b style="display:block;font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(title)}</b><span style="font-size:11px;color:var(--mu)">${esc(sub)}</span></span><b style="font-size:14px;font-variant-numeric:tabular-nums;color:#ef4444;flex:none">${inr(amt)}</b></button>`;
+ const total=groups.reduce((q,g)=>q+g.total,0);
+ const tiles=tile('all','All companies',groups.length+' compan'+(groups.length===1?'y':'ies'),total,true)+groups.map((g,i)=>tile(i,g.org+' · '+g.title,g.months.length+' pending month'+(g.months.length===1?'':'s'),g.total,false)).join('');
+ modal(`<h3 style="margin-bottom:4px">Export pending statement</h3><p class="sub" style="margin-bottom:14px">Pick the company to include. The PDF lists only what is still owed.</p><div id="pdf-list" style="display:flex;flex-direction:column;gap:10px">${tiles}</div><div class="r2" style="justify-content:flex-end;margin-top:16px"><button type="button" class="btn gh" data-a="mx">Cancel</button><button type="button" class="btn" data-a="pdfgo">Generate PDF</button></div>`)}
+H.pdfpick=t=>{U.pdfSel=t.dataset.v==='all'?'all':+t.dataset.v;
+ document.querySelectorAll('#pdf-list [data-a="pdfpick"]').forEach(b=>{const on=(b.dataset.v==='all'&&U.pdfSel==='all')||(b.dataset.v!=='all'&&+b.dataset.v===U.pdfSel);
+  b.style.borderColor=on?'#0f766e':'var(--line)';b.style.background=on?'color-mix(in srgb,#0f766e 10%,var(--cd))':'var(--surf2)'})};
+H.pdfgo=()=>{const sel=U.pdfSel;const m=document.querySelector('#modal [data-a="mx"]');if(m)m.click();exportPendingPdf(sel)};
+H.pdfpend=()=>pdfPicker();
+function exportPendingPdf(sel){
+ const all=pendingItems();
+ let pick=all;
+ if(sel!=='all'&&sel!==undefined){const g=all[sel];pick=g?[g]:[]}
+ if(!pick.length)return toast('Nothing is pending for this company.');
+ toast('Preparing your statement…');
+ buildPendingPdf(pick).then(doc=>{
+  const name='Pending-payments-'+td()+'.pdf';
+  const uri=doc.output('datauristring');
+  openFullView({n:name},uri);
+  setTimeout(()=>{const top=document.querySelector('#fsv .fsv-top');
+   if(top&&!top.querySelector('.fsv-dl')){const b=document.createElement('button');b.type='button';b.className='fsv-dl';
+    b.textContent='Save PDF';b.style.cssText='all:unset;cursor:pointer;margin-left:auto;padding:9px 14px;border-radius:12px;font-size:12px;font-weight:800;background:#0f766e;color:#fff;flex:none';
+    b.onclick=()=>doc.save(name);top.appendChild(b)}},50);
+ }).catch(()=>toast('The PDF could not be prepared. Check your internet connection.'))}
+async function buildPendingPdf(groups){
+ const lib=await loadJsPdf();const doc=new lib.jsPDF({unit:'mm',format:'a4'});
+ const W=210,H=297,M=18,CW=W-2*M;
+ const C={teal:[15,118,110],sky:[14,165,233],ink:[15,23,42],slate:[51,65,85],mute:[100,116,139],line:[226,232,240],zebra:[248,250,252],red:[190,18,60],redBg:[255,241,242],green:[4,120,87],white:[255,255,255]};
+ const money=n=>'Rs. '+Math.round(n).toLocaleString('en-IN');
+ const per=ym=>ym?mlabel(ym):'';
+ const grand=groups.reduce((q,g)=>q+g.total,0);
+ const monthsCount=groups.reduce((q,g)=>q+g.months.length,0);
+ const compCount=groups.reduce((q,g)=>q+g.months.reduce((a,m)=>a+m.items.length,0),0);
+ const scopeTxt=groups.length===1?(groups[0].org+' · '+groups[0].title):'All companies';
+ let y=0,pageNo=1;
+ const setFill=c=>doc.setFillColor(...c),setTxt=c=>doc.setTextColor(...c);
+ const drawFooter=()=>{};
+ const cover=()=>{setFill(C.teal);doc.rect(0,0,W,52,'F');
+  setFill(C.sky);doc.rect(0,46,W,6,'F');
+  setTxt(C.white);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('ALTITUDE · CAREER & PAY RECORD',M,16);
+  doc.setFontSize(24);doc.text('Pending Payments',M,30);
+  doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.text('Statement of amounts still due',M,39);
+  doc.setFontSize(9);doc.text('Generated '+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}),W-M,16,{align:'right'});
+  doc.text('Scope: '+scopeTxt,W-M,39,{align:'right'});
+  y=62;
+  const cw=(CW-8)/3;
+  [['Total still due',money(grand),C.red],['Companies',String(groups.length),C.ink],['Pending months',String(monthsCount),C.ink]].forEach((c,i)=>{
+   const x=M+i*(cw+4);setFill(C.zebra);doc.setDrawColor(...C.line);doc.roundedRect(x,y,cw,24,4,4,'FD');
+   setFill(C.sky);doc.roundedRect(x,y,1.6,24,0.8,0.8,'F');
+   setTxt(C.mute);doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.text(c[0].toUpperCase(),x+6,y+8);
+   setTxt(c[2]);doc.setFontSize(i===0?14:13);doc.text(c[1],x+6,y+18);});
+  y+=34;
+ };
+ const header=()=>{setFill(C.teal);doc.rect(0,0,W,14,'F');setTxt(C.white);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('Pending Payments Statement',M,9);doc.setFont('helvetica','normal');doc.text(scopeTxt,W-M,9,{align:'right'});y=24};
+ const footer=(p,total)=>{doc.setDrawColor(...C.line);doc.line(M,284,W-M,284);setTxt(C.mute);doc.setFont('helvetica','normal');doc.setFontSize(7.5);
+  doc.text('Altitude · Pending payments statement · Figures as recorded in the app',M,289);doc.text('Page '+p+' of '+total,W-M,289,{align:'right'})};
+ const ensure=h=>{if(y+h>272){doc.addPage();pageNo++;header()}};
+ cover();
+ if(!groups.length){setTxt(C.ink);doc.setFont('helvetica','normal');doc.setFontSize(12);doc.text('Nothing is pending. Everything has been received.',M,y+8)}
+ const cX=W-M-64,rX=W-M-38,bX=W-M-2;
+ groups.forEach(g=>{
+  ensure(34);
+  setFill(C.slate);doc.roundedRect(M,y,CW,16,3,3,'F');
+  setTxt(C.white);doc.setFont('helvetica','bold');doc.setFontSize(11.5);doc.text(g.org,M+5,y+7);
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(g.title+(g.from?'  ·  '+per(g.from)+' – '+(g.to?per(g.to):'Present'):''),M+5,y+12.5);
+  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(money(g.total),W-M-5,y+9.5,{align:'right'});
+  doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.text('STILL DUE',W-M-5,y+4.5,{align:'right'});
+  y+=21;
+  g.months.forEach(m=>{
+   ensure(30+m.items.length*8);
+   setTxt(C.ink);doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text(per(m.ym),M+1,y+5);
+   setFill(C.redBg);doc.roundedRect(W-M-46,y-0.5,46,7.5,3.5,3.5,'F');setTxt(C.red);doc.setFontSize(8.5);doc.text('Due '+money(m.bal),W-M-23,y+4.6,{align:'center'});
+   y+=10;
+   setFill(C.zebra);doc.rect(M,y,CW,7,'F');setTxt(C.mute);doc.setFont('helvetica','bold');doc.setFontSize(7.5);
+   doc.text('COMPONENT',M+4,y+4.6);doc.text('EXPECTED',cX,y+4.6,{align:'right'});doc.text('RECEIVED',rX,y+4.6,{align:'right'});doc.text('BALANCE',bX,y+4.6,{align:'right'});
+   y+=7;
+   m.items.forEach((it,i)=>{
+    setFill(i%2?C.white:C.zebra);doc.rect(M,y,CW,8,'F');
+    setTxt(C.ink);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(String(it.name).slice(0,54),M+4,y+5.4);
+    doc.text(money(it.exp),cX,y+5.4,{align:'right'});doc.text(money(it.rc),rX,y+5.4,{align:'right'});
+    doc.setFont('helvetica','bold');setTxt(it.bal>0.5?C.red:C.green);doc.text(money(it.bal),bX,y+5.4,{align:'right'});
+    y+=8});
+   doc.setDrawColor(...C.line);doc.line(M,y,W-M,y);y+=3;
+   const row=(label,val,bold,color)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(9);setTxt(bold?C.ink:C.mute);doc.text(label,rX-16,y+4,{align:'right'});setTxt(color||C.ink);doc.text(money(val),bX,y+4,{align:'right'});y+=5.6};
+   if(m.ded>0.5)row('Deductions',-m.ded,false);
+   row('Net payable',m.net,false);
+   row('Received',m.rec,false);
+   row('Balance due',m.bal,true,C.red);
+   y+=7;
+  });
+  y+=3;
+ });
+ const pages=doc.internal.getNumberOfPages();
+ for(let p=1;p<=pages;p++){doc.setPage(p);footer(p,pages)}
+ return doc}
+/* ===== Benefit document links are per month: each month keeps its own link ===== */
+function blinkFor(r,bid,ym){const l=AT(r).links||{};return (l[bid]||{})[ym]||''}
+C.blink=t=>{const r=R(t.dataset.id);if(!r)return;const a=AT(r);a.links=a.links||{};
+ const bid=t.dataset.bid,ym=t.dataset.ym||U.am,v=t.value.trim();
+ a.links[bid]=a.links[bid]||{};
+ if(v){if(!/^https?:\/\//i.test(v))return toast('Paste a full link starting with https://');a.links[bid][ym]=v}
+ else delete a.links[bid][ym];
+ delete FLK['alw|'+bid];save();render();toast(v?'Link saved for '+mlabel(ym):'Link removed')};
+compHTML=function(cp,r,ym){
+ const rc=recvFor(r,ym,cp.id),exp=cp.exp||0,bal=exp-rc;
+ if(exp<=0.5&&rc<=0.5)return '';
+ const lk=blinkFor(r,cp.id,ym);
+ const doc=lk?`<a href="${esc(lk)}" target="_blank" rel="noreferrer" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;font-weight:800;color:#0ea5e9;text-decoration:none;padding:6px 12px;border-radius:999px;background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.3)">📄 Open document ↗</a>`:'';
+ return `<div class="pc"><div class="pc-top"><span class="pc-n">${esc(cp.name)}</span><button class="ic" data-a="pquick2" data-r="${r.id}" data-ym="${ym}" data-comp="${cp.id}" aria-label="Record payment for ${esc(cp.name)}">+</button></div><div class="pc-stats"><div><small>Expected</small><b>${inr(exp)}</b></div><div><small>Received</small><b>${inr(rc)}</b></div><div><small>Balance</small><b style="color:${bal>0.5?'#ef4444':'#10b981'}">${inr(bal)}</b></div></div>${doc}</div>`};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
