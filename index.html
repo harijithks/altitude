@@ -1533,6 +1533,9 @@ body[data-v="att"] .kp-net b{font-size:24px}
 .ex-track-wrap{margin:0}
 .ex-track-wrap .ex-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .ex-track-wrap .ex-track::-webkit-scrollbar{display:none}
+/* ===== Tighter rhythm on Attendance; single benefits list ===== */
+body[data-v="att"] .wrap>*+*{margin-top:10px!important}
+body[data-v="att"] .card{margin-bottom:0}
 </style></div><div id="modal"></div><div id="toast"></div>
 <script>
 const KEY='altitude.v1',$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1577,7 +1580,7 @@ function dash(A){
  const wm=Math.max(1,...wk.map(x=>x.v));
  let outst=0;try{outst=allMonthsRows().reduce((q,x)=>q+(x.c.estimate?0:Math.max(0,x.c.bal)),0)}catch(e){}
  const today=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
- const SEC='display:flex;flex-direction:column;gap:14px;max-width:920px;margin:0 auto;width:100%;box-sizing:border-box';
+ const SEC='display:flex;flex-direction:column;gap:10px;max-width:920px;margin:0 auto;width:100%;box-sizing:border-box';
  const CARD='background:var(--cd);border:1px solid var(--line);border-radius:22px;box-sizing:border-box';
  const LBL='font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)';
  const TILE='all:unset;cursor:pointer;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:14px 12px;border-radius:20px;background:var(--cd);border:1px solid var(--line);min-width:0;color:var(--tx);font:inherit';
@@ -2035,7 +2038,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-27.1';
+const APP_VER='2026-12-29.1';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -4081,7 +4084,7 @@ allowanceCard=function(){return ''};
 attV=function(){return _attVMon()+benefitsCard()};
 Object.assign(H,{aitem:t=>{U.kind='mon';modal(`<h3 style="margin-bottom:4px">New benefit</h3><p class="sub" style="margin-bottom:14px">Choose how this amount is paid.</p>
 <div id="kt-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
- ${[['mon','Tool diary','Enter the amount for any month. Works without attendance.','🗓'],['fixed','Fixed monthly','The same amount every month, paid in full.','📌'],['att','Prorated monthly','Monthly total, reduced by attendance.','⚖️'],['day','Per present day','Amount for each day you are present.','📅']].map(([k,t,d,e])=>`<button type="button" data-a="kpick" data-v="${k}" class="kt${k==='mon'?' on':''}" style="all:unset;cursor:pointer;box-sizing:border-box;padding:14px;border-radius:18px;border:1.5px solid ${k==='mon'?'var(--ac)':'var(--line)'};background:${k==='mon'?'color-mix(in srgb,var(--ac) 10%,var(--cd))':'var(--surf2)'}"><div style="font-size:20px">${e}</div><div style="font-weight:800;font-size:14px;margin-top:6px">${t}</div><div style="font-size:11px;color:var(--mu);margin-top:3px;line-height:1.4">${d}</div></button>`).join('')}
+ ${[['mon','Tool diary','Enter the amount for any month. Works without attendance.','🗓'],['fixed','Fixed monthly','The same amount every month, paid in full.','📌'],['att','Prorated monthly','Monthly total, reduced by attendance.','⚖️'],['day','Per present day','Amount for each day you are present.','📅'],['ded','Deduction','PF, ESI, TDS or other amount taken off the pay.','➖']].map(([k,t,d,e])=>`<button type="button" data-a="kpick" data-v="${k}" class="kt${k==='mon'?' on':''}" style="all:unset;cursor:pointer;box-sizing:border-box;padding:14px;border-radius:18px;border:1.5px solid ${k==='mon'?'var(--ac)':'var(--line)'};background:${k==='mon'?'color-mix(in srgb,var(--ac) 10%,var(--cd))':'var(--surf2)'}"><div style="font-size:20px">${e}</div><div style="font-weight:800;font-size:14px;margin-top:6px">${t}</div><div style="font-size:11px;color:var(--mu);margin-top:3px;line-height:1.4">${d}</div></button>`).join('')}
 </div>
 <form data-s="aitem" data-id="${t.dataset.id}"><input type="hidden" name="kind" value="mon"><input type="hidden" name="half" value="no">
 <label class="l">Name</label><input class="in" name="name" required value="Tool diary" placeholder="e.g. Tool diary, HRA">
@@ -4098,6 +4101,133 @@ Object.assign(H,{aitem:t=>{U.kind='mon';modal(`<h3 style="margin-bottom:4px">New
   U.kind=k;
   const mb=f.querySelector('[data-monthbox]');if(mb)mb.style.display=k==='mon'?'block':'none';
   const al=f.querySelector('[data-amtlbl]');if(al)al.textContent=k==='mon'?'Amount for the month (₹)':'Amount (₹)'}});
+/* ===== Exam card: larger, more important ===== */
+function examTrackHTML(){
+ const list=S.jobs.filter(j=>j.status==='Active'&&j.examDate&&days(j.examDate)!==null&&days(j.examDate)>=0).sort((a,b)=>days(a.examDate)-days(b.examDate));
+ if(!list.length)return '';
+ const CARD='flex:0 0 100%;width:100%;scroll-snap-align:start;box-sizing:border-box;display:flex;align-items:center;gap:20px;padding:22px 22px;border-radius:24px;background:linear-gradient(135deg,rgba(245,158,11,.2),var(--cd));border:1.5px solid rgba(245,158,11,.5);box-shadow:0 18px 40px -22px rgba(245,158,11,.55)';
+ const cards=list.map((j,i)=>{const d=days(j.examDate),p=Math.max(0,Math.min(100,(90-d)/90*100));
+  return `<div style="${CARD}"><div style="width:116px;height:116px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#f59e0b ${p.toFixed(1)}%,rgba(148,163,184,.25) 0)"><div style="width:96px;height:96px;border-radius:50%;background:var(--cd);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1"><b style="font-size:32px;font-weight:850;color:var(--tx)">${d}</b><span style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin-top:4px">days left</span></div></div><div style="min-width:0;flex:1"><div style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#f59e0b">Next exam${list.length>1?' · '+(i+1)+' of '+list.length:''}</div><div style="font-size:21px;font-weight:850;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx)">${esc(j.name)}</div><div style="font-size:13px;color:var(--mu);margin-top:4px">${fd(j.examDate)}</div>${list.length>1?'<div style="font-size:11px;color:var(--mu);margin-top:10px">Swipe for the next exam →</div>':''}</div></div>`}).join('');
+ const dots=list.length>1?`<div data-dots style="display:flex;justify-content:center;gap:6px;margin-top:8px">${list.map((_,i)=>`<i style="display:block;height:6px;width:${i?6:18}px;border-radius:999px;background:${i?'var(--line)':'#f59e0b'};transition:width .3s,background .3s"></i>`).join('')}</div>`:'';
+ return `<div style="margin:0"><div data-track style="display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch" onscroll="exDot(this)">${cards}</div>${dots}</div>`}
+
+/* ===== Benefits: one list with delete for accidental entries; deductions alongside ===== */
+benefitsCard=function(){const r=R(U.ar);if(!r)return '';const a=AT(r);const items=a.ben,ded=a.ded||[];
+ const L=compList(r,U.am);
+ const card='margin-top:10px;padding:18px;border-radius:22px;background:var(--cd);border:1px solid var(--line);box-sizing:border-box';
+ const head=`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div style="font-size:16px;font-weight:800">Benefits &amp; deductions</div><div style="font-size:12px;color:var(--mu)">${esc(mlabel(U.am))}</div></div><button type="button" data-a="aitem" data-id="${r.id}" style="all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:800;background:var(--ac);color:#fff">+ Add</button></div>`;
+ const del=(t,id)=>`<button type="button" data-a="bdel" data-id="${r.id}" data-t="${t}" data-bid="${id}" aria-label="Delete" style="all:unset;cursor:pointer;width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#ef4444;background:rgba(239,68,68,.1);font-size:16px;font-weight:800;flex:none">×</button>`;
+ const rowsB=items.map(b=>{const exp=(L.find(x=>x.id===b.id)||{}).exp||0;const key='mon|'+b.id+'|'+U.am;const isMon=b.k==='mon';
+  let amount;
+  if(isMon){const v=monAmt(r,b.id,U.am);
+   amount=(v>0&&!flOpen(key))
+    ?`<div style="display:flex;align-items:center;gap:8px"><b style="font-size:15px">${inr(v)}</b><button type="button" data-a="flunlock" data-key="${key}" style="all:unset;cursor:pointer;font-size:11px;font-weight:800;color:var(--ac);padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--ac) 12%,transparent)">Edit</button></div>`
+    :`<input class="in" type="number" min="0" step="1" value="${v>0?v:''}" placeholder="₹ this month" data-c="monamt" data-id="${r.id}" data-bid="${b.id}" data-ym="${U.am}" style="width:124px;height:38px;text-align:right">`}
+  else amount=`<b style="font-size:15px">${inr(exp)}</b>`;
+  const open=U.bexp&&U.bexp[b.id];
+  const link=b.link?`<a href="${esc(b.link)}" target="_blank" rel="noreferrer" style="font-size:12px;font-weight:800;color:var(--ac);text-decoration:none">Open ↗</a>`:'';
+  const linkBox=(open||!b.link)?`<div style="margin-top:8px"><input class="in" value="${esc(b.link||'')}" placeholder="Paste link (optional)" data-c="blink" data-id="${r.id}" data-bid="${b.id}" style="height:36px;font-size:12px;width:100%"></div>`:'';
+  return `<div style="padding:14px 0;border-top:1px solid var(--line)"><div style="display:flex;align-items:center;gap:10px"><div style="min-width:0;flex:1"><div style="font-weight:750;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.name)}</div><div style="font-size:11px;color:var(--mu);margin-top:2px">${BEN_SUB[b.k]||''}</div></div>${amount}${del('ben',b.id)}</div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px">${link}<button type="button" data-a="bexp" data-id="${b.id}" style="all:unset;cursor:pointer;font-size:11px;font-weight:700;color:var(--mu);margin-left:auto">${open||!b.link?'Hide link':'Link'}</button></div>${linkBox}</div>`}).join('');
+ const rowsD=ded.map(d=>`<div style="display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)"><div style="min-width:0;flex:1"><div style="font-weight:750;font-size:14px">${esc(d.name)}</div><div style="font-size:11px;color:var(--mu);margin-top:2px">Deduction</div></div><b style="font-size:15px;color:#ef4444">−${inr(d.amt)}</b>${del('ded',d.id)}</div>`).join('');
+ const empty=!items.length&&!ded.length?`<div style="font-size:13px;color:var(--mu);padding:14px 0 4px">Nothing added yet. Tap + Add to record a tool diary, benefit or deduction.</div>`:'';
+ return `<div class="ben-card" style="${card}">${head}${empty}${rowsB}${rowsD}</div>`};
+/* ===== Remove the duplicate old list and make the payments link premium ===== */
+function attLayout(){if(U.view!=='att')return;const w=document.querySelector('#app .wrap');if(!w)return;
+ [...w.querySelectorAll('.card:not(.ben-card)')].filter(c=>/Benefits & deductions/.test(c.textContent)).forEach(c=>c.remove());
+ w.querySelectorAll('.att-pay-bar').forEach(b=>b.remove());
+ w.insertAdjacentHTML('afterbegin','<div class="att-pay-bar" style="margin:0 0 14px"><button type="button" data-a="pays" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,#0f766e,#0ea5e9) !important;color:#fff !important;box-shadow:0 14px 30px -18px rgba(14,165,233,.8)"><span style="width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.22);font-size:19px;font-weight:850;color:#fff !important;flex:none">₹</span><span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:850;color:#fff !important">Payments</span><span style="display:block;font-size:12px;color:rgba(255,255,255,.88) !important;margin-top:2px">Record received amounts &amp; pending balances</span></span><span style="font-size:22px;color:#fff !important;line-height:1">›</span></button></div>');
+ const r=R(U.ar);
+ const kp=[...w.querySelectorAll('.kp')].find(k=>/Present/.test(k.textContent));
+ if(kp&&r&&!kp.querySelector('.kp-net')){const c=calcPay(r,U.am);kp.insertAdjacentHTML('beforeend',`<div class="card kp-net"><small>Net payable</small><b>${inr(c.net)}</b></div>`)}
+ const pc=[...w.querySelectorAll('.card')].find(c=>c.querySelector('.net'));
+ if(pc){const pq=document.getElementById('pq');w.appendChild(pc);if(pq)pc.insertAdjacentElement('afterend',pq)}
+}
+/* ===== Delete a benefit or deduction (with confirmation) ===== */
+H.bdel=t=>{const r=R(t.dataset.id);if(!r)return;const type=t.dataset.t,id=t.dataset.bid;
+ ask('Delete this '+(type==='ded'?'deduction':'benefit')+'? Amounts recorded for it will be removed too.',()=>{const a=AT(r);
+  if(type==='ded')a.ded=(a.ded||[]).filter(x=>x.id!==id);else{a.ben=a.ben.filter(x=>x.id!==id);if(a.mon)delete a.mon[id]}
+  save();render();toast('Removed')})};
+/* ===== Pending payments statement (PDF): only items still owed, zero items left out ===== */
+let _jspdfP=null;
+function loadJsPdf(){if(window.jspdf)return Promise.resolve(window.jspdf);if(_jspdfP)return _jspdfP;
+ _jspdfP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+  sc.onload=()=>ok(window.jspdf);sc.onerror=()=>{_jspdfP=null;no(new Error('PDF library could not load'))};document.head.appendChild(sc)});return _jspdfP}
+function pendingItems(){const groups={};
+ allMonthsRows().forEach(x=>{
+  const items=compList(x.r,x.ym).map(cp=>({name:cp.name,exp:cp.exp||0,rc:recvFor(x.r,x.ym,cp.id)})).map(c=>({name:c.name,amt:c.exp-c.rc})).filter(c=>c.amt>0.5);
+  if(!items.length)return;
+  const key=x.r.org+'|'+x.r.title;
+  groups[key]=groups[key]||{org:x.r.org,title:x.r.title,from:x.r.from,to:x.r.to,months:[]};
+  groups[key].months.push({ym:x.ym,items,total:items.reduce((q,i)=>q+i.amt,0)});
+ });
+ return Object.values(groups).map(g=>{g.months.sort((a,b)=>a.ym.localeCompare(b.ym));g.total=g.months.reduce((q,m)=>q+m.total,0);return g}).filter(g=>g.total>0.5)}
+async function buildPendingPdf(){
+ const lib=await loadJsPdf();const doc=new lib.jsPDF({unit:'mm',format:'a4'});
+ const W=210,M=16,TEAL=[15,118,110],INK=[15,23,42],MUTE=[100,116,139],LINE=[226,232,240];
+ const money=n=>'Rs. '+Math.round(n).toLocaleString('en-IN');
+ const groups=pendingItems();
+ const grand=groups.reduce((q,g)=>q+g.total,0);
+ const monthsCount=groups.reduce((q,g)=>q+g.months.length,0);
+ let y=0;
+ const drawHeader=(first)=>{doc.setFillColor(...TEAL);doc.rect(0,0,W,first?44:26,'F');
+  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(first?20:14);doc.text('Pending Payments Statement',M,first?20:15);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);
+  doc.text('Generated '+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}),M,first?29:21);
+  if(first){doc.text('Altitude · Career & pay record',M,35)}
+  y=first?56:36};
+ drawHeader(true);
+ // Summary cards
+ const cardW=(W-2*M-8)/3;
+ [['Total still owed',money(grand)],['Companies',String(groups.length)],['Months pending',String(monthsCount)]].forEach((c,i)=>{
+  const x=M+i*(cardW+4);doc.setFillColor(240,253,250);doc.setDrawColor(...LINE);doc.roundedRect(x,y,cardW,22,3,3,'FD');
+  doc.setTextColor(...MUTE);doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.text(c[0].toUpperCase(),x+4,y+7);
+  doc.setTextColor(...INK);doc.setFontSize(i===0?13:12);doc.text(c[1],x+4,y+16);});
+ y+=32;
+ if(!groups.length){doc.setTextColor(...INK);doc.setFont('helvetica','normal');doc.setFontSize(12);doc.text('Nothing is pending. Everything has been received.',M,y+10);}
+ const ensure=h=>{if(y+h>280){doc.addPage();drawHeader(false)}};
+ groups.forEach(g=>{
+  ensure(30);
+  doc.setFillColor(248,250,252);doc.setDrawColor(...LINE);doc.rect(M,y,W-2*M,12,'FD');
+  doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(g.org+' · '+g.title,M+4,y+8);
+  doc.setFont('helvetica','bold');doc.setTextColor(...TEAL);doc.text(money(g.total),W-M-4,y+8,{align:'right'});
+  y+=16;
+  g.months.forEach(m=>{
+   ensure(12+m.items.length*7+6);
+   doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...INK);
+   doc.text(mlabel(m.ym),M+2,y+5);
+   doc.setTextColor(...MUTE);doc.setFont('helvetica','normal');doc.setFontSize(8.5);
+   doc.text('Month total: '+money(m.total),W-M-2,y+5,{align:'right'});
+   y+=8;
+   m.items.forEach((it,i)=>{
+    if(i%2===0){doc.setFillColor(250,250,250);doc.rect(M,y-1,W-2*M,7,'F')}
+    doc.setTextColor(...INK);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text(String(it.name).slice(0,70),M+4,y+4);
+    doc.setFont('helvetica','bold');doc.text(money(it.amt),W-M-4,y+4,{align:'right'});
+    y+=7});
+   y+=4;
+  });
+  y+=6;
+ });
+ const pages=doc.internal.getNumberOfPages();
+ for(let p=1;p<=pages;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUTE);
+  doc.text('Altitude · Pending payments statement',M,290);doc.text('Page '+p+' of '+pages,W-M,290,{align:'right'})}
+ return doc}
+function exportPendingPdf(){
+ if(!pendingItems().length)return toast('Nothing is pending. There is nothing to export.');
+ toast('Preparing your statement…');
+ buildPendingPdf().then(doc=>{
+  const name='Pending-payments-'+td()+'.pdf';
+  const uri=doc.output('datauristring');
+  openFullView({n:name},uri);
+  setTimeout(()=>{const top=document.querySelector('#fsv .fsv-top');
+   if(top&&!top.querySelector('.fsv-dl')){const b=document.createElement('button');b.type='button';b.className='fsv-dl';
+    b.textContent='Save PDF';b.style.cssText='all:unset;cursor:pointer;margin-left:auto;padding:9px 14px;border-radius:12px;font-size:12px;font-weight:800;background:#0f766e;color:#fff;flex:none';
+    b.onclick=()=>doc.save(name);top.appendChild(b)}},50);
+ }).catch(()=>toast('The PDF could not be prepared. Check your internet connection.'))}
+H.pdfpend=()=>exportPendingPdf();
+const _renderPdf=render;
+render=function(){_renderPdf();
+ if(U.view==='pays'){const h=document.querySelector('#app .ph');
+  if(h&&!h.querySelector('.pdf-btn')){h.insertAdjacentHTML('beforeend','<button type="button" class="pdf-btn" data-a="pdfpend" style="all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:14px;font-size:13px;font-weight:800;background:linear-gradient(135deg,#0f766e,#0ea5e9);color:#fff;margin-left:10px;box-shadow:0 12px 26px -16px rgba(14,165,233,.9)">⬇ Export PDF</button>')}}};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
