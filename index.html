@@ -2038,7 +2038,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-30.1';
+const APP_VER='2026-12-31.1';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -4324,6 +4324,30 @@ async function buildPendingPdf(){
  for(let p=1;p<=pages;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUTE);
   doc.text('Altitude · Pending payments statement',M,290);doc.text('Page '+p+' of '+pages,W-M,290,{align:'right'})}
  return doc}
+/* ===== Pay breakdown: show only rows that hold a value (Net payable and Balance always stay) ===== */
+const _attLayoutPay=attLayout;
+attLayout=function(){_attLayoutPay();
+ const w=document.querySelector('#app .wrap');if(!w)return;
+ const pc=[...w.querySelectorAll('.card')].find(c=>c.querySelector('.net'));
+ const pay=pc&&pc.querySelector('.pay');if(!pay)return;
+ [...pay.children].forEach(row=>{
+  const label=((row.querySelector('span')||{}).textContent||'').trim();
+  const val=((row.querySelector('b')||{}).textContent||'').trim();
+  if(/^(Net payable|Balance)/i.test(label))return;
+  const num=parseFloat(val.replace(/[^0-9.\-]/g,''));
+  if(!num)row.remove();
+ });
+};
+/* ===== Payments: show only components that hold a value, with the benefit's document link ===== */
+compHTML=function(cp,r,ym){
+ const rc=recvFor(r,ym,cp.id),exp=cp.exp||0,bal=exp-rc;
+ if(exp<=0.5&&rc<=0.5)return '';
+ const b=(AT(r).ben||[]).find(x=>x.id===cp.id);
+ const doc=b&&b.link?`<a href="${esc(b.link)}" target="_blank" rel="noreferrer" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;font-weight:800;color:#0ea5e9;text-decoration:none;padding:6px 12px;border-radius:999px;background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.3)">📄 Open document ↗</a>`:'';
+ return `<div class="pc"><div class="pc-top"><span class="pc-n">${esc(cp.name)}</span><button class="ic" data-a="pquick2" data-r="${r.id}" data-ym="${ym}" data-comp="${cp.id}" aria-label="Record payment for ${esc(cp.name)}">+</button></div><div class="pc-stats"><div><small>Expected</small><b>${inr(exp)}</b></div><div><small>Received</small><b>${inr(rc)}</b></div><div><small>Balance</small><b style="color:${bal>0.5?'#ef4444':'#10b981'}">${inr(bal)}</b></div></div>${doc}</div>`};
+/* Benefit card: the document link is labelled clearly */
+const _benCardLink=benefitsCard;
+benefitsCard=function(){return _benCardLink().replace(/Open ↗/g,'📄 Open document ↗')};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
