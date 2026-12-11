@@ -1531,6 +1531,7 @@ function dash(A){
  const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
  const ac=S.jobs.filter(j=>j.status=='Active').length;
  const hrs=S.tasks.reduce((a,t)=>a+(+t.hrs||0),0);
+ const openT=S.tasks.filter(t=>t.status!=='Completed').length,doneT=S.tasks.length-openT;
  const exp=expM();
  const up=S.jobs.filter(j=>j.status==='Active'&&j.examDate&&days(j.examDate)!==null&&days(j.examDate)>=0).sort((a,b)=>days(a.examDate)-days(b.examDate))[0];
  const dLeft=up?days(up.examDate):null;
@@ -1553,7 +1554,7 @@ function dash(A){
 </div>
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
  <button type="button" data-a="go" data-v="jobs" style="${TILE}"><span style="${LBL};font-size:10px">Applications</span><b style="font-size:19px;font-weight:850">${S.jobs.length}</b><span style="font-size:11px;color:var(--mu)">${ac} active</span></button>
- <button type="button" data-a="go" data-v="work" style="${TILE}"><span style="${LBL};font-size:10px">Tasks</span><b style="font-size:19px;font-weight:850">${S.tasks.length}</b><span style="font-size:11px;color:var(--mu)">${hrs.toFixed(1)} h logged</span></button>
+ <button type="button" data-a="go" data-v="work" style="${TILE}"><span style="${LBL};font-size:10px">Open tasks</span><b style="font-size:19px;font-weight:850">${openT}</b><span style="font-size:11px;color:var(--mu)">${doneT} done · ${hrs.toFixed(1)} h</span></button>
  <button type="button" data-a="go" data-v="att" style="${TILE}"><span style="${LBL};font-size:10px">Outstanding</span><b style="font-size:19px;font-weight:850;font-variant-numeric:tabular-nums;color:${outst>0.5?'#ef4444':'#10b981'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${inr(outst)}</b><span style="font-size:11px;color:var(--mu)">to receive</span></button>
 </div>
 ${up?`<div style="display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:22px;box-sizing:border-box;background:linear-gradient(135deg,rgba(245,158,11,.14),var(--cd));border:1px solid rgba(245,158,11,.3)">
@@ -2001,7 +2002,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-21.1';
+const APP_VER='2026-12-22.1';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -3807,7 +3808,47 @@ const QTS=[
  {q:'What you do today can improve all your tomorrows.',a:'Ralph Marston'},
  {q:'Focus on being productive instead of busy.',a:'Tim Ferriss'},
  {q:'Quality is not an act, it is a habit.',a:'Aristotle'},
- {q:'Progress, not perfection.',a:'Anonymous'}
+ {q:'Progress, not perfection.',a:'Anonymous'},
+ {q:'Discipline is the bridge between goals and accomplishment.',a:'Jim Rohn'},
+ {q:'Every expert was once a beginner who refused to quit.',a:'Anonymous'},
+ {q:'Your future is created by what you do today, not tomorrow.',a:'Anonymous'},
+ {q:'Start where you are. Use what you have. Do what you can.',a:'Arthur Ashe'},
+ {q:'Dream big. Start small. Act now.',a:'Robin Sharma'},
+ {q:'The harder you work for something, the greater you will feel when you achieve it.',a:'Anonymous'},
+ {q:'Consistency beats intensity over the long run.',a:'Anonymous'},
+ {q:'Little by little, one travels far.',a:'J. R. R. Tolkien'},
+ {q:'Action is the foundational key to all success.',a:'Pablo Picasso'},
+ {q:'You are never too old to set another goal or to dream a new dream.',a:'C. S. Lewis'},
+ {q:'Nothing will work unless you do.',a:'Maya Angelou'},
+ {q:'Do one thing every day that scares you.',a:'Eleanor Roosevelt'},
+ {q:'Believe you can and you are halfway there.',a:'Theodore Roosevelt'},
+ {q:'A goal without a plan is just a wish.',a:'Antoine de Saint-Exupery'},
+ {q:'Motivation gets you started. Habit keeps you going.',a:'Jim Ryun'},
+ {q:'The only way to do great work is to love what you do.',a:'Steve Jobs'},
+ {q:'Hard days are the best because that is when champions are made.',a:'Gabby Douglas'},
+ {q:'Begin anywhere. Done is better than perfect.',a:'Anonymous'},
+ {q:'Your limitation is only your imagination.',a:'Anonymous'},
+ {q:'Do the hard jobs first. The easy jobs will take care of themselves.',a:'Dale Carnegie'},
+ {q:'Patience and perseverance have a magical effect before which difficulties disappear.',a:'John Quincy Adams'},
+ {q:'Every accomplishment starts with the decision to try.',a:'John F. Kennedy'},
+ {q:'Opportunities do not happen. You create them.',a:'Chris Grosser'},
+ {q:'Work hard in silence. Let your success be the noise.',a:'Frank Ocean'},
+ {q:'The journey of a thousand miles begins with one step.',a:'Lao Tzu'},
+ {q:'What seems impossible today will one day become your warm-up.',a:'Anonymous'},
+ {q:'Stay hungry, stay foolish.',a:'Steward Brand'},
+ {q:'Fall seven times, stand up eight.',a:'Japanese proverb'},
+ {q:'The pain of discipline is far less than the pain of regret.',a:'Anonymous'},
+ {q:'Small progress is still progress.',a:'Anonymous'},
+ {q:'Be so good they cannot ignore you.',a:'Steve Martin'},
+ {q:'Success usually comes to those who are too busy to be looking for it.',a:'Henry David Thoreau'},
+ {q:'You miss a hundred percent of the shots you do not take.',a:'Wayne Gretzky'},
+ {q:'Our greatest glory is not in never falling, but in rising every time we fall.',a:'Confucius'},
+ {q:'The best way to predict the future is to create it.',a:'Peter Drucker'},
+ {q:'Work while they sleep. Learn while they party. Live like they cannot.',a:'Anonymous'},
+ {q:'Keep your face always toward the sunshine and shadows will fall behind you.',a:'Walt Whitman'},
+ {q:'It is not the mountain we conquer, but ourselves.',a:'Edmund Hillary'},
+ {q:'Quality means doing it right when no one is looking.',a:'Henry Ford'},
+ {q:'Vision without execution is hallucination.',a:'Thomas Edison'}
 ];
 const QTST={cur:null,idx:0,timer:null,startedAt:0,fresh:false,busy:false};
 async function qtFetch(){
@@ -3848,6 +3889,32 @@ qtPaint=function(){
  <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)"><span>${esc(QTST.cur.a)}</span><button type="button" data-a="qtskip" style="all:unset;cursor:pointer;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:none;color:#a78bfa;padding:6px 12px;border-radius:999px;background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.3)">Another ↻</button></div>
  <div style="position:absolute;left:-22px;right:-22px;bottom:-20px;height:2px;background:linear-gradient(90deg,#a78bfa,transparent);transform-origin:left center;animation:qtRun 30s linear forwards;animation-delay:-${elapsed}ms"></div>
  </div>`;
+};
+/* ===== Quotes: freshly shuffled, never repeated within 5 days, remembered across visits ===== */
+const QT_WIN=5*864e5;
+function qtHist(){try{return JSON.parse(localStorage.getItem('alt_qt_hist')||'[]').filter(x=>Date.now()-x.t<QT_WIN)}catch(e){return[]}}
+function qtRemember(k){const h=qtHist();h.push({k:k,t:Date.now()});try{localStorage.setItem('alt_qt_hist',JSON.stringify(h.slice(-500)))}catch(e){}}
+function qtLastSeen(){const m={};qtHist().forEach(x=>{m[x.k]=Math.max(m[x.k]||0,x.t)});return m}
+async function qtFetch1(){
+ try{const c=new AbortController();const t=setTimeout(()=>c.abort(),4000);
+  const r=await fetch('https://zenquotes.io/api/random',{signal:c.signal,cache:'no-store'});clearTimeout(t);
+  const d=await r.json();if(Array.isArray(d)&&d[0]&&d[0].q)return {q:d[0].q,a:d[0].a||'Unknown'}}catch(e){}
+ return null}
+qtNext=async function(){
+ if(QTST.busy)return;QTST.busy=true;
+ try{
+  const seen=qtLastSeen();
+  let x=null;
+  for(let n=0;n<3&&!x;n++){const c=await qtFetch1();if(c&&!seen[c.q])x=c}
+  if(!x){
+   const pool=QTS.map(q=>({q:q.q,a:q.a}));
+   const fresh=pool.filter(p=>!seen[p.q]);
+   if(fresh.length){x=fresh[Math.floor(Math.random()*fresh.length)]}
+   else{x=pool.sort((a,b)=>(seen[a.q]||0)-(seen[b.q]||0))[0]}
+  }
+  qtRemember(x.q);
+  QTST.cur=x;QTST.startedAt=Date.now();QTST.fresh=true;qtPaint();
+ }finally{QTST.busy=false}
 };
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
