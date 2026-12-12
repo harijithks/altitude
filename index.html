@@ -1539,7 +1539,7 @@ body[data-v="att"] .card{margin-bottom:0}
 </style></div><div id="modal"></div><div id="toast"></div>
 <script>
 const KEY='altitude.v1',$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid=()=>Math.random().toString(36).slice(2,9),td=()=>new Date().toISOString().slice(0,10),fd=d=>d?new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'2-digit'}):'—';
+const uid=()=>Math.random().toString(36).slice(2,9),td=()=>ymd(new Date()),fd=d=>d?new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'2-digit'}):'—';
 const days=d=>d?Math.round((new Date(d+'T00:00')-new Date(td()+'T00:00'))/864e5):null;
 const P={cal:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4',cloud:'M7 18a4 4 0 010-8 5 5 0 019.6-1A4.5 4.5 0 0117 18z',cr:'M3 17l6-6 4 4 8-8M15 7h6v6',dash:'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',job:'M4 7h16v13H4zM9 7V4h6v3',work:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6',bell:'M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4',sun:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5',moon:'M20 14A8 8 0 0110 4a8 8 0 1010 10z',plus:'M12 5v14M5 12h14',chev:'M6 9l6 6 6-6',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',copy:'M9 9h11v11H9zM5 15V4h11',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z',ext:'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',check:'M5 13l4 4L19 7',dl:'M12 4v12M7 11l5 5 5-5M4 20h16',x:'M6 6l12 12M18 6L6 18'};
 const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${P[n]}"/></svg>`;
@@ -1575,7 +1575,7 @@ function dash(A){
  const up=S.jobs.filter(j=>j.status==='Active'&&j.examDate&&days(j.examDate)!==null&&days(j.examDate)>=0).sort((a,b)=>days(a.examDate)-days(b.examDate))[0];
  const dLeft=up?days(up.examDate):null;
  const ringP=up?Math.max(0,Math.min(100,(90-dLeft)/90*100)):0;
- const wk=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5);const iso=d.toISOString().slice(0,10);
+ const wk=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5);const iso=ymd(d);
    return{l:d.toLocaleDateString('en-IN',{weekday:'narrow'}),v:S.tasks.filter(t=>t.date==iso).reduce((a,t)=>a+(+t.hrs||0),0)}});
  const wm=Math.max(1,...wk.map(x=>x.v));
  let outst=0;try{outst=allMonthsRows().reduce((q,x)=>q+(x.c.estimate?0:Math.max(0,x.c.bal)),0)}catch(e){}
@@ -2038,7 +2038,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.9';
+const APP_VER='2026-12-31.12';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -4499,7 +4499,7 @@ async function buildPendingPdf(groups){
  const F=c=>doc.setFillColor(...c), T=c=>doc.setTextColor(...c), D=c=>doc.setDrawColor(...c);
  const money=n=>'Rs. '+Math.round(n).toLocaleString('en-IN');
  const font=(size,style,color)=>{doc.setFont('helvetica',style||'normal');doc.setFontSize(size);if(color)T(color)};
- const spaced=(t,x,y,o,cs)=>{doc.setCharSpace(cs||0.4);doc.text(String(t),x,y,o||{});doc.setCharSpace(0)};
+ const spaced=(t,x,y,o,cs)=>{cs=cs||0.4;o=o||{};t=String(t);const gap=cs*Math.max(0,t.length-1);if(o.align==='right')x-=gap;else if(o.align==='center')x-=gap/2;doc.setCharSpace(cs);doc.text(t,x,y,o);doc.setCharSpace(0)};
  const hgrad=(x,y,w,h,c1,c2,n)=>{n=n||36;const sw=w/n;for(let i=0;i<n;i++){F(mix(c1,c2,i/(n-1)));doc.rect(x+i*sw,y,sw+0.3,h,'F')}};
  const vgrad=(x,y,w,h,c1,c2,n)=>{n=n||48;const sh=h/n;for(let i=0;i<n;i++){F(mix(c1,c2,i/(n-1)));doc.rect(x,y+i*sh,w,sh+0.3,'F')}};
  const card=(x,y,w,h,r,fillC,strokeC)=>{F(fillC);if(strokeC){D(strokeC);doc.roundedRect(x,y,w,h,r,r,'FD')}else doc.roundedRect(x,y,w,h,r,r,'F')};
@@ -4592,8 +4592,8 @@ async function buildPendingPdf(groups){
     card(MG,y,CW,57+rowsH,4,[250,251,253],P.line);
     vgrad(MG,y,2.6,57+rowsH,P.rose,P.amber,10);
     font(12,'bold',P.ink);doc.text(mlabel(m.ym),MG+8,y+9);
-    const chipW=50;card(PW-MG-chipW-4,y+4,chipW,9.5,4.5,P.roseBg);
-    font(8,'bold',P.rose);doc.text('DUE  '+money(m.bal),PW-MG-chipW/2-4,y+10.2,{align:'center'});
+    font(8,'bold',P.rose);const dueTxt='DUE  '+money(m.bal),chipW=doc.getTextWidth(dueTxt)+10,chipX=PW-MG-8-chipW;card(chipX,y+4,chipW,9,4.5,P.roseBg);
+    font(8,'bold',P.rose);doc.text(dueTxt,chipX+chipW/2,y+9.9,{align:'center'});
     const pct=m.net>0?Math.min(1,m.rec/m.net):0;
     card(MG+8,y+14,CW-16,2.4,1.2,P.line);
     if(pct>0)hgrad(MG+8,y+14,Math.max(2,(CW-16)*pct),2.4,P.emerald,P.teal,14);
@@ -4692,25 +4692,149 @@ function paintLocks(){
   if(!r||!/^\d{4}-\d{2}$/.test(ym||'')||!isMonthLocked(ym))return;
   const un=isUnlocked(r,ym);
   const div=document.createElement('div');div.className='lockbar';
-  div.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px 10px;font-size:12px;color:var(--mu);border-bottom:1px solid var(--line)';
-  div.innerHTML=un?`<span>🔓 Editable for 5 minutes</span><button type="button" data-a="mrelock" data-id="${rid}" data-ym="${ym}" style="all:unset;cursor:pointer;font-weight:800;color:var(--ac)">Lock now</button>`
-   :`<span>🔒 Past month · locked</span><button type="button" data-a="munlock" data-id="${rid}" data-ym="${ym}" style="all:unset;cursor:pointer;font-weight:800;padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)">Unlock 5 min</button>`;
+  div.style.cssText='display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:8px 14px 10px;font-size:12px;color:var(--mu);border-bottom:1px solid var(--line)';
+  div.innerHTML=un?`<button type="button" data-a="mrelock" data-id="${rid}" data-ym="${ym}" style="all:unset;cursor:pointer;font-weight:800;color:var(--ac)">Lock now</button>`
+   :`<button type="button" data-a="munlock" data-id="${rid}" data-ym="${ym}" style="all:unset;cursor:pointer;font-weight:800;padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)">Unlock 5 min</button>`;
   b.insertAdjacentElement('afterend',div);});}
  if(U.view==='att'){const bc=document.querySelector('#app .ben-card');const r=R(U.ar);
   if(bc&&r&&pastLocked(r,U.am)===false&&isMonthLocked(U.am)&&!bc.previousElementSibling?.classList.contains('lockbar')){
    const div=document.createElement('div');div.className='lockbar';
    div.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;margin:0 0 8px;border-radius:14px;font-size:12px;color:var(--mu);background:var(--surf2);border:1px solid var(--line)';
-   div.innerHTML=`<span>🔓 This past month is editable for 5 minutes</span><button type="button" data-a="mrelock" data-id="${r.id}" data-ym="${U.am}" style="all:unset;cursor:pointer;font-weight:800;color:var(--ac)">Lock now</button>`;
+   div.innerHTML=`<button type="button" data-a="mrelock" data-id="${r.id}" data-ym="${U.am}" style="all:unset;cursor:pointer;font-weight:800;color:var(--ac)">Lock now</button>`;
    bc.insertAdjacentElement('beforebegin',div)}
   else if(bc&&r&&isMonthLocked(U.am)&&!isUnlocked(r,U.am)&&!bc.previousElementSibling?.classList.contains('lockbar')){
    const div=document.createElement('div');div.className='lockbar';
    div.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;margin:0 0 8px;border-radius:14px;font-size:12px;color:var(--mu);background:var(--surf2);border:1px solid var(--line)';
-   div.innerHTML=`<span>🔒 ${esc(mlabel(U.am))} is a past month and is locked</span><button type="button" data-a="munlock" data-id="${r.id}" data-ym="${U.am}" style="all:unset;cursor:pointer;font-weight:800;padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)">Unlock 5 min</button>`;
+   div.innerHTML=`<button type="button" data-a="munlock" data-id="${r.id}" data-ym="${U.am}" style="all:unset;cursor:pointer;font-weight:800;padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)">Unlock 5 min</button>`;
    bc.insertAdjacentElement('beforebegin',div)}
  }
 }
 const _renderLock=render;
 render=function(){_renderLock();paintLocks()};
+/* ===== 2026-12-31.11 · Past-month lock: full coverage ===== */
+(function(){
+ const isYM=x=>/^\d{4}-\d{2}$/.test(x||'');
+ const blocked=(r,ym)=>!!r&&isYM(ym)&&pastLocked(r,ym);
+ const lockedFrom=(r,eff)=>{if(!r||!isYM(eff))return '';const cur=td().slice(0,7);let y=+eff.slice(0,4),m=+eff.slice(5,7),g=0;
+  while(g++<600){const ym=y+'-'+String(m).padStart(2,'0');if(ym>=cur)return '';if(pastLocked(r,ym))return ym;m++;if(m>12){m=1;y++}}return ''};
+ const LCK=['monamt','otmh','otmr','otrate','blink'];
+ const lockMsg=ym=>toast(mlabel(ym)+' is locked. Unlock that month first (5 minutes), then try again.');
+ /* Forms: stop the save before the main handler runs */
+ document.addEventListener('submit',e=>{const f=e.target,k=f&&f.dataset&&f.dataset.s;if(!k)return;
+  let fv={};try{fv=Object.fromEntries(new FormData(f))}catch(x){return}
+  const r=R(f.dataset.id||fv.role);let bad='';
+  if(k==='ot'){const ym=String(fv.date||'').slice(0,7);if(blocked(r,ym))bad=ym}
+  else if(k==='aset'){if(blocked(r,fv.sm))bad=fv.sm}
+  else if(k==='pay2'){if(blocked(R(fv.role),fv.ym))bad=fv.ym}
+  else if(k==='pkg'||k==='cpay'){bad=lockedFrom(r,fv.eff)}
+  else if(k==='aitem'){const ym=(fv.kind==='mon'&&fv.month)?fv.month:U.am;if(blocked(r,ym))bad=ym}
+  else if(k==='otcfg'){if(blocked(r,U.am))bad=U.am}
+  if(bad){e.preventDefault();e.stopImmediatePropagation();lockMsg(bad)}
+ },true);
+ /* Typed values: refuse the change and put the saved value back */
+ document.addEventListener('change',e=>{const el=e.target,c=el&&el.dataset&&el.dataset.c;if(!c||LCK.indexOf(c)<0)return;
+  const ym=el.dataset.ym||U.am;if(!blocked(R(el.dataset.id),ym))return;
+  e.stopImmediatePropagation();try{el.value=el.defaultValue}catch(x){}lockMsg(ym)},true);
+ /* Tapping a locked field: no keyboard, just the lock message */
+ document.addEventListener('focusin',e=>{const el=e.target,c=el&&el.dataset&&el.dataset.c;if(!c||LCK.indexOf(c)<0)return;
+  const ym=el.dataset.ym||U.am;if(!blocked(R(el.dataset.id),ym))return;try{el.blur()}catch(x){}lockMsg(ym)},true);
+ /* Daily overtime entries, notes, overtime rules, salary package form */
+ const wH=(name,check)=>{const prev=H[name];if(!prev)return;H[name]=function(t){const ym=check(t);if(ym)return lockMsg(ym);return prev.apply(this,arguments)}};
+ wH('adel',t=>{if(t.dataset.t!=='ot')return '';const r=R(t.dataset.id);const x=((AT(r)||{}).ot||[]).find(q=>q.id===t.dataset.x);const ym=x?String(x.date).slice(0,7):U.am;return blocked(r,ym)?ym:''});
+ wH('nsave',t=>{const r=R(t.dataset.id),ym=String(t.dataset.d||'').slice(0,7);return blocked(r,ym)?ym:''});
+ wH('ndel',t=>{const r=R(t.dataset.id),ym=String(t.dataset.d||'').slice(0,7);return blocked(r,ym)?ym:''});
+ wH('otcfg',t=>{const r=R(t.dataset.id||U.ar);return blocked(r,U.am)?U.am:''});
+ /* Visual: locked fields are greyed and read-only */
+ window.lockInputs=function(){document.querySelectorAll('#app [data-c]').forEach(el=>{const c=el.dataset.c;if(LCK.indexOf(c)<0)return;
+  if(blocked(R(el.dataset.id),el.dataset.ym||U.am)){el.readOnly=true;el.style.opacity='.55'}})};
+})();
+const _renderLock2=render;
+render=function(){_renderLock2();try{lockInputs()}catch(x){}};
+
+/* ===== 2026-12-31.11 · Pending statement PDF: compact, plain language ===== */
+async function buildPendingPdf(groups){
+ const lib=await loadJsPdf();const doc=new lib.jsPDF({unit:'mm',format:'a4'});
+ const PW=210,PH=297,MG=14,CW=PW-2*MG,TOP=24,BOT=PH-19;
+ const cA=MG+CW-72,cR=MG+CW-38,cB=MG+CW-4,NX=MG+4;
+ const K={ink:[15,23,42],mu:[100,116,139],line:[226,232,240],soft:[246,248,251],teal:[15,118,110],tealBg:[232,246,244],rose:[220,38,38],roseBg:[254,238,240],green:[4,120,87],amber:[180,83,9],amberBg:[255,244,225],white:[255,255,255]};
+ const F=c=>doc.setFillColor(...c),T=c=>doc.setTextColor(...c),D=c=>doc.setDrawColor(...c);
+ const fmt=n=>{const s=String(Math.round(Math.abs(n)));if(s.length<=3)return s;return s.slice(0,-3).replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+s.slice(-3)};
+ const rs=n=>(n<0?'- ':'')+'Rs. '+fmt(n);
+ const font=(sz,st,col)=>{doc.setFont('helvetica',st||'normal');doc.setFontSize(sz);if(col)T(col)};
+ const fit=(t,w)=>{t=String(t);if(doc.getTextWidth(t)<=w)return t;while(t.length>1&&doc.getTextWidth(t+'...')>w)t=t.slice(0,-1);return t.trim()+'...'};
+ const box=(x,y,w,h,r,fill)=>{F(fill);doc.roundedRect(x,y,w,h,r,r,'F')};
+ const hline=(y,c)=>{D(c||K.line);doc.setLineWidth(.2);doc.line(MG,y,MG+CW,y)};
+ const nice=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+ const asOn=nice(new Date());
+ let y=0;
+ const pageHeader=()=>{font(9,'bold',K.ink);doc.text('Pending payments',MG,13);font(8.5,'normal',K.mu);doc.text('As on '+asOn,MG+CW,13,{align:'right'});hline(16)};
+ const newPage=()=>{doc.addPage();pageHeader();y=TOP};
+ const colHead=()=>{font(7.5,'bold',K.mu);doc.text('ITEM',NX,y+3.5);doc.text('AMOUNT',cA,y+3.5,{align:'right'});doc.text('RECEIVED',cR,y+3.5,{align:'right'});doc.text('TO RECEIVE',cB,y+3.5,{align:'right'});y+=6}
+ const period=g=>mlabel(g.from)+' to '+(g.to?mlabel(g.to):'now');
+ const rowsOf=m=>m.items.length+(m.ded>0.5?1:0);
+ const blockH=m=>8+rowsOf(m)*6.6+9+5;
+
+ /* Page 1: title and total */
+ const grand=groups.reduce((q,g)=>q+g.total,0),nMonths=groups.reduce((q,g)=>q+g.months.length,0);
+ font(21,'bold',K.ink);doc.text('Pending payments',MG,22);
+ font(9.5,'normal',K.mu);doc.text('Money still to receive, month by month. As on '+asOn+'.',MG,28.5);
+ box(MG,34,CW,24,4,K.tealBg);
+ font(8,'bold',K.teal);doc.text('TOTAL STILL TO RECEIVE',MG+7,42);
+ font(25,'bold',K.ink);doc.text(rs(grand),MG+7,53);
+ font(9,'normal',K.mu);
+ doc.text(nMonths+(nMonths===1?' month':' months')+' pending',MG+CW-7,45,{align:'right'});
+ doc.text(groups.length+(groups.length===1?' company':' companies'),MG+CW-7,51.5,{align:'right'});
+ y=66;
+ if(groups.length>1){
+  font(7.5,'bold',K.mu);doc.text('COMPANY',NX,y+3.5);doc.text('MONTHS',cR,y+3.5,{align:'right'});doc.text('TO RECEIVE',cB,y+3.5,{align:'right'});y+=6;hline(y);
+  groups.forEach(g=>{font(10,'bold',K.ink);doc.text(fit(g.org,cA-NX-30),NX,y+5);font(8,'normal',K.mu);doc.text(fit(g.title||'',cA-NX-30),NX,y+9.2);
+   font(10,'normal',K.ink);doc.text(String(g.months.length),cR,y+6.2,{align:'right'});font(10,'bold',K.rose);doc.text(rs(g.total),cB,y+6.2,{align:'right'});y+=12;hline(y)});
+  y+=6;
+ }
+ /* Companies */
+ groups.forEach((g,gi)=>{
+  const first=g.months[0];
+  if(y+14+6+blockH(first)>BOT){newPage()}
+  box(MG,y,CW,14,3,K.teal);
+  font(11.5,'bold',K.white);doc.text(fit(g.org,95),MG+5,y+6);
+  font(8,'normal',[205,235,231]);doc.text(fit((g.title||'')+(g.from?'  |  '+period(g):''),110),MG+5,y+10.6);
+  font(7,'bold',[205,235,231]);doc.text('TO RECEIVE',MG+CW-5,y+5,{align:'right'});
+  font(12.5,'bold',K.white);doc.text(rs(g.total),MG+CW-5,y+10.8,{align:'right'});
+  y+=18;colHead();
+  g.months.forEach(m=>{
+   if(y+blockH(m)>BOT){newPage();font(8.5,'bold',K.teal);doc.text(g.org+' (continued)',MG,y+2);y+=6;colHead()}
+   font(11,'bold',K.ink);doc.text(mlabel(m.ym),MG+1,y+5);
+   const part=m.rec>0.5,tag=part?'Partly received':'Not received yet';font(7.5,'bold',part?K.amber:K.rose);
+   const tw=doc.getTextWidth(tag)+7;box(MG+CW-tw,y+1,tw,5.6,2.8,part?K.amberBg:K.roseBg);doc.text(tag,MG+CW-tw/2,y+4.85,{align:'center'});
+   y+=7.4;hline(y);y+=1;
+   m.items.forEach((it,i)=>{
+    if(i%2===0){F(K.soft);doc.rect(MG,y,CW,6.6,'F')}
+    font(9,'normal',K.ink);doc.text(fit(it.name,cA-34-NX),NX,y+4.5);
+    doc.text(rs(it.exp),cA,y+4.5,{align:'right'});
+    if(it.rc>0.5){font(9,'normal',K.green);doc.text(rs(it.rc),cR,y+4.5,{align:'right'})}else{font(9,'normal',K.mu);doc.text('-',cR,y+4.5,{align:'right'})}
+    if(it.bal>0.5){font(9,'bold',K.rose);doc.text(rs(it.bal),cB,y+4.5,{align:'right'})}else{font(9,'bold',K.green);doc.text('Paid',cB,y+4.5,{align:'right'})}
+    y+=6.6});
+   if(m.ded>0.5){font(9,'normal',K.mu);doc.text('Deductions',NX,y+4.5);doc.text(rs(-m.ded),cA,y+4.5,{align:'right'});doc.text('-',cR,y+4.5,{align:'right'});doc.text(rs(-m.ded),cB,y+4.5,{align:'right'});y+=6.6}
+   box(MG,y+1,CW,8,2,K.tealBg);
+   font(9.5,'bold',K.ink);doc.text('Month total',NX,y+6.3);doc.text(rs(m.net),cA,y+6.3,{align:'right'});
+   font(9.5,'bold',m.rec>0.5?K.green:K.mu);doc.text(m.rec>0.5?rs(m.rec):'-',cR,y+6.3,{align:'right'});
+   font(9.5,'bold',K.rose);doc.text(rs(m.bal),cB,y+6.3,{align:'right'});
+   y+=14;
+  });
+  y+=3;
+ });
+ /* How to read */
+ if(y+22>BOT)newPage();
+ box(MG,y,CW,20,3,K.soft);
+ font(8.5,'bold',K.ink);doc.text('How to read this',MG+5,y+6);
+ font(8,'normal',K.mu);
+ doc.text('Amount: what you should get for that month.   Received: payments you have already recorded.',MG+5,y+11.2);
+ doc.text('To receive: what is still pending.   Deductions are taken off the month total.',MG+5,y+15.6);
+ /* Footer on every page */
+ const n=doc.getNumberOfPages();
+ for(let i=1;i<=n;i++){doc.setPage(i);hline(PH-13);font(7.5,'normal',K.mu);doc.text('Altitude  |  Pending payments statement',MG,PH-8.5);doc.text('Page '+i+' of '+n,MG+CW,PH-8.5,{align:'right'})}
+ return doc;
+}
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
