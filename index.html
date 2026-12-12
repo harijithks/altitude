@@ -2038,7 +2038,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.4';
+const APP_VER='2026-12-31.7';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -4490,6 +4490,178 @@ benefitsCard=function(){const r=R(U.ar);if(!r)return '';const a=AT(r);const item
  const rowsD=ded.map(d=>`<div style="display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)"><div style="min-width:0;flex:1"><div style="font-weight:750;font-size:14px">${esc(d.name)}</div><div style="font-size:11px;color:var(--mu);margin-top:2px">Deduction</div></div><b style="font-size:15px;color:#ef4444">−${inr(d.amt)}</b>${del('ded',d.id)}</div>`).join('');
  const empty=!listB&&!rowsD?`<div style="font-size:13px;color:var(--mu);padding:14px 0 4px">No benefits recorded for ${esc(mlabel(U.am))}.</div>`:'';
  return `<div class="ben-card" style="${card}">${head}${empty}${listB}${rowsD}${hidRow}</div>`};
+/* ===== PDF: premium statement — designed cover, overview charts, company hero cards, month ledgers ===== */
+async function buildPendingPdf(groups){
+ const lib=await loadJsPdf();const doc=new lib.jsPDF({unit:'mm',format:'a4'});
+ const PW=210,PH=297,MG=16,CW=PW-2*MG;
+ const P={navy:[11,16,32],night:[24,30,58],ink:[15,23,42],slate:[100,116,139],mist:[241,245,249],line:[226,232,240],white:[255,255,255],teal:[20,184,166],deep:[15,118,110],sky:[56,189,248],violet:[139,92,246],rose:[244,63,94],roseBg:[255,241,244],emerald:[16,185,129],amber:[245,158,11]};
+ const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+ const F=c=>doc.setFillColor(...c), T=c=>doc.setTextColor(...c), D=c=>doc.setDrawColor(...c);
+ const money=n=>'Rs. '+Math.round(n).toLocaleString('en-IN');
+ const font=(size,style,color)=>{doc.setFont('helvetica',style||'normal');doc.setFontSize(size);if(color)T(color)};
+ const spaced=(t,x,y,o,cs)=>{doc.setCharSpace(cs||0.4);doc.text(String(t),x,y,o||{});doc.setCharSpace(0)};
+ const hgrad=(x,y,w,h,c1,c2,n)=>{n=n||36;const sw=w/n;for(let i=0;i<n;i++){F(mix(c1,c2,i/(n-1)));doc.rect(x+i*sw,y,sw+0.3,h,'F')}};
+ const vgrad=(x,y,w,h,c1,c2,n)=>{n=n||48;const sh=h/n;for(let i=0;i<n;i++){F(mix(c1,c2,i/(n-1)));doc.rect(x,y+i*sh,w,sh+0.3,'F')}};
+ const card=(x,y,w,h,r,fillC,strokeC)=>{F(fillC);if(strokeC){D(strokeC);doc.roundedRect(x,y,w,h,r,r,'FD')}else doc.roundedRect(x,y,w,h,r,r,'F')};
+ const monthShort=ym=>{const d=new Date(+ym.slice(0,4),+ym.slice(5,7)-1,1);return d.toLocaleDateString('en-IN',{month:'short',year:'2-digit'})};
+ const grand=groups.reduce((q,g)=>q+g.total,0);
+ const monthsCount=groups.reduce((q,g)=>q+g.months.length,0);
+ const scope=groups.length===1?(groups[0].org+' · '+groups[0].title):'All companies';
+ const stamp=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+
+ /* ---- Cover ---- */
+ vgrad(0,0,PW,PH,P.navy,[38,24,78],60);
+ F([22,46,74]);doc.circle(190,28,46,'F');F([30,20,64]);doc.circle(18,262,58,'F');
+ F(P.teal);doc.circle(MG+12,44,12,'F');font(20,'bold',P.white);doc.text('A',MG+12,50,{align:'center'});
+ font(8.5,'bold',P.sky);spaced('ALTITUDE  ·  CAREER & PAY RECORD',MG+30,42,{},0.5);
+ font(8,'normal',P.slate);doc.text('Statement generated '+stamp,MG+30,49);
+ font(46,'bold',P.white);doc.text('Pending',MG,118);
+ hgrad(MG,124,70,2.4,P.teal,P.violet,20);
+ font(46,'bold',P.teal);doc.text('Payments',MG,150);
+ font(12,'normal',P.mist);doc.text('A clear account of every amount still owed.',MG,162);
+ card(MG,176,CW,50,6,[20,28,56],[52,62,100]);
+ vgrad(MG,176,3.2,50,P.teal,P.violet,12);
+ font(8,'bold',P.sky);spaced('TOTAL STILL DUE',MG+10,188,{},0.6);
+ font(34,'bold',P.rose);doc.text(money(grand),MG+10,213);
+ font(8.5,'normal',P.slate);doc.text('Scope: '+scope,MG+10,221);
+ const sw=(CW-8)/3;
+ [['Companies',String(groups.length),P.teal],['Pending months',String(monthsCount),P.violet],['Open components',String(groups.reduce((q,g)=>q+g.months.reduce((a,m)=>a+m.items.length,0),0)),P.amber]].forEach((c,i)=>{
+  const x=MG+i*(sw+4);card(x,236,sw,30,4,[20,28,56],[52,62,100]);
+  font(7.5,'bold',P.slate);spaced(c[0].toUpperCase(),x+6,246,{},0.4);
+  font(18,'bold',c[2]);doc.text(c[1],x+6,259);});
+ font(7.5,'normal',P.slate);doc.text('Prepared from Altitude records. Figures reflect what has been entered in the app.',MG,284);
+
+ /* ---- Content pages ---- */
+ let y=0,pageNo=1;
+ const contentHeader=()=>{F(P.white);doc.rect(0,0,PW,PH,'F');hgrad(0,0,PW,4,P.teal,P.violet,30);
+  font(7.5,'bold',P.slate);spaced('PENDING PAYMENTS  ·  '+scope.toUpperCase(),MG,11,{},0.4);
+  doc.text(stamp,PW-MG,11,{align:'right'});D(P.line);doc.line(MG,14,PW-MG,14);y=24};
+ const newPage=()=>{doc.addPage();pageNo++;contentHeader()};
+ const ensure=h=>{if(y+h>272)newPage()};
+ doc.addPage();pageNo++;contentHeader();
+
+ if(!groups.length){font(16,'bold',P.ink);doc.text('Nothing is pending',MG,y+20);font(10,'normal',P.slate);doc.text('Every amount in this record has been received.',MG,y+30);y+=40}
+ else{
+  /* Overview: share by company */
+  font(7.5,'bold',P.teal);spaced('OVERVIEW',MG,y+2,{},0.6);y+=7;
+  font(18,'bold',P.ink);doc.text('Where the money is due',MG,y+6);y+=14;
+  groups.forEach(g=>{
+   const share=grand?g.total/grand:0;
+   font(9.5,'bold',P.ink);doc.text(g.org+' · '+g.title,MG,y+4);
+   font(9.5,'bold',P.rose);doc.text(money(g.total),PW-MG,y+4,{align:'right'});
+   card(MG,y+7,CW,4.2,2,P.mist);
+   hgrad(MG,y+7,Math.max(4,CW*share),4.2,P.teal,P.violet,18);
+   font(7.5,'normal',P.slate);doc.text(Math.round(share*100)+'% of total',PW-MG,y+15,{align:'right'});
+   y+=19;});
+  y+=6;
+  /* Monthly chart */
+  const agg={};groups.forEach(g=>g.months.forEach(m=>{agg[m.ym]=(agg[m.ym]||0)+m.bal}));
+  const keys=Object.keys(agg).sort().slice(-12);
+  const maxV=Math.max(1,...keys.map(k=>agg[k]));
+  font(7.5,'bold',P.violet);spaced('DUE BY MONTH',MG,y+2,{},0.6);y+=7;
+  const chartH=46,base=y+chartH+4,colW=CW/Math.max(keys.length,1);
+  card(MG,y,CW,chartH+18,4,P.mist);
+  keys.forEach((k,i)=>{
+   const h=Math.max(2,(agg[k]/maxV)*(chartH-14));const bw=Math.min(14,colW*0.55);const bx=MG+i*colW+(colW-bw)/2;
+   vgrad(bx,base-h,bw,h,P.rose,P.amber,16);
+   font(6.5,'bold',P.ink);doc.text((agg[k]>=1000?(Math.round(agg[k]/100)/10)+'k':String(Math.round(agg[k]))),bx+bw/2,base-h-1.5,{align:'center'});
+   font(6.5,'normal',P.slate);doc.text(monthShort(k),bx+bw/2,base+4,{align:'center'});
+  });
+  y+=chartH+26;
+  /* Overview KPIs */
+  const big=keys.reduce((b,k)=>(agg[k]>(agg[b]||0)?k:b),keys[0]);
+  const kpis=[['Oldest due',keys.length?mlabel(keys[0]):'—',P.violet],['Largest month',keys.length?mlabel(big):'—',P.rose],['Months with dues',String(keys.length),P.teal]];
+  const kw=(CW-8)/3;
+  kpis.forEach((k,i)=>{const x=MG+i*(kw+4);card(x,y,kw,20,4,P.white,P.line);vgrad(x,y,2,20,k[2],P.sky,8);
+   font(6.8,'bold',P.slate);spaced(k[0].toUpperCase(),x+6,y+7,{},0.4);font(11,'bold',P.ink);doc.text(String(k[1]),x+6,y+15.5);});
+  y+=28;
+
+  /* Company sections */
+  groups.forEach(g=>{
+   ensure(40);
+   hgrad(MG,y,CW,20,P.deep,P.violet,40);
+   card(MG,y,CW,20,4,P.deep);
+   font(14,'bold',P.white);doc.text(g.org,MG+6,y+9);
+   font(8.5,'normal',[220,240,240]);doc.text(g.title+(g.from?'   ·   '+mlabel(g.from)+' – '+(g.to?mlabel(g.to):'Present'):''),MG+6,y+15.5);
+   font(7,'bold',[220,240,240]);spaced('STILL DUE',PW-MG-6,y+7,{align:'right'},0.5);
+   font(14,'bold',P.white);doc.text(money(g.total),PW-MG-6,y+15,{align:'right'});
+   y+=25;
+   g.months.forEach(m=>{
+    const rowsH=m.items.length*8;
+    ensure(64+rowsH);
+    card(MG,y,CW,54+rowsH,4,[250,251,253],P.line);
+    vgrad(MG,y,2.6,54+rowsH,P.rose,P.amber,10);
+    font(12,'bold',P.ink);doc.text(mlabel(m.ym),MG+8,y+9);
+    const chipW=50;card(PW-MG-chipW-4,y+4,chipW,9.5,4.5,P.roseBg);
+    font(8,'bold',P.rose);doc.text('DUE  '+money(m.bal),PW-MG-chipW/2-4,y+10.2,{align:'center'});
+    const pct=m.net>0?Math.min(1,m.rec/m.net):0;
+    card(MG+8,y+15,CW-16,2.4,1.2,P.line);
+    if(pct>0)hgrad(MG+8,y+15,Math.max(2,(CW-16)*pct),2.4,P.emerald,P.teal,14);
+    font(7,'normal',P.slate);doc.text(Math.round(pct*100)+'% of net payable received',MG+8,y+21);
+    let ty=y+25;
+    font(6.8,'bold',P.slate);spaced('COMPONENT',MG+8,ty,{},0.4);
+    doc.text('EXPECTED',PW-MG-70,ty,{align:'right'});doc.text('RECEIVED',PW-MG-40,ty,{align:'right'});doc.text('BALANCE',PW-MG-6,ty,{align:'right'});
+    D(P.line);doc.line(MG+8,ty+2,PW-MG-8,ty+2);ty+=6;
+    m.items.forEach((it,i)=>{
+     if(i%2===0){F([255,255,255]);doc.rect(MG+8,ty-4.6,CW-16,7.4,'F')}
+     F(it.bal<=0.5?P.emerald:(it.rc>0?P.amber:P.rose));doc.circle(MG+11.5,ty-1.1,1.2,'F');font(8.8,'normal',P.ink);doc.text(String(it.name).slice(0,50),MG+15,ty);
+     doc.text(money(it.exp),PW-MG-70,ty,{align:'right'});doc.text(money(it.rc),PW-MG-40,ty,{align:'right'});
+     font(8.8,'bold',it.bal>0.5?P.rose:P.emerald);doc.text(money(it.bal),PW-MG-6,ty,{align:'right'});
+     ty+=7.4});
+    ty+=2;
+    const bxW=(CW-16-8)/3;
+    [['Net payable',m.net,P.ink],['Received',m.rec,P.emerald],['Balance due',m.bal,P.rose]].forEach((b,i)=>{
+     const bx=MG+8+i*(bxW+4);card(bx,ty,bxW,12,3,P.white,P.line);
+     font(6.5,'bold',P.slate);spaced(b[0].toUpperCase(),bx+3,ty+4.5,{},0.3);
+     font(9,'bold',b[2]);doc.text(money(b[1]),bx+3,ty+9.5);});
+    y+=60+rowsH+4;
+   });
+   y+=4;
+  });
+  ensure(40);
+  card(MG,y,CW,28,4,P.mist,P.line);
+  font(9,'bold',P.ink);doc.text('How to read this statement',MG+6,y+8);
+  font(8,'normal',P.slate);
+  doc.text('Expected: the amount calculated for the month.   Received: payments recorded against it.',MG+6,y+15);
+  doc.text('Balance: Expected minus Received. Only items with an amount still owed are listed.',MG+6,y+21);
+ }
+ /* Footers on content pages */
+ const pages=doc.internal.getNumberOfPages();
+ for(let p=2;p<=pages;p++){doc.setPage(p);hgrad(MG,283,CW,0.6,P.teal,P.violet,30);
+  font(7.2,'normal',P.slate);doc.text('Altitude · Pending payments statement',MG,288);doc.text('Page '+(p-1)+' of '+(pages-1),PW-MG,288,{align:'right'})}
+ return doc}
+/* ===== Overtime: daily log OR a monthly total (hours x hourly rate) ===== */
+function otmFor(r,ym){return (AT(r).otM||{})[ym]||null}
+function otmRate(r,ym){const m=otmFor(r,ym);if(m&&m.rate!=null)return +m.rate;const d=otRateFor(r,ym);return d!=null?d:OTC(r).rate}
+const _otForMonthTot=otForMonth;
+otForMonth=function(r,ym){const m=otmFor(r,ym);
+ if(m&&(+m.hours||0)>0)return (+m.hours)*otmRate(r,ym);
+ return _otForMonthTot(r,ym)};
+function otMonthlyBlock(){const r=R(U.ar);if(!r)return '';const m=otmFor(r,U.am)||{};const rate=otmRate(r,U.am);const amt=(+m.hours||0)*rate;
+ const inCard='margin-top:10px;padding:16px;border-radius:20px;background:var(--cd);border:1px solid var(--line);box-sizing:border-box';
+ return `<div style="${inCard}"><div style="font-weight:800;font-size:15px">Overtime · monthly total</div><div style="font-size:12px;color:var(--mu);margin:4px 0 12px;line-height:1.45">Prefer one total for the month? Enter the hours worked and the hourly rate. This replaces the daily entries for this month.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="l" style="margin-top:0">Total hours</label><input class="in" type="number" min="0" step="0.25" value="${m.hours||''}" placeholder="e.g. 24" data-c="otmh" data-id="${r.id}" data-ym="${U.am}" style="height:40px;width:100%"></div><div><label class="l" style="margin-top:0">₹ per hour</label><input class="in" type="number" min="0" step="1" value="${m.rate!=null?m.rate:''}" placeholder="${rate}" data-c="otmr" data-id="${r.id}" data-ym="${U.am}" style="height:40px;width:100%"></div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px"><div style="font-size:13px">Amount this month: <b style="font-size:15px">${inr(amt)}</b></div>${(+m.hours>0)?`<button type="button" data-a="otmclr" data-id="${r.id}" data-ym="${U.am}" style="all:unset;cursor:pointer;font-size:12px;font-weight:800;color:#ef4444">Clear total</button>`:''}</div></div>`}
+const _otCardTot=otCard;
+otCard=function(){return _otCardTot()+otMonthlyBlock()};
+function otmSave(t,field,val){const r=R(t.dataset.id);if(!r)return;const a=AT(r);a.otM=a.otM||{};const ym=t.dataset.ym;const cur=a.otM[ym]||{};
+ const next=Object.assign({},cur);next[field]=val;
+ if(next.hours==null||next.hours===''||+next.hours<=0){delete a.otM[ym]}else{next.hours=+next.hours;if(next.rate===''||next.rate==null)delete next.rate;else next.rate=+next.rate;a.otM[ym]=next}
+ save();render();toast(+(a.otM[ym]||{}).hours>0?'Overtime total saved':'Overtime total cleared')}
+Object.assign(C,{otmh:t=>otmSave(t,'hours',t.value.trim()),otmr:t=>otmSave(t,'rate',t.value.trim())});
+H.otmclr=t=>{const r=R(t.dataset.id);if(!r)return;const a=AT(r);if(a.otM)delete a.otM[t.dataset.ym];save();render();toast('Overtime total cleared')};
+const _monthsOfOTM=monthsOf;
+monthsOf=function(r){const base=_monthsOfOTM(r);const extra=[];
+ Object.keys(AT(r).otM||{}).forEach(k=>{if((+AT(r).otM[k].hours||0)>0)extra.push(k)});
+ return [...new Set([...base,...extra])].sort()};
+/* ===== Tool diary / benefit month keys: keep every amount under a clean YYYY-MM key ===== */
+function normalizeMonthKeys(){let changed=false;
+ RL().forEach(r=>{const a=AT(r);if(!a.mon)return;
+  Object.keys(a.mon).forEach(bid=>{const src=a.mon[bid]||{};const clean={};
+   Object.keys(src).forEach(k=>{const m=/^(\d{4})-(\d{1,2})$/.exec(String(k).trim());const v=+src[k];
+    if(!m||!(v>0))return;const key=m[1]+'-'+String(+m[2]).padStart(2,'0');clean[key]=v});
+   if(JSON.stringify(clean)!==JSON.stringify(src)){a.mon[bid]=clean;changed=true}})});
+ if(changed)save()}
+const _renderNorm=render;
+render=function(){normalizeMonthKeys();_renderNorm()};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
