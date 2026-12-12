@@ -1394,7 +1394,7 @@ body[data-v="dash"] .kp .card{min-width:0}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
-<body><div id="app"><div style="min-height:100vh;display:grid;place-items:center;background:#0b1020;font-family:Inter,system-ui,sans-serif;color:#e8ecf8;text-align:center"><div><div style="width:64px;height:64px;margin:0 auto 16px;border-radius:18px;background:linear-gradient(135deg,#4f46e5,#db2777);display:grid;place-items:center;font-size:30px;font-weight:800">A</div><div style="width:40px;height:40px;margin:0 auto 14px;border:4px solid #252d47;border-top-color:#818cf8;border-radius:50%;animation:altspin .9s linear infinite"></div><div style="font-size:14px;opacity:.8">Opening Altitude…</div></div></div><style>@keyframes altspin{to{transform:rotate(360deg)}}/* ===== Bug fixes: messages stay above the full-screen viewer ===== */
+<body><div id="app"><div class="lx"><style>.lx{min-height:100vh;display:grid;place-items:center;background:#0b1020;color:#e8ecf8;font-family:Inter,system-ui,sans-serif;overflow:hidden;text-align:center;position:relative}.lx-stack{position:relative;z-index:1}.lx-mark{width:76px;height:76px;margin:0 auto 18px;border-radius:24px;background:linear-gradient(135deg,#4f46e5,#db2777);display:grid;place-items:center;font-size:34px;font-weight:800;animation:lxMark .9s cubic-bezier(.34,1.7,.64,1) both,lxGlow 2s ease-out .9s infinite}@keyframes lxMark{0%{transform:scale(0) rotate(-200deg);opacity:0}100%{transform:none;opacity:1}}@keyframes lxGlow{0%{box-shadow:0 0 0 0 rgba(219,39,119,.6)}100%{box-shadow:0 0 0 22px rgba(219,39,119,0)}}.lx-word{font-size:30px;font-weight:900;letter-spacing:.12em;line-height:1}.lx-word span{display:inline-block;background:linear-gradient(90deg,#a5b4fc,#f0abfc,#fbcfe8,#a5b4fc);background-size:300% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:lxLetter .7s cubic-bezier(.34,1.56,.64,1) both,lxHue 3s linear 1.2s infinite;animation-delay:calc(.35s + var(--i)*.07s),calc(1.2s)}@keyframes lxLetter{from{opacity:0;transform:translateY(34px) skewX(-14deg) scale(.8)}to{opacity:1;transform:none}}@keyframes lxHue{to{background-position:300% center}}.lx-tag{margin-top:12px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#a5b4fc;opacity:0;animation:lxFade .6s ease 1s forwards}@keyframes lxFade{to{opacity:.85}}.lx-bar{width:150px;height:4px;border-radius:9px;background:#1e2640;margin:26px auto 0;overflow:hidden;opacity:0;animation:lxFade .4s ease .9s forwards}.lx-bar i{display:block;height:100%;width:40%;border-radius:9px;background:linear-gradient(90deg,#4f46e5,#db2777);animation:lxLoad 1.2s ease-in-out infinite}@keyframes lxLoad{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}.lx-orb{position:absolute;width:8px;height:8px;border-radius:50%;background:#c4b5fd;opacity:0;animation:lxOrb 3.2s ease-in-out infinite}@keyframes lxOrb{0%,100%{transform:translateY(0);opacity:0}50%{transform:translateY(-40px);opacity:.9}}@media (prefers-reduced-motion:reduce){.lx *{animation-duration:.01s!important;animation-iteration-count:1!important}}</style><i class="lx-orb" style="left:10%;top:20%;animation-delay:0.0s"></i><i class="lx-orb" style="left:21%;top:49%;animation-delay:0.45s"></i><i class="lx-orb" style="left:32%;top:78%;animation-delay:0.9s"></i><i class="lx-orb" style="left:43%;top:47%;animation-delay:1.35s"></i><i class="lx-orb" style="left:54%;top:76%;animation-delay:1.8s"></i><i class="lx-orb" style="left:65%;top:45%;animation-delay:2.25s"></i><i class="lx-orb" style="left:76%;top:74%;animation-delay:2.7s"></i><i class="lx-orb" style="left:87%;top:43%;animation-delay:3.15s"></i><div class="lx-stack"><div class="lx-mark">A</div><div class="lx-word"><span style="--i:0">A</span><span style="--i:1">L</span><span style="--i:2">T</span><span style="--i:3">I</span><span style="--i:4">T</span><span style="--i:5">U</span><span style="--i:6">D</span><span style="--i:7">E</span></div><div class="lx-tag">Rise above the paperwork</div><div class="lx-bar"><i></i></div></div></div></div><style>/* ===== Bug fixes: messages stay above the full-screen viewer ===== */
 #toast{z-index:500!important}
 /* ===== Fix: no flash of final numbers before they count up ===== */
 .kp .card b,.hero b,.pw-sum b,.mstat b{font-variant-numeric:tabular-nums}
@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.14';
+const APP_VER='2026-12-31.15';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -4868,7 +4868,71 @@ async function buildPendingPdf(groups){
 let _errT=0;
 function showErr(m){const n=Date.now();if(n-_errT<4000)return;_errT=n;try{toast(m)}catch(e){}}
 window.addEventListener('error',e=>{console.error(e.error||e.message);showErr('Something went wrong. Your data is safe on this device.')});
-window.addEventListener('unhandledrejection',e=>{console.error(e.reason);showErr('A connection step failed. Your entries are kept; they will sync when the connection returns.')});
+window.addEventListener('unhandledrejection',e=>{console.error(e.reason);if(/offline|network|Failed to fetch|unavailable|timed? ?out/i.test(String((e.reason&&e.reason.message)||e.reason)))return;showErr('A connection step failed. Your entries are kept; they will sync when the connection returns.')});
+
+/* ===== 2026-12-31.15 · Sign-in animations and launch hold ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .lg-wrap{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:20px;position:relative;overflow:hidden;background:linear-gradient(120deg,#1e1b4b,#4c1d95,#831843,#1e1b4b);background-size:300% 300%;animation:lgBg 16s ease infinite}
+ @keyframes lgBg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+ .lg-orb{position:absolute;width:9px;height:9px;border-radius:50%;background:#e9d5ff;opacity:.25;animation:lgFloat 6s ease-in-out infinite;pointer-events:none}
+ @keyframes lgFloat{0%,100%{transform:translateY(0) scale(1);opacity:.2}50%{transform:translateY(-28px) scale(1.5);opacity:.85}}
+ .lg-card{box-sizing:border-box;min-width:0;max-width:420px;width:100%;padding:32px 26px;text-align:center;margin:0;border-radius:28px;background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 80px rgba(0,0,0,.45);color:#e8ecf8;position:relative;z-index:1;animation:lgRise .9s cubic-bezier(.34,1.45,.64,1) both}
+ @keyframes lgRise{from{opacity:0;transform:translateY(40px) scale(.94)}to{opacity:1;transform:none}}
+ .lg-logo{width:70px;height:70px;border-radius:22px;margin:0 auto 14px;background:linear-gradient(135deg,#4f46e5,#db2777);color:#fff;display:grid;place-items:center;font-size:31px;font-weight:800;animation:lgPop .8s cubic-bezier(.34,1.7,.64,1) .15s both,lgGlow 2.4s ease-out 1s infinite}
+ @keyframes lgPop{0%{transform:scale(0) rotate(-180deg)}100%{transform:none}}
+ @keyframes lgGlow{0%{box-shadow:0 0 0 0 rgba(219,39,119,.55)}100%{box-shadow:0 0 0 18px rgba(219,39,119,0)}}
+ .lg-title{margin:0;font-size:30px;font-weight:900;letter-spacing:.1em;line-height:1.1}
+ .lg-title span{display:inline-block;background:linear-gradient(90deg,#a5b4fc,#f0abfc,#fbcfe8,#a5b4fc);background-size:300% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:lgLetter .7s cubic-bezier(.34,1.56,.64,1) both,lgHue 3s linear 1.3s infinite;animation-delay:calc(.35s + var(--i)*.07s),1.3s}
+ @keyframes lgLetter{from{opacity:0;transform:translateY(30px) skewX(-14deg) scale(.8)}to{opacity:1;transform:none}}
+ @keyframes lgHue{to{background-position:300% center}}
+ .lg-type{display:block;margin:8px auto 0;width:32ch;max-width:100%;overflow:hidden;white-space:nowrap;font-size:14px;font-weight:700;letter-spacing:.04em;color:#f0abfc;border-right:2px solid transparent;animation:lgType 1.5s steps(25,end) .9s both,lgCaret .7s step-end 2.4s 4}
+ @keyframes lgType{from{width:0}to{width:32ch}}
+ @keyframes lgCaret{0%,100%{border-color:transparent}50%{border-color:#f0abfc}}
+ .lg-sub{color:#b4bdd6!important;margin:14px 0 22px!important;font-size:14px;animation:lgIn .6s ease 1.2s both}
+ @keyframes lgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+ .lg-btn{background:#fff!important;color:#111!important;position:relative;overflow:hidden;animation:lgIn .6s ease 1.4s both;transition:transform .15s ease,box-shadow .2s ease}
+ .lg-btn:active{transform:scale(.97)}
+ .lg-btn::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.75),transparent);animation:lgShine 3.4s ease-in-out 1.8s infinite;pointer-events:none}
+ @keyframes lgShine{0%{left:-60%}60%,100%{left:130%}}
+ .lg-list{color:#b4bdd6!important}
+ .lg-list li{opacity:0;animation:lgIn .5s ease both;animation-delay:calc(1.5s + var(--i)*.12s)}
+ .lg-foot{color:#8b93b0!important;font-size:11px;margin-top:20px;animation:lgIn .5s ease 2s both}
+ .lg-still,.lg-still *{animation:none!important}
+ .lg-still .lg-title span{-webkit-text-fill-color:transparent}
+ .lg-still .lg-type{width:32ch;border-color:transparent}
+ .lg-still .lg-list li,.lg-still .lg-sub,.lg-still .lg-btn,.lg-still .lg-foot{opacity:1}
+ @media (prefers-reduced-motion:reduce){.lg-wrap,.lg-wrap *{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important}.lg-type{width:32ch}}
+ `;
+ document.head.appendChild(st);
+})();
+/* Sign-in screen: plays its entrance once; later redraws stay still */
+loginV=function(){
+ const busy=CL.boot;const first=!window._lgSeen;window._lgSeen=true;
+ const L='Altitude'.split('').map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('');
+ const orbs=[...Array(7)].map((_,i)=>`<i class="lg-orb" style="left:${6+i*14}%;top:${12+((i*37)%68)}%;animation-delay:${i*.7}s"></i>`).join('');
+ return `<div class="lg-wrap${first?'':' lg-still'}">${orbs}<div class="lg-card">
+<div class="lg-logo">A</div>
+<h1 class="lg-title">${L}</h1>
+<span class="lg-type">Rise above the paperwork.</span>
+<p class="sub lg-sub">Your career, attendance and salary, synced in real time to your Google account.</p>
+${CL.err?`<div class="bn2" style="text-align:left;overflow-wrap:anywhere">${esc(CL.err)}</div>`:''}
+<button data-a="gsi" class="btn lg-btn" ${busy?'disabled':''} style="width:100%;padding:13px;font-size:15px;background:#fff;color:#111;border:1px solid var(--bd)">${busy?'Signing in…':'Continue with Google'}</button>
+<ul class="sub lg-list" style="text-align:left;margin:22px 0 0;padding-left:18px;line-height:1.9"><li style="--i:0">Your data is private to your Google account</li><li style="--i:1">Sign in on any device and your data appears instantly</li><li style="--i:2">Works offline; changes sync when you reconnect</li></ul>
+<p class="sub lg-foot">No PIN or passphrase needed.</p></div></div>`};
+/* Launch: keep the launch screen up for a moment so the animation can be seen */
+(function(){
+ const t0=performance.now(),HOLD=1500;let done=false,pend=false;const base=render;
+ render=function(){
+  if(!done){
+   const wait=HOLD-(performance.now()-t0);
+   if(wait>0){if(!pend){pend=true;setTimeout(()=>{pend=false;done=true;render()},wait)}return}
+   done=true;
+  }
+  return base.apply(this,arguments);
+ };
+})();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
