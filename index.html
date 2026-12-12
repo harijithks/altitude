@@ -1257,6 +1257,7 @@ body[data-v="work"] .card .rt{display:flex;flex-wrap:wrap;align-items:center;jus
 body[data-v="work"] select.ch{height:30px!important;line-height:1.2!important;padding:0 26px 0 10px!important;font-size:11px!important;font-weight:800!important;border-radius:999px!important;width:auto!important;max-width:140px;white-space:nowrap;border:1px solid var(--line);background-color:var(--surf2);color:var(--tx);cursor:pointer;appearance:auto;-webkit-appearance:menulist}
 body[data-v="work"] .card .cv{flex:none}
 .fsv-body canvas{display:block;width:100%;height:auto;margin:0 0 12px;border-radius:8px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.fsv-body{touch-action:pan-x pan-y pinch-zoom}.fsv-body canvas{image-rendering:auto}
 .fsv-err{padding:var(--space-8) var(--space-5);text-align:center;color:var(--tx)}
 .fsv-err p{color:var(--mu);font-size:var(--fs-sm);margin:var(--space-2) 0 var(--space-4)}
 /* ===== Rename exam with two-step confirmation ===== */
@@ -2038,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.13';
+const APP_VER='2026-12-31.14';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -3535,7 +3536,7 @@ function loadPdfJs(){if(_pdfjsP)return _pdfjsP;_pdfjsP=new Promise((ok,no)=>{con
  s2.onerror=()=>{_pdfjsP=null;no(new Error('pdf viewer'))};document.head.appendChild(s2)});return _pdfjsP}
 async function renderPdfInto(el,dataUrl){const lib=await loadPdfJs();const bin=atob(dataUrl.split(',')[1]);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
  const pdf=await lib.getDocument({data:u8}).promise;const w=Math.min(el.clientWidth||360,900)-24;
- for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p);const vp0=page.getViewport({scale:1});const sc=w/vp0.width*Math.min(window.devicePixelRatio||1,2);const vp=page.getViewport({scale:sc});
+ for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p);const vp0=page.getViewport({scale:1});const sc=Math.max(w/vp0.width*Math.min(window.devicePixelRatio||1,2),2600/vp0.width);const vp=page.getViewport({scale:sc});
   const c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.cssText='display:block;width:100%;height:auto;margin:0 0 12px;border-radius:8px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.25)';
   el.appendChild(c);await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}}
 function openFullView(f,d){
@@ -3723,7 +3724,7 @@ renderPdfInto=async function(el,dataUrl){
  const cw=el.clientWidth||window.innerWidth||360;const w=Math.max(260,cw-24);
  el.innerHTML='';
  for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p);const vp0=page.getViewport({scale:1});
-  const sc=w/vp0.width*Math.min(window.devicePixelRatio||1,2);const vp=page.getViewport({scale:sc});
+  const sc=Math.max(w/vp0.width*Math.min(window.devicePixelRatio||1,2),2600/vp0.width);const vp=page.getViewport({scale:sc});
   const c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width='100%';
   el.appendChild(c);await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}
  return pdf.numPages};
