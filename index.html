@@ -2038,7 +2038,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.7';
+const APP_VER='2026-12-31.9';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -4578,9 +4578,9 @@ async function buildPendingPdf(groups){
 
   /* Company sections */
   groups.forEach(g=>{
-   ensure(40);
-   hgrad(MG,y,CW,20,P.deep,P.violet,40);
+   ensure(25+64+(g.months[0]?g.months[0].items.length*8:0));
    card(MG,y,CW,20,4,P.deep);
+   F(P.teal);doc.rect(MG+4,y+18.4,CW-8,0.6,'F');
    font(14,'bold',P.white);doc.text(g.org,MG+6,y+9);
    font(8.5,'normal',[220,240,240]);doc.text(g.title+(g.from?'   ·   '+mlabel(g.from)+' – '+(g.to?mlabel(g.to):'Present'):''),MG+6,y+15.5);
    font(7,'bold',[220,240,240]);spaced('STILL DUE',PW-MG-6,y+7,{align:'right'},0.5);
@@ -4588,17 +4588,17 @@ async function buildPendingPdf(groups){
    y+=25;
    g.months.forEach(m=>{
     const rowsH=m.items.length*8;
-    ensure(64+rowsH);
-    card(MG,y,CW,54+rowsH,4,[250,251,253],P.line);
-    vgrad(MG,y,2.6,54+rowsH,P.rose,P.amber,10);
+    ensure(67+rowsH);
+    card(MG,y,CW,57+rowsH,4,[250,251,253],P.line);
+    vgrad(MG,y,2.6,57+rowsH,P.rose,P.amber,10);
     font(12,'bold',P.ink);doc.text(mlabel(m.ym),MG+8,y+9);
     const chipW=50;card(PW-MG-chipW-4,y+4,chipW,9.5,4.5,P.roseBg);
     font(8,'bold',P.rose);doc.text('DUE  '+money(m.bal),PW-MG-chipW/2-4,y+10.2,{align:'center'});
     const pct=m.net>0?Math.min(1,m.rec/m.net):0;
-    card(MG+8,y+15,CW-16,2.4,1.2,P.line);
-    if(pct>0)hgrad(MG+8,y+15,Math.max(2,(CW-16)*pct),2.4,P.emerald,P.teal,14);
-    font(7,'normal',P.slate);doc.text(Math.round(pct*100)+'% of net payable received',MG+8,y+21);
-    let ty=y+25;
+    card(MG+8,y+14,CW-16,2.4,1.2,P.line);
+    if(pct>0)hgrad(MG+8,y+14,Math.max(2,(CW-16)*pct),2.4,P.emerald,P.teal,14);
+    font(7,'normal',P.slate);doc.text(Math.round(pct*100)+'% of net payable received',MG+8,y+20);
+    let ty=y+29;
     font(6.8,'bold',P.slate);spaced('COMPONENT',MG+8,ty,{},0.4);
     doc.text('EXPECTED',PW-MG-70,ty,{align:'right'});doc.text('RECEIVED',PW-MG-40,ty,{align:'right'});doc.text('BALANCE',PW-MG-6,ty,{align:'right'});
     D(P.line);doc.line(MG+8,ty+2,PW-MG-8,ty+2);ty+=6;
@@ -4614,7 +4614,7 @@ async function buildPendingPdf(groups){
      const bx=MG+8+i*(bxW+4);card(bx,ty,bxW,12,3,P.white,P.line);
      font(6.5,'bold',P.slate);spaced(b[0].toUpperCase(),bx+3,ty+4.5,{},0.3);
      font(9,'bold',b[2]);doc.text(money(b[1]),bx+3,ty+9.5);});
-    y+=60+rowsH+4;
+    y+=63+rowsH+4;
    });
    y+=4;
   });
@@ -4662,6 +4662,55 @@ function normalizeMonthKeys(){let changed=false;
  if(changed)save()}
 const _renderNorm=render;
 render=function(){normalizeMonthKeys();_renderNorm()};
+/* ===== Past months are locked everywhere; only the 5-minute Unlock opens them ===== */
+function pastLocked(r,ym){return !!r&&!!ym&&/^\d{4}-\d{2}$/.test(ym)&&isMonthLocked(ym)&&!isUnlocked(r,ym)}
+function guardWrap(name,fn){const prev=H[name]||C[name];
+ return prev}
+(function(){
+ const wrapH=(name,check)=>{const prev=H[name];if(!prev)return;H[name]=function(t){if(check(t))return lockedToast();return prev.apply(this,arguments)}};
+ const wrapC=(name,check)=>{const prev=C[name];if(!prev)return;C[name]=function(t){if(check(t))return lockedToast();return prev.apply(this,arguments)}};
+ wrapH('aitem',t=>pastLocked(R(t.dataset.id),U.am));
+ wrapH('bdel',t=>pastLocked(R(t.dataset.id),U.am));
+ wrapH('otmclr',t=>pastLocked(R(t.dataset.id),t.dataset.ym));
+ wrapH('pquick2',t=>pastLocked(R(t.dataset.r),t.dataset.ym));
+ wrapH('pqsave',()=>pastLocked(R(U.ar),U.am));
+ wrapH('flunlock',t=>{const parts=String(t.dataset.key||'').split('|');const ym=parts[parts.length-1];return /^\d{4}-\d{2}$/.test(ym)&&pastLocked(R(U.ar),ym)});
+ wrapH('adel',t=>{if(t.dataset.t!=='set')return false;const r=R(t.dataset.id);const x=((AT(r)||{}).set||[]).find(q=>q.id===t.dataset.x);return !!x&&pastLocked(r,x.ym)});
+ wrapC('monamt',t=>pastLocked(R(t.dataset.id),t.dataset.ym));
+ wrapC('otmh',t=>pastLocked(R(t.dataset.id),t.dataset.ym));
+ wrapC('otmr',t=>pastLocked(R(t.dataset.id),t.dataset.ym));
+ wrapC('otrate',t=>pastLocked(R(t.dataset.id),t.dataset.ym));
+ wrapC('blink',t=>pastLocked(R(t.dataset.id),t.dataset.ym||U.am));
+})();
+const _muTimer=H.munlock;
+H.munlock=t=>{_muTimer(t);setTimeout(()=>render(),5*60*1000+100)};
+/* Lock banners: Payments month cards and the benefits card */
+function paintLocks(){
+ if(U.view==='pays'){document.querySelectorAll('#app .pm').forEach(pm=>{
+  const b=pm.querySelector('[data-a="ptoggle"]');if(!b||pm.querySelector('.lockbar'))return;
+  const parts=String(b.dataset.v||'').split('|');const rid=parts[0],ym=parts[1];const r=R(rid);
+  if(!r||!/^\d{4}-\d{2}$/.test(ym||'')||!isMonthLocked(ym))return;
+  const un=isUnlocked(r,ym);
+  const div=document.createElement('div');div.className='lockbar';
+  div.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px 10px;font-size:12px;color:var(--mu);border-bottom:1px solid var(--line)';
+  div.innerHTML=un?`<span>🔓 Editable for 5 minutes</span><button type="button" data-a="mrelock" data-id="${rid}" data-ym="${ym}" style="all:unset;cursor:pointer;font-weight:800;color:var(--ac)">Lock now</button>`
+   :`<span>🔒 Past month · locked</span><button type="button" data-a="munlock" data-id="${rid}" data-ym="${ym}" style="all:unset;cursor:pointer;font-weight:800;padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)">Unlock 5 min</button>`;
+  b.insertAdjacentElement('afterend',div);});}
+ if(U.view==='att'){const bc=document.querySelector('#app .ben-card');const r=R(U.ar);
+  if(bc&&r&&pastLocked(r,U.am)===false&&isMonthLocked(U.am)&&!bc.previousElementSibling?.classList.contains('lockbar')){
+   const div=document.createElement('div');div.className='lockbar';
+   div.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;margin:0 0 8px;border-radius:14px;font-size:12px;color:var(--mu);background:var(--surf2);border:1px solid var(--line)';
+   div.innerHTML=`<span>🔓 This past month is editable for 5 minutes</span><button type="button" data-a="mrelock" data-id="${r.id}" data-ym="${U.am}" style="all:unset;cursor:pointer;font-weight:800;color:var(--ac)">Lock now</button>`;
+   bc.insertAdjacentElement('beforebegin',div)}
+  else if(bc&&r&&isMonthLocked(U.am)&&!isUnlocked(r,U.am)&&!bc.previousElementSibling?.classList.contains('lockbar')){
+   const div=document.createElement('div');div.className='lockbar';
+   div.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;margin:0 0 8px;border-radius:14px;font-size:12px;color:var(--mu);background:var(--surf2);border:1px solid var(--line)';
+   div.innerHTML=`<span>🔒 ${esc(mlabel(U.am))} is a past month and is locked</span><button type="button" data-a="munlock" data-id="${r.id}" data-ym="${U.am}" style="all:unset;cursor:pointer;font-weight:800;padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)">Unlock 5 min</button>`;
+   bc.insertAdjacentElement('beforebegin',div)}
+ }
+}
+const _renderLock=render;
+render=function(){_renderLock();paintLocks()};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
@@ -4694,7 +4743,7 @@ if(k=='mile'){const t=(v.title||'').trim();if(!t)return toast('Give this milesto
  S.miles=S.miles||[];
  if(f.dataset.id){const o=S.miles.find(x=>x.id===f.dataset.id);if(o)Object.assign(o,rec)}else S.miles.push(Object.assign({id:uid()},rec));
  U.view='mile';toast('Milestone saved ✨')}
-if(k=='pay2'){const r=R(v.role),ym=v.ym,amt=+v.amt;if(!r||!ym)return toast('Choose the company and month');if(!(amt>0))return toast('Enter the amount received');
+if(k=='pay2'){const r=R(v.role),ym=v.ym,amt=+v.amt;if(pastLocked(r,ym))return lockedToast();if(!r||!ym)return toast('Choose the company and month');if(!(amt>0))return toast('Enter the amount received');
  const a=AT(r);a.set=a.set||[];a.set.push({id:uid(),ym,amt,date:v.date||td(),mode:v.mode||'Other',note:(v.note||'').trim(),comp:v.comp||'salary'});
  U.ar=r.id;U.am=ym;toast('Payment recorded ✓')}
 if(k=='pkg'){const r=R(f.dataset.id);if(!r)return;if(!v.eff)return toast('Choose the month this package starts');
