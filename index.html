@@ -1394,7 +1394,7 @@ body[data-v="dash"] .kp .card{min-width:0}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
-<body><div id="app"><div class="lx"><style>.lx{min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#000;color:#fff;font-family:Inter,system-ui,sans-serif;overflow:hidden;position:relative;text-align:center}.lx::before{content:"";position:absolute;inset:-44px 0 0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 44px);animation:lxScroll 2.6s linear infinite;pointer-events:none}@keyframes lxScroll{to{transform:translateY(44px)}}.lx::after{content:"";position:absolute;top:-30%;bottom:-30%;width:38%;left:-60%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-18deg);animation:lxBeam 1.9s cubic-bezier(.6,0,.3,1) .4s both;pointer-events:none}@keyframes lxBeam{to{left:130%}}.lx-top{position:absolute;top:calc(30px + env(safe-area-inset-top,0px));left:0;right:0;z-index:2;opacity:0;animation:lxFade .5s ease .4s forwards}.lx-top small{display:block;font-size:11px;letter-spacing:.4em;color:#9e9e9e;font-weight:700}.lx-top b{display:block;margin-top:6px;font-size:34px;font-weight:900;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:#fff}.lx-top b em{font-style:normal;font-size:15px;letter-spacing:.2em;color:#bdbdbd;margin-left:6px}.lx-stack{position:relative;z-index:1;display:grid;justify-items:center}.lx-ring{position:relative;width:132px;height:132px;display:grid;place-items:center}.lx-ring::before{content:"";position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(255,255,255,.45);animation:lxSpin 9s linear infinite;opacity:0;animation-delay:.9s;animation-fill-mode:forwards}.lx-ring::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px solid transparent;border-top-color:#fff;border-right-color:rgba(255,255,255,.25);animation:lxSpin 1.6s cubic-bezier(.6,0,.3,1) .9s infinite;opacity:0;animation-fill-mode:forwards}@keyframes lxSpin{to{transform:rotate(360deg)}}.lx-mark{width:84px;height:84px;border-radius:24px;background:#fff;color:#000;display:grid;place-items:center;font-size:40px;font-weight:900;position:relative;overflow:hidden;animation:lxMark .9s cubic-bezier(.34,1.7,.64,1) both,lxGlow 2.2s ease-out .9s infinite}.lx-mark::after{content:"";position:absolute;left:0;right:0;height:30%;top:-40%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.18),transparent);animation:lxScan 1.8s ease-in-out 1s infinite}@keyframes lxScan{to{top:110%}}@keyframes lxMark{0%{transform:scale(0) rotate(-200deg);opacity:0}100%{transform:none;opacity:1}}@keyframes lxGlow{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}100%{box-shadow:0 0 0 26px rgba(255,255,255,0)}}.lx-word{margin-top:22px;font-size:36px;font-weight:900;letter-spacing:.2em;line-height:1;padding-left:.2em;perspective:400px}.lx-word span{display:inline-block;background:linear-gradient(100deg,#fff 0%,#8a8a8a 38%,#ffffff 52%,#6b6b6b 80%,#fff 100%);background-size:250% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:lxFlip .7s cubic-bezier(.2,.9,.25,1.2) both,lxSheen 2.8s linear 1.2s infinite;animation-delay:calc(.4s + var(--i)*.07s),1.2s}@keyframes lxFlip{from{opacity:0;transform:translateY(40px) rotateX(-80deg)}to{opacity:1;transform:none}}@keyframes lxSheen{to{background-position:250% center}}.lx-rule{width:0;height:1px;margin-top:16px;background:#fff;animation:lxRule .9s cubic-bezier(.7,0,.2,1) 1.1s forwards}@keyframes lxRule{to{width:200px}}.lx-tag{margin-top:14px;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:#bdbdbd;opacity:0;animation:lxFade .6s ease 1.5s forwards}@keyframes lxFade{to{opacity:1}}.lx-bar{width:180px;height:2px;background:#1c1c1c;margin-top:30px;overflow:hidden;opacity:0;animation:lxFade .4s ease 1.1s forwards}.lx-bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,transparent,#fff,transparent);animation:lxLoad 1.1s ease-in-out infinite}@keyframes lxLoad{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}.lx-star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:0;animation:lxTw 2.4s ease-in-out infinite}@keyframes lxTw{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:1;transform:scale(1.4)}}@media (prefers-reduced-motion:reduce){.lx *,.lx::before,.lx::after{animation-duration:.01s!important;animation-iteration-count:1!important}}</style><i class="lx-star" style="left:0%;top:0%;animation-delay:0.0s"></i><i class="lx-star" style="left:37%;top:53%;animation-delay:0.35s"></i><i class="lx-star" style="left:74%;top:6%;animation-delay:0.7s"></i><i class="lx-star" style="left:11%;top:59%;animation-delay:1.0499999999999998s"></i><i class="lx-star" style="left:48%;top:12%;animation-delay:1.4s"></i><i class="lx-star" style="left:85%;top:65%;animation-delay:1.75s"></i><i class="lx-star" style="left:22%;top:18%;animation-delay:2.0999999999999996s"></i><i class="lx-star" style="left:59%;top:71%;animation-delay:0.0s"></i><i class="lx-star" style="left:96%;top:24%;animation-delay:0.35s"></i><i class="lx-star" style="left:33%;top:77%;animation-delay:0.7s"></i><i class="lx-star" style="left:70%;top:30%;animation-delay:1.0499999999999998s"></i><i class="lx-star" style="left:7%;top:83%;animation-delay:1.4s"></i><i class="lx-star" style="left:44%;top:36%;animation-delay:1.75s"></i><i class="lx-star" style="left:81%;top:89%;animation-delay:2.0999999999999996s"></i><i class="lx-star" style="left:18%;top:42%;animation-delay:0.0s"></i><i class="lx-star" style="left:55%;top:95%;animation-delay:0.35s"></i><i class="lx-star" style="left:92%;top:48%;animation-delay:0.7s"></i><i class="lx-star" style="left:29%;top:1%;animation-delay:1.0499999999999998s"></i><i class="lx-star" style="left:66%;top:54%;animation-delay:1.4s"></i><i class="lx-star" style="left:3%;top:7%;animation-delay:1.75s"></i><i class="lx-star" style="left:40%;top:60%;animation-delay:2.0999999999999996s"></i><i class="lx-star" style="left:77%;top:13%;animation-delay:0.0s"></i><i class="lx-star" style="left:14%;top:66%;animation-delay:0.35s"></i><i class="lx-star" style="left:51%;top:19%;animation-delay:0.7s"></i><div class="lx-top"><small>ELEVATION</small><b id="lxN">0<em>M</em></b></div><div class="lx-stack"><div class="lx-ring"><div class="lx-mark">A</div></div><div class="lx-word"><span style="--i:0">A</span><span style="--i:1">L</span><span style="--i:2">T</span><span style="--i:3">I</span><span style="--i:4">T</span><span style="--i:5">U</span><span style="--i:6">D</span><span style="--i:7">E</span></div><div class="lx-rule"></div><div class="lx-tag">Rise above the paperwork</div><div class="lx-bar"><i></i></div></div><script>(function(){var n=document.getElementById("lxN");if(!n)return;var t0=performance.now(),D=2800,T=8848;function f(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);n.innerHTML=Math.round(T*e).toLocaleString("en-IN")+"<em>M</em>";if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)})();</script></div></div><style>/* ===== Bug fixes: messages stay above the full-screen viewer ===== */
+<body><div id="app"><div class="lx"><style>.lx{min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#000;color:#fff;font-family:Inter,system-ui,sans-serif;overflow:hidden;position:relative;text-align:center}.lx::before{content:"";position:absolute;inset:-44px 0 0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 44px);animation:lxScroll 2.6s linear infinite;pointer-events:none}@keyframes lxScroll{to{transform:translateY(44px)}}.lx::after{content:"";position:absolute;top:-30%;bottom:-30%;width:38%;left:-60%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-18deg);animation:lxBeam 1.9s cubic-bezier(.6,0,.3,1) .4s both;pointer-events:none}@keyframes lxBeam{to{left:130%}}.lx-top{position:absolute;top:calc(30px + env(safe-area-inset-top,0px));left:0;right:0;z-index:2;opacity:0;animation:lxFade .5s ease .4s forwards}.lx-top small{display:block;font-size:11px;letter-spacing:.4em;color:#9e9e9e;font-weight:700}.lx-top b{display:block;margin-top:6px;font-size:34px;font-weight:900;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:#fff}.lx-top b em{font-style:normal;font-size:15px;letter-spacing:.2em;color:#bdbdbd;margin-left:6px}.lx-stack{position:relative;z-index:1;display:grid;justify-items:center}.lx-ring{position:relative;width:132px;height:132px;display:grid;place-items:center}.lx-ring::before{content:"";position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(255,255,255,.45);animation:lxSpin 9s linear infinite;opacity:0;animation-delay:.9s;animation-fill-mode:forwards}.lx-ring::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px solid transparent;border-top-color:#fff;border-right-color:rgba(255,255,255,.25);animation:lxSpin 1.6s cubic-bezier(.6,0,.3,1) .9s infinite;opacity:0;animation-fill-mode:forwards}@keyframes lxSpin{to{transform:rotate(360deg)}}.lx-mark{width:84px;height:84px;border-radius:24px;background:#fff;color:#000;display:grid;place-items:center;font-size:40px;font-weight:900;position:relative;overflow:hidden;animation:lxMark .9s cubic-bezier(.34,1.7,.64,1) both,lxGlow 2.2s ease-out .9s infinite}.lx-mark::after{content:"";position:absolute;left:0;right:0;height:30%;top:-40%;background:linear-gradient(180deg,transparent,rgba(0,0,0,.18),transparent);animation:lxScan 1.8s ease-in-out 1s infinite}@keyframes lxScan{to{top:110%}}@keyframes lxMark{0%{transform:scale(0) rotate(-200deg);opacity:0}100%{transform:none;opacity:1}}@keyframes lxGlow{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}100%{box-shadow:0 0 0 26px rgba(255,255,255,0)}}.lx-word{margin-top:22px;font-size:36px;font-weight:900;letter-spacing:.2em;line-height:1;padding-left:.2em;perspective:400px}.lx-word span{display:inline-block;background:linear-gradient(100deg,#fff 0%,#8a8a8a 38%,#ffffff 52%,#6b6b6b 80%,#fff 100%);background-size:250% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:lxFlip .7s cubic-bezier(.2,.9,.25,1.2) both,lxSheen 2.8s linear 1.2s infinite;animation-delay:calc(.4s + var(--i)*.07s),1.2s}@keyframes lxFlip{from{opacity:0;transform:translateY(40px) rotateX(-80deg)}to{opacity:1;transform:none}}@keyframes lxSheen{to{background-position:250% center}}.lx-rule{width:0;height:1px;margin-top:16px;background:#fff;animation:lxRule .9s cubic-bezier(.7,0,.2,1) 1.1s forwards}@keyframes lxRule{to{width:200px}}.lx-tag{margin-top:14px;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:#bdbdbd;opacity:0;animation:lxFade .6s ease 1.5s forwards}@keyframes lxFade{to{opacity:1}}.lx-bar{width:180px;height:2px;background:#1c1c1c;margin-top:30px;overflow:hidden;opacity:0;animation:lxFade .4s ease 1.1s forwards}.lx-bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,transparent,#fff,transparent);animation:lxLoad 1.1s ease-in-out infinite}@keyframes lxLoad{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}.lx-star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:0;animation:lxTw 2.4s ease-in-out infinite}@keyframes lxTw{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:1;transform:scale(1.4)}}@media (prefers-reduced-motion:reduce){.lx *,.lx::before,.lx::after{animation-duration:.01s!important;animation-iteration-count:1!important}}</style><i class="lx-star" style="left:0%;top:0%;animation-delay:0.0s"></i><i class="lx-star" style="left:37%;top:53%;animation-delay:0.35s"></i><i class="lx-star" style="left:74%;top:6%;animation-delay:0.7s"></i><i class="lx-star" style="left:11%;top:59%;animation-delay:1.0499999999999998s"></i><i class="lx-star" style="left:48%;top:12%;animation-delay:1.4s"></i><i class="lx-star" style="left:85%;top:65%;animation-delay:1.75s"></i><i class="lx-star" style="left:22%;top:18%;animation-delay:2.0999999999999996s"></i><i class="lx-star" style="left:59%;top:71%;animation-delay:0.0s"></i><i class="lx-star" style="left:96%;top:24%;animation-delay:0.35s"></i><i class="lx-star" style="left:33%;top:77%;animation-delay:0.7s"></i><i class="lx-star" style="left:70%;top:30%;animation-delay:1.0499999999999998s"></i><i class="lx-star" style="left:7%;top:83%;animation-delay:1.4s"></i><i class="lx-star" style="left:44%;top:36%;animation-delay:1.75s"></i><i class="lx-star" style="left:81%;top:89%;animation-delay:2.0999999999999996s"></i><i class="lx-star" style="left:18%;top:42%;animation-delay:0.0s"></i><i class="lx-star" style="left:55%;top:95%;animation-delay:0.35s"></i><i class="lx-star" style="left:92%;top:48%;animation-delay:0.7s"></i><i class="lx-star" style="left:29%;top:1%;animation-delay:1.0499999999999998s"></i><i class="lx-star" style="left:66%;top:54%;animation-delay:1.4s"></i><i class="lx-star" style="left:3%;top:7%;animation-delay:1.75s"></i><i class="lx-star" style="left:40%;top:60%;animation-delay:2.0999999999999996s"></i><i class="lx-star" style="left:77%;top:13%;animation-delay:0.0s"></i><i class="lx-star" style="left:14%;top:66%;animation-delay:0.35s"></i><i class="lx-star" style="left:51%;top:19%;animation-delay:0.7s"></i><div class="lx-top"><small>ELEVATION</small><b id="lxN">0<em>M</em></b></div><div class="lx-stack"><div class="lx-ring"><div class="lx-mark">A</div></div><div class="lx-word"><span style="--i:0">A</span><span style="--i:1">L</span><span style="--i:2">T</span><span style="--i:3">I</span><span style="--i:4">T</span><span style="--i:5">U</span><span style="--i:6">D</span><span style="--i:7">E</span></div><div class="lx-rule"></div><div class="lx-tag">Rise above the paperwork</div><div class="lx-bar"><i></i></div></div><script>(function(){var n=document.getElementById("lxN");if(!n)return;var t0=performance.now(),D=2800,T=10000;function f(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);n.innerHTML=Math.round(T*e).toLocaleString("en-IN")+"<em>M</em>";if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)})();</script></div></div><style>/* ===== Bug fixes: messages stay above the full-screen viewer ===== */
 #toast{z-index:500!important}
 /* ===== Fix: no flash of final numbers before they count up ===== */
 .kp .card b,.hero b,.pw-sum b,.mstat b{font-variant-numeric:tabular-nums}
@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.19';
+const APP_VER='2026-12-31.20';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -4950,30 +4950,83 @@ window.addEventListener('unhandledrejection',e=>{console.error(e.reason);if(!CL.
  document.head.appendChild(st);
 })();
 
-/* Sign-in page */
+/* Sign-in page: altimeter dial (black and white) */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .ag{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 28px) 22px calc(env(safe-area-inset-bottom,0px) + 26px);background:#000;color:#fff;font-family:Inter,system-ui,sans-serif;overflow:hidden;text-align:center}
+ .ag::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 34%,rgba(255,255,255,.08),transparent 70%);pointer-events:none}
+ .ag-dial{position:relative;width:min(78vw,300px);aspect-ratio:1;animation:agIn 1.1s cubic-bezier(.2,.9,.25,1) .1s both}
+ @keyframes agIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+ .ag-dial svg{width:100%;height:100%;overflow:visible}
+ .ag-ring{fill:none;stroke:rgba(255,255,255,.14);stroke-width:1}
+ .ag-tick{stroke:rgba(255,255,255,.45);stroke-width:1}
+ .ag-tick.maj{stroke:#fff;stroke-width:2}
+ .ag-num{fill:#bdbdbd;font-size:11px;font-weight:700;font-family:Inter,system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle}
+ .ag-arc{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:agArc 2.8s cubic-bezier(.3,.1,.2,1) .3s forwards}
+ @keyframes agArc{to{stroke-dashoffset:0}}
+ .ag-needle{transform-box:view-box;transform-origin:150px 150px;transform:rotate(-135deg);animation:agNeedle 2.8s cubic-bezier(.3,.1,.2,1) .3s forwards}
+ @keyframes agNeedle{to{transform:rotate(135deg)}}
+ .ag-hub{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 18px rgba(255,255,255,.6)}
+ .ag-read{margin-top:18px;font-variant-numeric:tabular-nums;animation:agIn .8s ease .5s both}
+ .ag-read b{display:block;font-size:34px;font-weight:900;letter-spacing:.02em;color:#fff;line-height:1}
+ .ag-read small{display:block;margin-top:6px;font-size:10px;letter-spacing:.34em;color:#9a9a9a;font-weight:700}
+ .ag-brand{margin-top:24px;font-size:38px;font-weight:900;letter-spacing:.22em;padding-left:.22em;line-height:1;background:linear-gradient(100deg,#fff 0%,#7a7a7a 38%,#fff 52%,#5c5c5c 78%,#fff 100%);background-size:260% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:agIn .9s ease .9s both,agSheen 3.4s linear 1.8s infinite}
+ @keyframes agSheen{to{background-position:260% center}}
+ .ag-tag{margin-top:14px;font-size:14px;font-weight:600;color:#e5e5e5;letter-spacing:.02em;animation:agIn .7s ease 1.4s both}
+ .ag-sub{margin:8px auto 0;max-width:330px;font-size:13px;line-height:1.55;color:#9a9a9a;animation:agIn .7s ease 1.6s both}
+ .ag-btn{margin-top:26px;width:100%;max-width:340px;display:flex;align-items:center;justify-content:center;gap:10px;padding:15px 16px;border-radius:16px;border:0;background:#fff;color:#000;font-size:15px;font-weight:800;cursor:pointer;position:relative;overflow:hidden;animation:agIn .7s ease 1.8s both;transition:transform .15s ease}
+ .ag-btn:active{transform:scale(.97)}
+ .ag-btn:disabled{opacity:.7;cursor:default}
+ .ag-btn svg{width:18px;height:18px;flex:none}
+ .ag-btn::after{content:"";position:absolute;top:0;bottom:0;width:36%;left:-60%;background:linear-gradient(105deg,transparent,rgba(0,0,0,.14),transparent);animation:agShine 3.6s ease-in-out 2.6s infinite}
+ @keyframes agShine{0%{left:-60%}60%,100%{left:130%}}
+ .ag-err{max-width:340px;width:100%;margin-top:18px;border:1px solid #fff;background:#111;border-radius:14px;padding:12px 14px;font-size:13px;text-align:left;overflow-wrap:anywhere}
+ .ag-feat{margin-top:20px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#7d7d7d;animation:agIn .7s ease 2.1s both}
+ .ag-feat span+span::before{content:"·";margin:0 9px;color:#4a4a4a}
+ .ag-foot{margin-top:12px;font-size:11px;color:#5f5f5f;letter-spacing:.04em;animation:agIn .7s ease 2.3s both}
+ .ag-still *,.ag-still{animation:none!important}
+ .ag-still .ag-needle{transform:rotate(135deg)}
+ .ag-still .ag-arc{stroke-dashoffset:0}
+ @media (prefers-reduced-motion:reduce){.ag,.ag *{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important}.ag-needle{transform:rotate(135deg)}.ag-arc{stroke-dashoffset:0}}
+ `;
+ document.head.appendChild(st);
+})();
+function agDialSVG(){
+ const pt=(deg,r)=>{const a=(deg-90)*Math.PI/180;return [150+r*Math.cos(a),150+r*Math.sin(a)]};
+ let ticks='';
+ for(let i=0;i<=30;i++){const deg=-135+i*9,maj=i%5===0;const [x1,y1]=pt(deg,maj?104:112),[x2,y2]=pt(deg,120);ticks+=`<line class="ag-tick${maj?' maj':''}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`}
+ let nums='';
+ [0,2,4,6,8,10].forEach(v=>{const [x,y]=pt(-135+v*27,90);nums+=`<text class="ag-num" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${v}</text>`});
+ const [ax,ay]=pt(-135,120),[bx,by]=pt(135,120);
+ const arc=`M${ax.toFixed(1)} ${ay.toFixed(1)} A120 120 0 1 1 ${bx.toFixed(1)} ${by.toFixed(1)}`;
+ return `<svg viewBox="0 0 300 300" aria-hidden="true">
+  <circle class="ag-ring" cx="150" cy="150" r="136"/>
+  <path class="ag-arc" pathLength="1" d="${arc}" style="opacity:.35"/>
+  ${ticks}${nums}
+  <g class="ag-needle"><line x1="150" y1="150" x2="150" y2="72" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g>
+ </svg>`;
+}
+function agCount(){
+ const el=document.getElementById('agN');if(!el||el.dataset.run)return;el.dataset.run=1;
+ const t0=performance.now(),D=2800,T=10000;
+ const f=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=Math.round(T*e).toLocaleString('en-IN');if(k<1)requestAnimationFrame(f)};
+ requestAnimationFrame(f);
+}
 loginV=function(){
  const busy=CL.boot;const first=!window._lgSeen;window._lgSeen=true;
- const L='Altitude'.split('').map((c,i)=>`<span style="--i:${i}">${c.toUpperCase()}</span>`).join('');
- const stars=[...Array(26)].map((_,i)=>`<i style="left:${(i*37)%100}%;top:${(i*53)%60}%;animation-delay:${(i%7)*.45}s"></i>`).join('');
+ if(first)setTimeout(agCount,80);
  const G='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.35 11.1h-9.18v2.92h5.26c-.23 1.4-1.6 4.1-5.26 4.1-3.16 0-5.74-2.62-5.74-5.84s2.58-5.84 5.74-5.84c1.8 0 3 .77 3.69 1.43l2.51-2.42C16.9 4.2 14.8 3.3 12.17 3.3 6.9 3.3 2.6 7.6 2.6 12.9s4.3 9.6 9.57 9.6c5.52 0 9.2-3.88 9.2-9.36 0-.63-.07-1.1-.16-1.44z" fill="#000"/></svg>';
- const range=`<svg class="lg-range" viewBox="0 0 390 160" preserveAspectRatio="none" aria-hidden="true">
-  <path class="far" d="M0 90 L60 40 L100 70 L150 20 L200 66 L250 30 L300 74 L345 38 L390 84 L390 160 L0 160 Z"/>
-  <path class="near" d="M0 124 L70 88 L120 116 L180 70 L240 118 L300 84 L350 112 L390 96 L390 160 L0 160 Z"/>
-  <path class="ridge" d="M0 124 L70 88 L120 116 L180 70 L240 118 L300 84 L350 112 L390 96"/>
- </svg>`;
- return `<div class="lg${first?'':' lg-still'}">
-<div class="lg-sky"></div><div class="lg-stars">${stars}</div>
-<div class="lg-hero"><div class="lg-moon"></div><div class="lg-fog f1"></div><div class="lg-fog f2"></div>${range}
- <div class="lg-brand"><div class="lg-mark">A</div><h1 class="lg-title">${L}</h1><span class="lg-sub1">Career · Attendance · Pay</span></div>
-</div>
-<div class="lg-card">
- <span class="lg-type">Rise above the paperwork.</span>
- <p class="lg-sub">Your career, attendance and salary, synced in real time to your Google account.</p>
- ${CL.err?`<div class="lg-err">${esc(CL.err)}</div>`:''}
- <button data-a="gsi" class="lg-btn" ${busy?'disabled':''}>${G}<span>${busy?'Signing in…':'Continue with Google'}</span></button>
- <div class="lg-chips"><span style="--i:0">Private to your account</span><span style="--i:1">Syncs on every device</span><span style="--i:2">Works offline</span></div>
- <p class="lg-foot">No PIN or passphrase needed</p>
-</div></div>`};
+ return `<div class="ag${first?'':' ag-still'}">
+  <div class="ag-dial">${agDialSVG()}<div class="ag-hub"></div></div><div class="ag-read"><b id="agN">${first?'0':'10,000'}</b><small>METRES</small></div>
+  <div class="ag-brand">ALTITUDE</div>
+  <div class="ag-tag">Rise above the paperwork.</div>
+  <p class="ag-sub">Your career, attendance and salary, synced in real time to your Google account.</p>
+  ${CL.err?`<div class="ag-err">${esc(CL.err)}</div>`:''}
+  <button data-a="gsi" class="ag-btn" ${busy?'disabled':''}>${G}<span>${busy?'Signing in…':'Continue with Google'}</span></button>
+  <div class="ag-feat"><span>Private</span><span>Every device</span><span>Works offline</span></div>
+  <p class="ag-foot">No PIN or passphrase needed</p>
+ </div>`};
 
 /* Welcome screen: shown BEFORE the dashboard for signed-in users; lifts away once the record is ready */
 function showIntro(){
@@ -5005,8 +5058,9 @@ function showIntro(){
   if(!started){
    if(!(ready()&&performance.now()-t0>=MIN)){schedule();return}
    started=true;
-   if(CL.u&&!window._introSeen){window._introSeen=true;showIntro()}
   }
+  if(!CL.u)window._introSeen=false;
+  if(CL.u&&!window._introSeen&&!document.getElementById('intro')){window._introSeen=true;showIntro()}
   return base.apply(this,arguments);
  };
 })();
