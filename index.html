@@ -2038,7 +2038,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.12';
+const APP_VER='2026-12-31.13';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -4835,6 +4835,39 @@ async function buildPendingPdf(groups){
  for(let i=1;i<=n;i++){doc.setPage(i);hline(PH-13);font(7.5,'normal',K.mu);doc.text('Altitude  |  Pending payments statement',MG,PH-8.5);doc.text('Page '+i+' of '+n,MG+CW,PH-8.5,{align:'right'})}
  return doc;
 }
+/* ===== 2026-12-31.13 · Stability: smooth redraws, no jumps while a form is open ===== */
+(function(){
+ const modalOpen=()=>!!document.querySelector('#modal .ov');
+ const st=document.createElement('style');
+ st.textContent='html.modal-open,html.modal-open body{overflow:hidden!important;overscroll-behavior:none}#app{overflow-anchor:none}';
+ document.head.appendChild(st);
+ const mo=new MutationObserver(()=>document.documentElement.classList.toggle('modal-open',modalOpen()));
+ const mEl=document.getElementById('modal');if(mEl)mo.observe(mEl,{childList:true,subtree:true});
+ /* Cloud updates wait while a form is open; they are applied once it closes */
+ applyRemote=function(data){
+  const ts=data.ts||0;if(ts<=CL.ts)return;
+  if(CL.dirty||typing()||modalOpen()){CL.pend=data;return}
+  let parsed;try{parsed=JSON.parse(data.state)}catch(e){return}
+  CL.ts=ts;S=parsed;CL.fids=fidSet();render();
+ };
+ setInterval(()=>{if(CL.pend&&!CL.dirty&&!typing()&&!modalOpen()){const d=CL.pend;CL.pend=null;applyRemote(d)}},700);
+})();
+/* Every redraw keeps the page height and scroll position: no snapping */
+(function(){
+ const base=render;
+ render=function(){
+  const app=document.getElementById('app'),y=window.pageYOffset||0;
+  if(app&&app.offsetHeight)app.style.minHeight=app.offsetHeight+'px';
+  try{base.apply(this,arguments)}
+  catch(e){console.error('Redraw failed',e);showErr('Something did not refresh. Your data is safe; tap to try again.')}
+  finally{const a=document.getElementById('app');if(a)a.style.minHeight='';if(Math.abs((window.pageYOffset||0)-y)>2)window.scrollTo(0,y)}
+ };
+})();
+/* Errors show a short message instead of freezing the screen */
+let _errT=0;
+function showErr(m){const n=Date.now();if(n-_errT<4000)return;_errT=n;try{toast(m)}catch(e){}}
+window.addEventListener('error',e=>{console.error(e.error||e.message);showErr('Something went wrong. Your data is safe on this device.')});
+window.addEventListener('unhandledrejection',e=>{console.error(e.reason);showErr('A connection step failed. Your entries are kept; they will sync when the connection returns.')});
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
