@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.22';
+const APP_VER='2026-12-31.26';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -4940,7 +4940,7 @@ window.addEventListener('unhandledrejection',e=>{console.error(e.reason);if(!CL.
  .in-name span{display:inline-block;animation:inRise .7s cubic-bezier(.2,.9,.25,1.15) both;animation-delay:calc(.25s + var(--i)*.05s)}
  @keyframes inRise{from{opacity:0;transform:translateY(60px) rotateX(-75deg)}to{opacity:1;transform:none}}
  .in-bar{width:220px;height:2px;background:#222;margin-top:28px;overflow:hidden}
- .in-bar i{display:block;height:100%;width:0;background:#fff;animation:inFill 1.8s cubic-bezier(.6,0,.3,1) .2s forwards}
+ .in-bar i{display:block;height:100%;width:0;background:#fff;animation:inFill 3s cubic-bezier(.6,0,.3,1) .2s forwards}
  @keyframes inFill{to{width:100%}}
  .in-line{margin-top:14px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#9e9e9e;animation:lgIn .4s ease .6s both}
  .intro-cascade #app .card{animation:introUp .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0)*70ms + 150ms)}
@@ -5055,8 +5055,8 @@ function showIntro(){
  el.onclick=finish;
  const check=()=>{if(gone)return;const t=performance.now()-t0;
   const ready=!CL.boot&&!!document.querySelector('#app .card');
-  if(ready&&t>900){const l=el.querySelector('.in-line');if(l&&l.dataset.r!=='1'){l.dataset.r='1';l.textContent='Your record is ready'}}
-  if((ready&&t>=1800)||t>=2000)return finish();
+  if(ready&&t>1800){const l=el.querySelector('.in-line');if(l&&l.dataset.r!=='1'){l.dataset.r='1';l.textContent='Your record is ready'}}
+  if((ready&&t>=3300)||t>=3500)return finish();
   setTimeout(check,150)};
  setTimeout(check,300);
 }
