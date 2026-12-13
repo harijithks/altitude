@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.39';
+const APP_VER='2026-12-31.40';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -5770,6 +5770,60 @@ async function pushNow(){
  }
 }
 window.addEventListener('online',()=>{if(CL.u&&CL.unsaved)pushNow()});
+
+/* ===== 2026-12-31.40 · Habit quotes: refresh every 30 s, shuffled, never stuck on one quote ===== */
+async function hbFetchBatch(){
+ try{
+  const c=new AbortController();const t=setTimeout(()=>c.abort(),6000);
+  const r=await fetch('https://zenquotes.io/api/quotes',{signal:c.signal,cache:'no-store'});clearTimeout(t);
+  if(!r.ok)return [];
+  const d=await r.json();if(!Array.isArray(d))return [];
+  return d.map(x=>({q:String((x&&x.q)||'').replace(/\s+/g,' ').trim(),a:String((x&&x.a)||'').trim()}))
+   .filter(x=>x.q&&x.q.length<=120)
+   .map(x=>({raw:x.q,h:x.q,p:(x.a&&x.a.toLowerCase()!=='unknown')?'— '+x.a:''}));
+ }catch(e){return []}
+}
+async function hbNextCap(){
+ if(U.view!=='habit'||HB_DECK.busy)return null;HB_DECK.busy=true;
+ try{
+  if(HB_DECK.pos>=HB_DECK.items.length){
+   const fresh=await hbFetchBatch();
+   if(fresh.length)HB_DECK.all=fresh;
+   const pool=HB_DECK.all||[];
+   if(!pool.length)return null;
+   const recent=new Set(HB_DECK.shown.slice(-5));
+   let items=pool.filter(x=>!recent.has(x.raw));
+   if(!items.length)items=pool.filter(x=>x.raw!==HB_DECK.shown[HB_DECK.shown.length-1]);
+   if(!items.length)items=pool.slice();
+   HB_DECK.items=hbShuffle(items);HB_DECK.pos=0;
+  }
+  const last=HB_DECK.shown[HB_DECK.shown.length-1];
+  if(HB_DECK.items.length>1&&HB_DECK.items[HB_DECK.pos]&&HB_DECK.items[HB_DECK.pos].raw===last&&HB_DECK.pos+1<HB_DECK.items.length){const x=HB_DECK.items[HB_DECK.pos];HB_DECK.items[HB_DECK.pos]=HB_DECK.items[HB_DECK.pos+1];HB_DECK.items[HB_DECK.pos+1]=x}
+  const it=HB_DECK.items[HB_DECK.pos];
+  if(it){HB_DECK.pos++;HB_DECK.cur=it;HB_DECK.shown.push(it.raw);if(HB_DECK.shown.length>300)HB_DECK.shown.shift()}
+  return it||null;
+ }finally{HB_DECK.busy=false}
+}
+
+/* ===== 2026-12-31.40b · Habit quotes: random order; the last few shown are never picked again ===== */
+HB_DECK.picks=0;
+async function hbNextCap(){
+ if(U.view!=='habit'||HB_DECK.busy)return null;HB_DECK.busy=true;
+ try{
+  if(!HB_DECK.all||!HB_DECK.all.length||HB_DECK.picks%20===0){
+   const fresh=await hbFetchBatch();if(fresh.length)HB_DECK.all=fresh;
+  }
+  const pool=HB_DECK.all||[];if(!pool.length)return null;
+  const keep=Math.max(1,Math.min(5,pool.length-1));
+  const recent=new Set(HB_DECK.shown.slice(-keep));
+  let cand=pool.filter(x=>!recent.has(x.raw));
+  if(!cand.length)cand=pool.filter(x=>x.raw!==HB_DECK.shown[HB_DECK.shown.length-1]);
+  if(!cand.length)cand=pool;
+  const it=cand[Math.floor(Math.random()*cand.length)];
+  HB_DECK.picks++;HB_DECK.cur=it;HB_DECK.shown.push(it.raw);if(HB_DECK.shown.length>300)HB_DECK.shown.shift();
+  return it;
+ }finally{HB_DECK.busy=false}
+}
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
