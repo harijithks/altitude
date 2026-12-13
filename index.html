@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.29';
+const APP_VER='2026-12-31.30';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -5201,7 +5201,7 @@ document.addEventListener('click',e=>{
 })();
 
 /* ----- data ----- */
-const HB_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>';
+const HB_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>';
 const HB_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
 const HB_SHIELD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>';
 const HB_PTS_GOOD=10, HB_PTS_BAD=15;
@@ -5309,7 +5309,7 @@ function hbV(){
  const cb=H.find(hbComeback);
  const ins=hbInsights();
  return `<div class="hb">
- <section class="hb-hero"><div><small>HABIT TRACKER</small><h2>Never miss twice.</h2><p>Getting back on track is the habit that matters most.</p></div>
+ <section class="hb-hero"><div><small>HABIT TRACKER</small><h2 class="hb-cap-h">${HB_CAPS[hbCapIdx()].h}</h2><p class="hb-cap-p">${HB_CAPS[hbCapIdx()].p}</p></div>
   <div class="hb-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="hb-trk"/><circle cx="50" cy="50" r="44" class="hb-val" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${off.toFixed(1)}"/></svg><b>${pct}%</b><small>TODAY</small></div></section>
  ${cb?`<div class="hb-come"><b>Back on track</b>${esc(cb.name)} was missed yesterday and today is still open. Do the smallest version now.</div>`:''}
  <div class="hb-kpis">
@@ -5380,6 +5380,30 @@ H.hbrtype=t=>{const f=t.closest('#modal');const v=t.dataset.v;document.getElemen
 H.hbrsave=()=>{hbData();const n=(document.getElementById('hb-rn').value||'').trim(),c=+document.getElementById('hb-rc').value,tp=document.getElementById('hb-rt').value==='bad'?'bad':'good';
  if(!n)return toast('Name the reward');if(!(c>=10))return toast('Set a cost of at least 10 points');
  S.hrw.push({id:uid(),n,e:'🎁',c,t:tp});save();const x=document.querySelector('#modal [data-a="mx"]');if(x)x.click();render();toast('Reward added')};
+
+/* ===== 2026-12-31.30 · Habit captions rotate every 30 seconds; icon size fixed ===== */
+const HB_CAPS=[
+ {h:'Never miss twice.',p:'Getting back on track is the habit that matters most.'},
+ {h:'One slip is an event. Two is a pattern.',p:'Come back today, before the pattern forms.'},
+ {h:'Progress, not perfection.',p:'Every return to the habit counts as a win.'},
+ {h:'Start again the moment you notice.',p:'You never need to wait for Monday to begin again.'},
+ {h:'A setback is data, not a verdict.',p:'Adjust the plan, keep the identity.'},
+ {h:'Small steps, back on the path.',p:'The shortest version of a habit still counts.'},
+ {h:'The comeback is the real habit.',p:'Show up for the next rep, not the last one.'}
+];
+function hbCapIdx(){return Math.floor(Date.now()/30000)%HB_CAPS.length}
+(function(){
+ const st=document.createElement('style');
+ st.textContent='.hb-capin{animation:hbCap .7s cubic-bezier(.2,.8,.2,1) both}@keyframes hbCap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}';
+ document.head.appendChild(st);
+})();
+/* Updates only the caption text, so the rest of the page is not redrawn */
+setInterval(()=>{
+ const h=document.querySelector('.hb-cap-h'),p=document.querySelector('.hb-cap-p');if(!h||!p)return;
+ const i=hbCapIdx();if(h.dataset.i===String(i))return;
+ h.dataset.i=i;h.textContent=HB_CAPS[i].h;p.textContent=HB_CAPS[i].p;
+ [h,p].forEach(el=>{el.classList.remove('hb-capin');void el.offsetWidth;el.classList.add('hb-capin')});
+},1000);
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
