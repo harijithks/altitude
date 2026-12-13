@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.34';
+const APP_VER='2026-12-31.36';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -5586,6 +5586,103 @@ function hbBody(p){
   <div class="hb-cdet" id="hb-cdet">${hbDayText(sel)}</div>
  </div>`;
 }
+
+/* ===== 2026-12-31.35 · Activity map fills the full width on laptop and phone, scaling to fit ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .hb-act{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%}
+ .hb-act>div:first-child{min-width:0;width:100%}
+ .hb-scroll{width:100%;overflow-x:auto;padding:2px 0 4px}
+ .hb-cal{width:100%;gap:5px;grid-template-rows:auto repeat(7,clamp(26px,3.4vw,36px))}
+ .hb-cal .hb-mo{font-size:10px;font-weight:800;padding-bottom:3px}
+ .hb-cal .hb-wd{font-size:10px;width:16px;font-weight:800}
+ .hb-cal .hb-cell{width:100%;height:100%;aspect-ratio:auto;min-width:0;border-radius:8px;font-size:clamp(10px,1.1vw,12px);font-weight:800}
+ .hb-range{font-size:12px;margin-top:8px}
+ .hb-per .hb-cdet{width:100%;margin-top:0}
+ .hb-per .hb-cdet .hb-chd{font-size:14px}
+ `;
+ document.head.appendChild(st);
+})();
+function hbBody(p){
+ const all=S.habits||[],goods=all.filter(h=>h.type==='good'),t=td(),from=hbAdd(t,-(p-1));
+ if(!goods.length)return '<div class="hb-empty">The activity map appears once you add a good habit.</div>';
+ let sun=from;while(new Date(sun+'T00:00').getDay()!==0)sun=hbAdd(sun,-1);
+ const weeks=[];let wk=sun;while(wk<=t){weeks.push(wk);wk=hbAdd(wk,7)}
+ const nc=weeks.length,sel=hbDetailDay(),many=nc>20;
+ let html='',prevM=-1;
+ weeks.forEach((w,c)=>{const dt=new Date(w+'T00:00'),m=dt.getMonth();
+  const lbl=m!==prevM?dt.toLocaleDateString('en-IN',{month:'short'})+((m===0||c===0)?' '+dt.getFullYear():''):'';
+  prevM=m;html+=`<span class="hb-mo" style="grid-column:${c+2};grid-row:1">${lbl}</span>`});
+ ['S','M','T','W','T','F','S'].forEach((l,w)=>{html+=`<span class="hb-wd" style="grid-column:1;grid-row:${w+2}">${l}</span>`});
+ weeks.forEach((w,c)=>{for(let k=0;k<7;k++){const d=hbAdd(w,k),pos=`grid-column:${c+2};grid-row:${k+2}`;
+  if(d<from||d>t){html+=`<i class="hb-cell hb-out" style="${pos}"></i>`;continue}
+  const elig=goods.filter(h=>d>=h.created);let cls;
+  if(!elig.length)cls='none';
+  else{const f=elig.filter(h=>hbSt(h,d)==='done').length/elig.length;cls=f===0?'l0':f<.34?'l1':f<.67?'l2':f<1?'l3':'l4'}
+  const full=hbFmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  html+=`<button type="button" class="hb-cell ${cls}${d===t?' tdy':''}${d===sel?' sel':''}" style="${pos}" data-a="hbday" data-d="${d}" title="${full}" aria-label="${full}">${+d.slice(8,10)}</button>`}});
+ return `<div class="hb-act">
+  <div>
+   <div class="hb-scroll"><div class="hb-cal" style="grid-template-columns:auto repeat(${nc},${many?'minmax(22px,1fr)':'minmax(0,1fr)'})">${html}</div></div>
+   <div class="hb-range">${hbFmt(from)} – ${hbFmt(t)} · ${hbPeriodRate(p)}% done · tap a day</div>
+  </div>
+  <div class="hb-cdet" id="hb-cdet">${hbDayText(sel)}</div>
+ </div>`;
+}
+
+/* ===== 2026-12-31.36 · Quotes: web-sourced, shuffled, never repeated within 7 days, new one each day ===== */
+QTS.push(
+ {q:'Start where you are. Use what you have. Do what you can.',a:'Arthur Ashe'},
+ {q:'Fall seven times, stand up eight.',a:'Japanese proverb'},
+ {q:'Success is the sum of small efforts, repeated day in and day out.',a:'Robert Collier'},
+ {q:'Energy and persistence conquer all things.',a:'Benjamin Franklin'},
+ {q:'Perseverance is not a long race; it is many short races one after another.',a:'Walter Elliot'},
+ {q:'What you do every day matters more than what you do once in a while.',a:'Gretchen Rubin'},
+ {q:'Begin anywhere.',a:'John Cage'},
+ {q:'Stay hungry, stay foolish.',a:'Steve Jobs'},
+ {q:'The best way to predict the future is to create it.',a:'Peter Drucker'},
+ {q:'Do not wait to strike till the iron is hot; but make it hot by striking.',a:'William Butler Yeats'},
+ {q:'Small deeds done are better than great deeds planned.',a:'Peter Marshall'},
+ {q:'It does not matter how slowly you go as long as you do not stop.',a:'Confucius'},
+ {q:'Hard work beats talent when talent does not work hard.',a:'Tim Notke'},
+ {q:'Patience is bitter, but its fruit is sweet.',a:'Aristotle'},
+ {q:'The secret of getting ahead is getting started.',a:'Mark Twain'},
+ {q:'You miss 100% of the shots you do not take.',a:'Wayne Gretzky'},
+ {q:'Our greatest glory is not in never falling, but in rising every time we fall.',a:'Confucius'},
+ {q:'Do what you can, with what you have, where you are.',a:'Theodore Roosevelt'}
+);
+const QT_WEEK=7*864e5,QT_POOL_TTL=7*864e5;
+function qtHist(){try{return JSON.parse(localStorage.getItem('alt_qt_hist')||'[]')}catch(e){return[]}}
+function qtLastSeen(){const m={};qtHist().forEach(x=>{m[x.k]=Math.max(m[x.k]||0,x.t)});return m}
+function qtPool(){
+ let web=[];try{const c=JSON.parse(localStorage.getItem('alt_qt_pool')||'null');if(c&&Array.isArray(c.items))web=c.items}catch(e){}
+ const seen=new Set();
+ return [...web,...QTS.map(q=>({q:q.q,a:q.a}))].filter(x=>x&&x.q&&!seen.has(x.q)&&seen.add(x.q));
+}
+async function qtRefreshPool(){
+ try{
+  const c=JSON.parse(localStorage.getItem('alt_qt_pool')||'null');if(c&&Date.now()-c.t<QT_POOL_TTL)return;
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),5000);
+  const r=await fetch('https://zenquotes.io/api/quotes',{signal:ctl.signal,cache:'no-store'});clearTimeout(to);
+  const d=await r.json();
+  if(Array.isArray(d)){const items=d.filter(x=>x&&x.q&&x.q.length<220).map(x=>({q:x.q,a:x.a||'Unknown'}));if(items.length)localStorage.setItem('alt_qt_pool',JSON.stringify({t:Date.now(),items}))}
+ }catch(e){}
+}
+function qtShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+qtNext=async function(){
+ if(QTST.busy)return;QTST.busy=true;
+ try{
+  await qtRefreshPool();
+  const seen=qtLastSeen(),now=Date.now();
+  const pool=qtShuffle(qtPool());
+  let x=pool.find(p=>!seen[p.q]||now-seen[p.q]>=QT_WEEK);
+  if(!x)x=pool.slice().sort((a,b)=>(seen[a.q]||0)-(seen[b.q]||0))[0];
+  qtRemember(x.q);
+  QTST.cur=x;QTST.day=td();QTST.startedAt=now;QTST.fresh=true;qtPaint();
+ }finally{QTST.busy=false}
+};
+function qtStart(){if(QTST.timer)return;qtNext();QTST.timer=setInterval(()=>{if(QTST.day!==td())qtNext()},60000)}
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
