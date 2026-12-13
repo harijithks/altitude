@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.40';
+const APP_VER='2026-12-31.41';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -5823,6 +5823,49 @@ async function hbNextCap(){
   HB_DECK.picks++;HB_DECK.cur=it;HB_DECK.shown.push(it.raw);if(HB_DECK.shown.length>300)HB_DECK.shown.shift();
   return it;
  }finally{HB_DECK.busy=false}
+}
+
+/* ===== 2026-12-31.41 · Habit quotes: several web sources with fallback; the caption always refreshes; source shown ===== */
+const HB_SOURCES=[
+ {name:'ZenQuotes',url:'https://zenquotes.io/api/quotes',map:d=>d.map(x=>({q:x.q,a:x.a}))},
+ {name:'Type.fit',url:'https://type.fit/api/quotes',map:d=>d.map(x=>({q:x.text,a:x.author}))},
+ {name:'Quotable',url:'https://api.quotable.io/quotes?limit=60',map:d=>(d.results||[]).map(x=>({q:x.content,a:x.author}))}
+];
+async function hbFetchBatch(){
+ for(const src of HB_SOURCES){
+  try{
+   const c=new AbortController();const t=setTimeout(()=>c.abort(),6000);
+   const r=await fetch(src.url,{signal:c.signal,cache:'no-store'});clearTimeout(t);
+   if(!r.ok)continue;
+   const d=await r.json();if(!Array.isArray(d)&&!d.results)continue;
+   const items=src.map(Array.isArray(d)?d:d).map(x=>({q:String(x.q||'').replace(/\s+/g,' ').trim(),a:String(x.a||'').replace(/,.*$/,'').trim()}))
+    .filter(x=>x.q&&x.q.length<=120)
+    .map(x=>({raw:x.q,h:x.q,p:(x.a&&x.a.toLowerCase()!=='unknown')?'— '+x.a:'',src:src.name}));
+   if(items.length){HB_DECK.src=src.name;return items}
+  }catch(e){}
+ }
+ HB_DECK.src='Built-in';
+ return QTS.map(x=>({raw:x.q,h:x.q,p:x.a?'— '+x.a:'',src:'Built-in'})).filter(x=>x.h.length<=120);
+}
+(function(){
+ const st=document.createElement('style');
+ st.textContent='.hb-src{display:block;margin-top:8px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}';
+ document.head.appendChild(st);
+})();
+function hbPaintCap(){
+ const h=document.querySelector('.hb-cap-h'),p=document.querySelector('.hb-cap-p');if(!h||!p)return;
+ let src=p.parentElement.querySelector('.hb-src');
+ if(!src){p.insertAdjacentHTML('afterend','<small class="hb-src"></small>');src=p.nextElementSibling}
+ const c=hbCurCap();
+ const apply=()=>{
+  h.textContent='“'+c.h+'”';p.textContent=c.p;p.style.display=c.p?'':'none';
+  const L=c.h.length;h.style.fontSize=L<=40?'':L<=80?'24px':'21px';h.style.lineHeight=L>80?'1.25':'';
+  src.textContent=c.src?'Quote · '+c.src+(c.src==='Built-in'?' (web unavailable)':''):'';
+  [h,p,src].forEach(el=>el.classList.remove('hb-out'));
+ };
+ if(!h.textContent){apply();return}
+ [h,p,src].forEach(el=>el.classList.add('hb-out'));
+ setTimeout(apply,380);
 }
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
