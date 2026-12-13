@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.41';
+const APP_VER='2026-12-31.42';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -5867,6 +5867,53 @@ function hbPaintCap(){
  [h,p,src].forEach(el=>el.classList.add('hb-out'));
  setTimeout(apply,380);
 }
+
+/* ===== 2026-12-31.42 · Habit quotes: only quotes about habits, discipline and consistency; no dashboard quotes ===== */
+const HB_HABIT_RE=/habit|discipline|consisten|routine|daily|every day|practi[cs]e|persever|repeat|small step|one step|progress|effort|compound|streak|keep going|again|begin|start|momentum|step by step|tomorrow/i;
+const HB_SRC2=[
+ {name:'Quotable',url:'https://api.quotable.io/search/quotes?query=habit&limit=50',map:d=>d.results||[]},
+ {name:'Quotable',url:'https://api.quotable.io/search/quotes?query=discipline&limit=50',map:d=>d.results||[]},
+ {name:'Quotable',url:'https://api.quotable.io/search/quotes?query=consistency&limit=50',map:d=>d.results||[]},
+ {name:'ZenQuotes',url:'https://zenquotes.io/api/quotes',map:d=>d.map(x=>({content:x.q,author:x.a}))},
+ {name:'Type.fit',url:'https://type.fit/api/quotes',map:d=>d.map(x=>({content:x.text,author:x.author}))}
+];
+async function hbGet(src){
+ const c=new AbortController();const t=setTimeout(()=>c.abort(),6000);
+ try{
+  const r=await fetch(src.url,{signal:c.signal,cache:'no-store'});if(!r.ok)return [];
+  const d=await r.json();
+  return src.map(d).map(x=>({q:String(x.content||x.q||'').replace(/\s+/g,' ').trim(),a:String(x.author||x.a||'').replace(/,.*$/,'').trim(),s:src.name}));
+ }catch(e){return []}finally{clearTimeout(t)}
+}
+async function hbFetchBatch(){
+ const res=await Promise.all(HB_SRC2.map(hbGet));
+ const seen=new Set();
+ const all=res.flat().filter(x=>x.q&&x.q.length<=120&&HB_HABIT_RE.test(x.q)&&!seen.has(x.q)&&seen.add(x.q));
+ HB_DECK.failed=!all.length;
+ if(!all.length)return [];
+ return all.map(x=>({raw:x.q,h:x.q,p:(x.a&&x.a.toLowerCase()!=='unknown')?'— '+x.a:'',src:x.s}));
+}
+function hbPaintCap(){
+ const h=document.querySelector('.hb-cap-h'),p=document.querySelector('.hb-cap-p');if(!h||!p)return;
+ let src=p.parentElement.querySelector('.hb-src');
+ if(!src){p.insertAdjacentHTML('afterend','<small class="hb-src"></small>');src=p.nextElementSibling}
+ const c=hbCurCap();
+ const label=c.src?'Habit quote · '+c.src:(HB_DECK.failed?'Habit quotes unavailable right now':'Loading habit quotes…');
+ const apply=()=>{
+  if(c.src){h.textContent='“'+c.h+'”';p.textContent=c.p;p.style.display=c.p?'':'none';
+   const L=c.h.length;h.style.fontSize=L<=40?'':L<=80?'24px':'21px';h.style.lineHeight=L>80?'1.25':''}
+  src.textContent=label;
+  [h,p,src].forEach(el=>el.classList.remove('hb-out'));
+ };
+ if(!h.textContent){apply();return}
+ [h,p,src].forEach(el=>el.classList.add('hb-out'));
+ setTimeout(apply,380);
+}
+/* When no quote can be loaded, still refresh the status line so the user knows why */
+(function(){
+ const base=hbNextCap;
+ hbNextCap=async function(){const r=await base.apply(this,arguments);return r||{h:HB_FALLBACK.h,p:HB_FALLBACK.p,src:null,raw:null}};
+})();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
