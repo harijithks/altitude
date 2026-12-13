@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.26';
+const APP_VER='2026-12-31.29';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -5077,6 +5077,309 @@ function showIntro(){
   return base.apply(this,arguments);
  };
 })();
+
+/* ===== 2026-12-31.27 · Milestone photos: always visible, tap to view full screen ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .mcard-pics img,.mpic img{position:relative;z-index:2;cursor:zoom-in;display:block;min-height:40px}
+ #pv{position:fixed;inset:0;z-index:960;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top,0px) 12px env(safe-area-inset-bottom,0px);animation:pvIn .25s ease both}
+ @keyframes pvIn{from{opacity:0}to{opacity:1}}
+ #pv img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6);touch-action:pinch-zoom}
+ #pv button{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.6);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+ `;
+ document.head.appendChild(st);
+})();
+function photoView(src){
+ const old=document.getElementById('pv');if(old)old.remove();
+ const v=document.createElement('div');v.id='pv';
+ v.innerHTML=`<img alt="Milestone photo" src="${src}"><button type="button" aria-label="Close">×</button>`;
+ const close=()=>v.remove();
+ v.addEventListener('click',e=>{if(e.target===v||e.target.tagName==='BUTTON')close()});
+ document.body.appendChild(v);
+}
+/* Any milestone photo tap opens it full screen (loads cloud photos first if needed) */
+document.addEventListener('click',e=>{
+ const im=e.target&&e.target.closest?e.target.closest('img.pimg'):null;if(!im)return;
+ e.preventDefault();e.stopPropagation();
+ const src=im.getAttribute('src');
+ if(src){photoView(src);return}
+ const fid=im.dataset.fid;if(!fid)return;
+ loadPicFid(fid).then(d=>{if(d){im.src=d;photoView(d)}else toast('This photo is not available yet. Check your internet connection.')}).catch(()=>toast('This photo is not available yet. Check your internet connection.'));
+},true);
+/* Cloud photos load on every redraw, including search, filter and the photo picker */
+(function(){
+ const base=render;
+ render=function(){const r=base.apply(this,arguments);try{paintPics()}catch(e){}return r};
+})();
+(function(){
+ const b=mRefresh;
+ mRefresh=function(){const r=b.apply(this,arguments);try{paintPics()}catch(e){}return r};
+})();
+(function(){
+ const b=renderMPics;
+ renderMPics=function(){const r=b.apply(this,arguments);try{paintPics()}catch(e){}return r};
+})();
+
+/* ===== 2026-12-31.28 · Habits: build good habits, break bad ones, rewards by type, analytics, coach ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .hb{display:grid;gap:14px;padding-bottom:24px}
+ .hb-hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:22px 20px;border-radius:26px;background:linear-gradient(135deg,#0f172a,#1e293b 55%,#0f766e);color:#fff;box-shadow:0 18px 40px -18px rgba(15,118,110,.55);position:relative;overflow:hidden}
+ .hb-hero::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(94,234,212,.25),transparent 70%)}
+ .hb-hero small{letter-spacing:.22em;font-size:10px;opacity:.7;font-weight:800}
+ .hb-hero h2{font-size:28px;font-weight:850;letter-spacing:-.02em;margin:6px 0 6px;line-height:1.1}
+ .hb-hero p{opacity:.82;font-size:13px;margin:0;max-width:200px;line-height:1.45}
+ .hb-ring{position:relative;width:104px;height:104px;flex:none}
+ .hb-ring svg{transform:rotate(-90deg);width:100%;height:100%}
+ .hb-trk{fill:none;stroke:rgba(255,255,255,.15);stroke-width:8}
+ .hb-val{fill:none;stroke:#5eead4;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+ .hb-ring b{position:absolute;left:0;right:0;top:40%;transform:translateY(-50%);text-align:center;font-size:22px;font-weight:800}
+ .hb-ring small{position:absolute;left:0;right:0;bottom:20px;text-align:center;font-size:10px;opacity:.7;letter-spacing:.1em}
+ .hb-come{padding:14px 16px;border-radius:18px;border:1px solid var(--bd);background:var(--cd);font-size:13px;line-height:1.5;border-left:3px solid #f59e0b}
+ .hb-come b{display:block;font-size:14px;margin-bottom:2px}
+ .hb-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .hb-kpi{padding:14px;border-radius:18px;background:var(--cd);border:1px solid var(--bd)}
+ .hb-kpi small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);font-weight:800}
+ .hb-kpi b{display:block;font-size:24px;font-weight:850;margin-top:4px;font-variant-numeric:tabular-nums}
+ .hb-sec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+ .hb-sec h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em}
+ .hb-sec small{color:var(--mu);font-size:11px}
+ .hb-add{border:1px solid var(--bd);background:var(--cd);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:750;cursor:pointer;color:inherit;white-space:nowrap}
+ .hb-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:14px;border-radius:20px;background:var(--cd);border:1px solid var(--bd)}
+ .hb-em{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:23px;background:rgba(127,127,127,.12)}
+ .hb-name{font-weight:750;font-size:15px;line-height:1.25}
+ .hb-meta{font-size:11px;color:var(--mu);margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+ .hb-tag{font-size:9.5px;font-weight:850;letter-spacing:.08em;padding:3px 7px;border-radius:999px;text-transform:uppercase}
+ .hb-tag.good{background:rgba(16,185,129,.16);color:#059669}
+ .hb-tag.bad{background:rgba(244,63,94,.14);color:#e11d48}
+ .hb-spark{display:flex;gap:3px;align-items:flex-end;height:18px;margin-top:8px}
+ .hb-spark i{flex:1;border-radius:2px;background:rgba(127,127,127,.22);min-height:3px}
+ .hb-spark i.ok{background:#10b981}.hb-spark i.dis{background:#f43f5e}.hb-spark i.sl{background:#f59e0b}
+ .hb-tog{width:54px;height:54px;border-radius:18px;border:0;cursor:pointer;display:grid;place-items:center;background:rgba(127,127,127,.14);color:var(--mu);transition:transform .2s,background .25s,box-shadow .25s}
+ .hb-tog.on{background:#10b981;color:#fff;box-shadow:0 10px 24px -10px #10b981;animation:hbPop .35s cubic-bezier(.34,1.6,.64,1)}
+ .hb-tog.dis{background:rgba(127,127,127,.14)}
+ .hb-tog.dis.on{background:#f43f5e;box-shadow:0 10px 24px -10px #f43f5e}
+ .hb-tog.sl{background:#f59e0b;color:#fff;box-shadow:0 10px 24px -10px #f59e0b}
+ .hb-tog:active{transform:scale(.92)}
+ .hb-tog svg{width:22px;height:22px}
+ .hb-tog-l{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-align:center;margin-top:4px;color:var(--mu);text-transform:uppercase}
+ .hb-tg{display:grid;justify-items:center}
+ @keyframes hbPop{from{transform:scale(.8)}to{transform:scale(1)}}
+ .hb-coach{display:grid;gap:10px}
+ .hb-ins{padding:14px 16px;border-radius:18px;background:var(--cd);border:1px solid var(--bd);border-left:3px solid var(--mu)}
+ .hb-ins.win{border-left-color:#10b981}.hb-ins.warn{border-left-color:#f59e0b}.hb-ins.motive{border-left-color:#6366f1}
+ .hb-ins b{font-size:14px}.hb-ins p{margin:5px 0 0;font-size:13px;line-height:1.5;color:var(--mu)}
+ .hb-heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:4px;padding:14px;border-radius:20px;background:var(--cd);border:1px solid var(--bd)}
+ .hb-heat i{display:block;width:100%;aspect-ratio:1;border-radius:4px;background:rgba(127,127,127,.12)}
+ .hb-heat i.l1{background:#a7f3d0}.hb-heat i.l2{background:#34d399}.hb-heat i.l3{background:#059669}.hb-heat i.l4{background:#064e3b}
+ .hb-heat i.tdy{box-shadow:0 0 0 2px var(--tx,#111)}
+ .hb-week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:160px;padding:14px;border-radius:20px;background:var(--cd);border:1px solid var(--bd)}
+ .hb-col{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+ .hb-col i{width:100%;border-radius:10px;background:linear-gradient(#5eead4,#059669);min-height:4px;animation:hbGrow .9s cubic-bezier(.2,.8,.2,1) both}
+ @keyframes hbGrow{from{height:0}}
+ .hb-col span{font-size:10px;color:var(--mu);font-weight:800}
+ .hb-col em{font-style:normal;font-size:10px;font-weight:850}
+ .hb-wal{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .hb-rw{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:14px;border-radius:20px;background:var(--cd);border:1px solid var(--bd);margin-top:10px}
+ .hb-rw .hb-em{width:42px;height:42px;font-size:20px}
+ .hb-bar{height:6px;border-radius:9px;background:rgba(127,127,127,.15);overflow:hidden;margin-top:9px}
+ .hb-bar i{display:block;height:100%;background:linear-gradient(90deg,#10b981,#5eead4);border-radius:9px;transition:width .8s}
+ .hb-bar.dis i{background:linear-gradient(90deg,#f43f5e,#fb7185)}
+ .hb-rw button{border:0;border-radius:12px;padding:9px 12px;font-weight:800;font-size:12px;cursor:pointer;background:var(--tx,#111);color:var(--bg,#fff);white-space:nowrap}
+ .hb-rw button:disabled{opacity:.4;cursor:default}
+ .hb-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+ .hb-seg button,.hb-emo button{border:1px solid var(--bd);background:var(--cd);color:inherit;border-radius:14px;padding:10px;font-weight:700;cursor:pointer}
+ .hb-seg button.on,.hb-emo button.on{border-color:#10b981;box-shadow:0 0 0 2px rgba(16,185,129,.25)}
+ .hb-emo{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:6px}
+ .hb-emo button{padding:8px 0;font-size:18px}
+ .hb-foot{font-size:11px;color:var(--mu);text-align:center;margin:10px 0 0;line-height:1.5}
+ .hb-empty{padding:30px 18px;border-radius:20px;border:1px dashed var(--bd);text-align:center;color:var(--mu);line-height:1.6}
+ `;
+ document.head.appendChild(st);
+})();
+
+/* ----- data ----- */
+const HB_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>';
+const HB_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+const HB_SHIELD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>';
+const HB_PTS_GOOD=10, HB_PTS_BAD=15;
+function hbData(){
+ if(!S.habits)S.habits=[];
+ if(!S.hlog)S.hlog={};
+ if(!S.hrw)S.hrw=[{id:'rw1',n:'Favourite coffee',e:'☕',c:100,t:'good'},{id:'rw2',n:'Movie night',e:'🎬',c:250,t:'good'},{id:'rw3',n:'Guilt-free dessert',e:'🍰',c:150,t:'bad'},{id:'rw4',n:'New book',e:'📚',c:400,t:'bad'}];
+ if(!S.hspent)S.hspent={good:0,bad:0};
+ return S.habits;
+}
+function hbFind(id){return (S.habits||[]).find(h=>h.id===id)}
+function hbAdd(iso,n){const x=new Date(iso+'T00:00');x.setDate(x.getDate()+n);return ymd(x)}
+function hbSt(h,d){return ((S.hlog||{})[d]||{})[h.id]||''}
+function hbSet(h,d,v){S.hlog=S.hlog||{};S.hlog[d]=S.hlog[d]||{};if(v)S.hlog[d][h.id]=v;else delete S.hlog[d][h.id];if(!Object.keys(S.hlog[d]).length)delete S.hlog[d]}
+function hbOk(h,d){return h.type==='good'?hbSt(h,d)==='done':hbSt(h,d)!=='slip'}
+function hbDays(h){const out=[];let d=h.created;const t=td();let g=0;while(d&&d<=t&&g++<1200){out.push(d);d=hbAdd(d,1)}return out}
+function hbStreak(h){let d=td();if(!hbOk(h,d)&&hbSt(h,d)!=='')return 0;if(!hbOk(h,d))d=hbAdd(d,-1);let n=0;while(d>=h.created&&hbOk(h,d)&&n<2000){n++;d=hbAdd(d,-1)}return n}
+function hbBest(h){let best=0,run=0;hbDays(h).forEach(d=>{if(hbOk(h,d)){run++;if(run>best)best=run}else run=0});return best}
+function hbRate(h,n){let ok=0,den=0;for(let k=0;k<n;k++){const d=hbAdd(td(),-k);if(d<h.created)break;if(k===0&&hbSt(h,d)==='')continue;den++;if(hbOk(h,d))ok++}return den?Math.round(ok/den*100):0}
+function hbSlips(h,n){let c=0;for(let k=0;k<n;k++){if(hbSt(h,hbAdd(td(),-k))==='slip')c++}return c}
+function hbPoints(type){
+ let e=0;(S.habits||[]).forEach(h=>{if(h.type!==type)return;Object.values((S.hlog||{})).forEach(day=>{const v=day[h.id];if(type==='good'&&v==='done')e+=HB_PTS_GOOD;if(type==='bad'&&v==='resisted')e+=HB_PTS_BAD})});
+ return e
+}
+function hbBal(type){return hbPoints(type)-((S.hspent||{})[type]||0)}
+function hbWeekRate(){let ok=0,den=0;const goods=(S.habits||[]).filter(h=>h.type==='good');goods.forEach(h=>{for(let k=1;k<=7;k++){const d=hbAdd(td(),-k);if(d<h.created)continue;den++;if(hbSt(h,d)==='done')ok++}});return den?Math.round(ok/den*100):0}
+function hbComeback(h){const t=td(),y=hbAdd(t,-1),y2=hbAdd(t,-2);return h.type==='good'&&h.created<=y2&&hbSt(h,y)!=='done'&&hbSt(h,y2)!=='done'&&hbSt(h,t)!=='done'}
+
+/* ----- coach: rules over your own logs (no external AI) ----- */
+function hbInsights(){
+ const H=S.habits||[],out=[];if(!H.length)return [{t:'Start with one habit',m:'Pick one small good habit you can finish in two minutes. Consistency beats intensity.',tone:'motive'}];
+ const t=td(),good=H.filter(h=>h.type==='good'),bad=H.filter(h=>h.type==='bad');
+ if(good.length){const n=good.filter(h=>hbSt(h,t)==='done').length;out.push(n===good.length?{t:'Perfect day so far',m:'Every good habit is done. That is the streak working.',tone:'win'}:{t:n+' of '+good.length+' good habits done today',m:'Finish the smallest one first. Momentum builds from the quick wins.',tone:''})}
+ H.forEach(h=>{const st=hbStreak(h);
+  if(h.type==='good'){
+   if(hbComeback(h))out.push({t:'Never miss twice: '+h.name,m:'You missed yesterday. Missing today would make it a habit of missing. Do the two-minute version now.',tone:'warn'});
+   else if(hbRate(h,14)<40&&hbDays(h).length>=5)out.push({t:h.name+' is slipping',m:'Only '+hbRate(h,14)+'% in the last two weeks. Shrink it: do the smallest version for three days, then build back up.',tone:'warn'});
+   else if(st>=7)out.push({t:st+'-day streak: '+h.name,m:'Streaks above a week are where habits start to run on autopilot. Protect the next one.',tone:'win'});
+  }else{
+   const sl=hbSlips(h,7);
+   if(sl>=2)out.push({t:h.name+': '+sl+' slips this week',m:'Name the trigger before the slip, then put your replacement action right where the urge starts.',tone:'warn'});
+   else if(st>=7)out.push({t:st+' clean days: '+h.name,m:'You are rewiring the urge. Keep a replacement ready for the moment it shows up.',tone:'win'});
+  }});
+ const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],tot=[0,0,0,0,0,0,0],dn=[0,0,0,0,0,0,0];
+ good.forEach(h=>{for(let k=1;k<=56;k++){const d=hbAdd(t,-k);if(d<h.created)continue;const w=new Date(d+'T00:00').getDay();tot[w]++;if(hbSt(h,d)==='done')dn[w]++}});
+ let worst=-1,wr=101;for(let w=0;w<7;w++){if(tot[w]>=4){const p=Math.round(dn[w]/tot[w]*100);if(p<wr){wr=p;worst=w}}}
+ if(worst>=0&&wr<60)out.push({t:DN[worst]+' is your weakest day',m:'You complete '+wr+'% of good habits on '+DN[worst]+'s. Plan a smaller version for that day in advance.',tone:'warn'});
+ const all=good.reduce((s,h)=>s+hbDays(h).filter(d=>hbSt(h,d)==='done').length,0);
+ out.push({t:'Motivation',m:all===0?'Day one is about showing up, not being perfect. One tap today starts the streak.':all<20?'You have logged '+all+' good actions. The compounding has started.':'You have logged '+all+' good actions. Each one is proof that you are someone who does this.',tone:'motive'});
+ return out;
+}
+
+/* ----- views ----- */
+function hbRow(h){
+ const t=td(),v=hbSt(h,t),good=h.type==='good';
+ const cls=v?(good?'on':v==='resisted'?'on dis':'sl'):(good?'':'dis');
+ const label=good?(v==='done'?'Done':'Mark'):(v==='resisted'?'Resisted':v==='slip'?'Slipped':'Resist');
+ const cells=[];for(let k=13;k>=0;k--){const d=hbAdd(t,-k);if(d<h.created){cells.push('<i></i>');continue}const ok=hbOk(h,d);const sl=hbSt(h,d)==='slip';cells.push(`<i class="${good?(ok?'ok':''):(sl?'sl':'ok')}"></i>`)}
+ return `<div class="hb-row">
+  <div class="hb-em">${esc(h.emoji||'✨')}</div>
+  <div style="min-width:0">
+   <div class="hb-name">${esc(h.name)}</div>
+   <div class="hb-meta"><span class="hb-tag ${h.type}">${good?'Build':'Break'}</span><span>🔥 ${hbStreak(h)} day${hbStreak(h)===1?'':'s'}</span><span>Best ${hbBest(h)}</span></div>
+   <div class="hb-spark">${cells.join('')}</div>
+  </div>
+  <div class="hb-tg">
+   <button class="hb-tog ${cls}" data-a="hbck" data-id="${h.id}" data-d="${t}" aria-label="${esc(label)} ${esc(h.name)}">${good?HB_CHECK:HB_SHIELD}</button>
+   ${good?'':''}<div class="hb-tog-l">${label}</div>
+   ${!good&&v!=='slip'?`<button class="hb-tog-l" style="background:none;border:0;padding:0;color:#f59e0b;cursor:pointer;font-size:9.5px;font-weight:800;letter-spacing:.06em" data-a="hbck" data-id="${h.id}" data-d="${t}" data-x="1">I slipped</button>`:''}
+  </div>
+ </div>`;
+}
+function hbHeat(){
+ const goods=(S.habits||[]).filter(h=>h.type==='good');const t=td();
+ if(!goods.length)return '<div class="hb-empty">Your heatmap appears once you add a good habit.</div>';
+ let start=hbAdd(t,-90);while(new Date(start+'T00:00').getDay()!==0)start=hbAdd(start,-1);
+ const cells=[];let d=start;let g=0;
+ while(d<=t&&g++<200){const isT=d===t;const elig=goods.filter(h=>d>=h.created);
+  if(!elig.length)cells.push(`<i></i>`);
+  else{const f=elig.filter(h=>hbSt(h,d)==='done').length/elig.length;const c=f===0?'':f<.34?'l1':f<.67?'l2':f<1?'l3':'l4';cells.push(`<i class="${c}${isT?' tdy':''}" title="${d}"></i>`)}
+  d=hbAdd(d,1)}
+ return `<div class="hb-heat">${cells.join('')}</div>`;
+}
+function hbWeekChart(){
+ const goods=(S.habits||[]).filter(h=>h.type==='good');const DN=['S','M','T','W','T','F','S'];const t=td();
+ if(!goods.length)return '<div class="hb-empty">Weekday patterns appear after a few days of good habits.</div>';
+ const tot=[0,0,0,0,0,0,0],dn=[0,0,0,0,0,0,0];
+ goods.forEach(h=>{for(let k=1;k<=56;k++){const d=hbAdd(t,-k);if(d<h.created)continue;const w=new Date(d+'T00:00').getDay();tot[w]++;if(hbSt(h,d)==='done')dn[w]++}});
+ const cols=DN.map((l,w)=>{const p=tot[w]?Math.round(dn[w]/tot[w]*100):0;return `<div class="hb-col"><em>${tot[w]?p+'%':'–'}</em><i style="height:${Math.max(p,tot[w]?4:0)}%"></i><span>${l}</span></div>`});
+ return `<div class="hb-week">${cols.join('')}</div>`;
+}
+function hbRewards(){
+ const rw=S.hrw||[];
+ return rw.map(r=>{const bal=hbBal(r.t),pct=Math.min(100,Math.round(bal/r.c*100)),can=bal>=r.c;
+  return `<div class="hb-rw"><div class="hb-em">${esc(r.e||'🎁')}</div><div style="min-width:0"><div class="hb-name">${esc(r.n)}</div><div class="hb-meta"><span class="hb-tag ${r.t}">${r.t==='good'?'Build points':'Discipline points'}</span><span>${r.c} pts</span></div><div class="hb-bar ${r.t==='bad'?'dis':''}"><i style="width:${pct}%"></i></div></div><button data-a="hbredeem" data-id="${r.id}" ${can?'':'disabled'}>${can?'Redeem':(r.c-bal)+' to go'}</button></div>`}).join('');
+}
+
+function hbV(){
+ hbData();const H=S.habits,t=td();
+ const good=H.filter(h=>h.type==='good');
+ const doneG=good.filter(h=>hbSt(h,t)==='done').length;
+ const pct=good.length?Math.round(doneG/good.length*100):0;
+ const C=2*Math.PI*44,off=C*(1-pct/100);
+ const best=Math.max(0,...H.map(hbBest));
+ const cb=H.find(hbComeback);
+ const ins=hbInsights();
+ return `<div class="hb">
+ <section class="hb-hero"><div><small>HABIT TRACKER</small><h2>Never miss twice.</h2><p>Getting back on track is the habit that matters most.</p></div>
+  <div class="hb-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="hb-trk"/><circle cx="50" cy="50" r="44" class="hb-val" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${off.toFixed(1)}"/></svg><b>${pct}%</b><small>TODAY</small></div></section>
+ ${cb?`<div class="hb-come"><b>Back on track</b>${esc(cb.name)} was missed yesterday and today is still open. Do the smallest version now.</div>`:''}
+ <div class="hb-kpis">
+  <div class="hb-kpi"><small>Build points</small><b>${hbBal('good')}</b></div>
+  <div class="hb-kpi"><small>Discipline points</small><b>${hbBal('bad')}</b></div>
+  <div class="hb-kpi"><small>Best streak</small><b>${best}<span style="font-size:13px;opacity:.6"> days</span></b></div>
+  <div class="hb-kpi"><small>Last 7 days</small><b>${hbWeekRate()}%</b></div>
+ </div>
+ <div class="hb-sec"><h3>Today</h3><button class="hb-add" data-a="hbnew">+ New habit</button></div>
+ ${H.length?H.map(hbRow).join(''):'<div class="hb-empty"><b style="color:inherit">No habits yet</b><br>Add one good habit to build, and one bad habit to break. Each day is one tap.</div>'}
+ <div class="hb-sec"><h3>Coach</h3><small>From your logs, on this device</small></div>
+ <div class="hb-coach">${ins.map(i=>`<div class="hb-ins ${i.tone||''}"><b>${esc(i.t)}</b><p>${esc(i.m)}</p></div>`).join('')}</div>
+ <div class="hb-sec"><h3>Last 13 weeks</h3><small>Good habits done</small></div>
+ ${hbHeat()}
+ <div class="hb-sec"><h3>Your week</h3><small>Completion by weekday</small></div>
+ ${hbWeekChart()}
+ <div class="hb-sec"><h3>Rewards</h3><button class="hb-add" data-a="hbrwnew">+ Reward</button></div>
+ ${hbRewards()}
+ <p class="hb-foot">Good habits earn ${HB_PTS_GOOD} build points a day. Resisting a bad habit earns ${HB_PTS_BAD} discipline points. Each reward is paid from the points of its own type.</p>
+ </div>`;
+}
+function hbMount(){
+ const sbNav=document.querySelectorAll('.sb .nv');
+ if(sbNav.length&&!document.querySelector('.sb .nv[data-v="habit"]')){const b=document.createElement('button');b.className='nv';b.dataset.a='nav';b.dataset.v='habit';b.innerHTML=HB_ICON+'<span>Habits</span>';sbNav[sbNav.length-1].insertAdjacentElement('afterend',b)}
+ const bn=document.querySelector('nav.bn');
+ if(bn&&!bn.querySelector('[data-v="habit"]')){const b=document.createElement('button');b.dataset.a='nav';b.dataset.v='habit';b.innerHTML=HB_ICON+'<span>Habits</span>';bn.appendChild(b)}
+ document.querySelectorAll('[data-v="habit"]').forEach(b=>b.classList.toggle('on',U.view==='habit'));
+ if(U.view!=='habit')return;
+ const h1=document.querySelector('.tp h1');if(h1)h1.textContent='Habits';
+ const w=document.querySelector('.wrap');if(w){w.innerHTML=hbV()}
+}
+(function(){const b=render;render=function(){const r=b.apply(this,arguments);try{hbMount()}catch(e){console.error('habits',e)}return r}})();
+
+/* ----- actions ----- */
+H.hbck=t=>{const h=hbFind(t.dataset.id);if(!h)return;const d=t.dataset.d||td();const cur=hbSt(h,d);let nx;
+ if(t.dataset.x){nx='slip'}
+ else if(h.type==='good')nx=cur==='done'?'':'done';
+ else nx=cur===''?'resisted':cur==='resisted'?'':'resisted';
+ hbSet(h,d,nx);save();
+ if(nx==='done')toast('+'+HB_PTS_GOOD+' build points · '+h.name);
+ else if(nx==='resisted')toast('+'+HB_PTS_BAD+' discipline points · you chose better');
+ else if(nx==='slip')toast('Slip logged. Never miss twice: make the next good choice today.');
+ render()};
+H.hbtype=t=>{const f=t.closest('#modal');if(!f)return;const v=t.dataset.v;document.getElementById('hb-t').value=v;f.querySelectorAll('[data-a="hbtype"]').forEach(b=>b.classList.toggle('on',b.dataset.v===v))};
+H.hbemo=t=>{const f=t.closest('#modal');if(!f)return;const v=t.dataset.v;document.getElementById('hb-e').value=v;f.querySelectorAll('[data-a="hbemo"]').forEach(b=>b.classList.toggle('on',b.dataset.v===v))};
+function hbForm(h){hbData();const x=h||{name:'',type:'good',emoji:'✨'};const E=['✨','💧','📖','🏃','🧘','🥗','🛏️','💪','🧠','✍️','🚭','📵','🍬','☕','🎯','🌅','🚶','🎧'];
+ modal(`<h3>${h?'Edit habit':'New habit'}</h3>
+ <label class="l">Name</label><input class="in" id="hb-n" value="${esc(x.name)}" placeholder="Read 10 pages, No phone in bed…">
+ <label class="l">Type</label><div class="hb-seg"><button type="button" class="${x.type==='good'?'on':''}" data-a="hbtype" data-v="good">Build (good)</button><button type="button" class="${x.type==='bad'?'on':''}" data-a="hbtype" data-v="bad">Break (bad)</button></div><input type="hidden" id="hb-t" value="${x.type}">
+ <label class="l" style="margin-top:12px">Symbol</label><div class="hb-emo">${E.map(e=>`<button type="button" class="${e===x.emoji?'on':''}" data-a="hbemo" data-v="${e}">${e}</button>`).join('')}</div><input type="hidden" id="hb-e" value="${esc(x.emoji)}">
+ <div class="r2" style="justify-content:space-between;margin-top:18px">${h?`<button type="button" class="btn dg" data-a="hbdel" data-id="${h.id}">Delete</button>`:'<span></span>'}<button type="button" class="btn" data-a="hbsave" data-id="${h?h.id:''}">Save habit</button></div>`)}
+H.hbnew=()=>hbForm(null);
+H.hbedit=t=>hbForm(hbFind(t.dataset.id));
+H.hbsave=t=>{hbData();const name=(document.getElementById('hb-n').value||'').trim();if(!name)return toast('Give the habit a name');
+ const type=document.getElementById('hb-t').value==='bad'?'bad':'good',emoji=document.getElementById('hb-e').value||'✨';
+ if(t.dataset.id){const h=hbFind(t.dataset.id);if(h)Object.assign(h,{name,type,emoji})}
+ else S.habits.push({id:uid(),name,type,emoji,created:td()});
+ save();const c=document.querySelector('#modal [data-a="mx"]');if(c)c.click();render();toast('Habit saved')};
+H.hbdel=t=>ask('Delete this habit and its history?',()=>{S.habits=(S.habits||[]).filter(h=>h.id!==t.dataset.id);Object.keys(S.hlog||{}).forEach(d=>{delete S.hlog[d][t.dataset.id];if(!Object.keys(S.hlog[d]).length)delete S.hlog[d]});save();render();toast('Habit deleted')});
+H.hbredeem=t=>{hbData();const r=(S.hrw||[]).find(x=>x.id===t.dataset.id);if(!r)return;const bal=hbBal(r.t);if(bal<r.c)return toast('Need '+(r.c-bal)+' more '+(r.t==='good'?'build':'discipline')+' points');
+ S.hspent[r.t]=(S.hspent[r.t]||0)+r.c;save();render();toast('Enjoy: '+r.n+' 🎉')};
+H.hbrwnew=()=>{modal(`<h3>New reward</h3>
+ <label class="l">Name</label><input class="in" id="hb-rn" placeholder="Weekend trip, Massage…">
+ <label class="l">Cost (points)</label><input class="in" id="hb-rc" type="number" min="10" value="200">
+ <label class="l" style="margin-top:12px">Paid from</label><div class="hb-seg"><button type="button" class="on" data-a="hbrtype" data-v="good">Build points</button><button type="button" data-a="hbrtype" data-v="bad">Discipline points</button></div><input type="hidden" id="hb-rt" value="good">
+ <div class="r2" style="justify-content:flex-end;margin-top:18px"><button type="button" class="btn" data-a="hbrsave">Save reward</button></div>`)};
+H.hbrtype=t=>{const f=t.closest('#modal');const v=t.dataset.v;document.getElementById('hb-rt').value=v;f.querySelectorAll('[data-a="hbrtype"]').forEach(b=>b.classList.toggle('on',b.dataset.v===v))};
+H.hbrsave=()=>{hbData();const n=(document.getElementById('hb-rn').value||'').trim(),c=+document.getElementById('hb-rc').value,tp=document.getElementById('hb-rt').value==='bad'?'bad':'good';
+ if(!n)return toast('Name the reward');if(!(c>=10))return toast('Set a cost of at least 10 points');
+ S.hrw.push({id:uid(),n,e:'🎁',c,t:tp});save();const x=document.querySelector('#modal [data-a="mx"]');if(x)x.click();render();toast('Reward added')};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
