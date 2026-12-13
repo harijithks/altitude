@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.32';
+const APP_VER='2026-12-31.34';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -5475,6 +5475,117 @@ document.addEventListener('input',e=>{
  const l=document.getElementById('hb-lbl');if(l)l.textContent=hbPLabel(p);
  document.querySelectorAll('.hb-stops span').forEach((x,j)=>x.classList.toggle('on',j===i));
 });
+
+/* ===== 2026-12-31.33 · Bottom bar: exactly five tabs; Activity map with dates and day detail ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ nav.bn>button{flex:0 0 20%;min-width:20%;max-width:20%}
+ nav.bn>button span{font-size:10px!important;white-space:nowrap;overflow:visible!important;text-overflow:clip!important;letter-spacing:.01em}
+ .hb-scroll{overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ .hb-scroll::-webkit-scrollbar{display:none}
+ .hb-cal{display:grid;grid-template-rows:auto repeat(7,auto);gap:5px;align-items:center}
+ .hb-mo{font-size:10px;font-weight:800;color:var(--mu);white-space:nowrap;align-self:end;padding-bottom:3px}
+ .hb-wd{font-size:10px;font-weight:800;color:var(--mu);text-align:center;width:14px}
+ .hb-cell{aspect-ratio:1;width:100%;min-width:0;border:0;border-radius:8px;background:rgba(127,127,127,.14);color:var(--tx,#111);font-size:11px;font-weight:800;display:grid;place-items:center;cursor:pointer;padding:0;font-variant-numeric:tabular-nums;transition:transform .15s}
+ .hb-cell:active{transform:scale(.9)}
+ .hb-cell.l1{background:#a7f3d0;color:#064e3b}.hb-cell.l2{background:#34d399;color:#064e3b}
+ .hb-cell.l3{background:#059669;color:#fff}.hb-cell.l4{background:#064e3b;color:#fff}
+ .hb-cell.none{background:rgba(127,127,127,.06);color:var(--mu)}
+ .hb-cell.tdy{box-shadow:0 0 0 2px var(--tx,#111)}
+ .hb-cell.sel{outline:2px solid #10b981;outline-offset:2px}
+ .hb-out{visibility:hidden}
+ .hb-cal.wide .hb-cell{width:34px}
+ .hb-range{font-size:12px;color:var(--mu);margin-top:6px}
+ .hb-cdet{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(127,127,127,.08);font-size:13px}
+ .hb-chd{font-weight:800;margin-bottom:6px;font-size:14px}
+ .hb-cr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid rgba(127,127,127,.15)}
+ .hb-cr b{font-size:12px;color:var(--mu);white-space:nowrap}
+ .hb-cr b.ok{color:#059669}.hb-cr b.sl{color:#d97706}
+ `;
+ document.head.appendChild(st);
+})();
+
+function hbFmt(d,o){return new Date(d+'T00:00').toLocaleDateString('en-IN',o||{day:'numeric',month:'short',year:'numeric'})}
+function hbDetailDay(){return U.hbD||td()}
+function hbDayText(d){
+ const head=hbFmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const hs=(S.habits||[]).filter(h=>h.created<=d);
+ if(!hs.length)return '<div class="hb-chd">'+head+'</div><div>No habits on this day yet.</div>';
+ const rows=hs.map(h=>{const v=hbSt(h,d);
+  const txt=h.type==='good'?(v==='done'?'Done':'Not done'):(v==='resisted'?'Resisted':v==='slip'?'Slipped':'No entry');
+  const cls=(v==='done'||v==='resisted')?'ok':v==='slip'?'sl':'';
+  return `<div class="hb-cr"><span>${esc(h.emoji||'✨')} ${esc(h.name)}</span><b class="${cls}">${txt}</b></div>`}).join('');
+ return `<div class="hb-chd">${head}</div>${rows}`;
+}
+function hbBody(p){
+ const all=S.habits||[],goods=all.filter(h=>h.type==='good'),t=td(),from=hbAdd(t,-(p-1));
+ if(!goods.length)return '<div class="hb-empty">The activity map appears once you add a good habit.</div>';
+ let sun=from;while(new Date(sun+'T00:00').getDay()!==0)sun=hbAdd(sun,-1);
+ const weeks=[];let wk=sun;while(wk<=t){weeks.push(wk);wk=hbAdd(wk,7)}
+ const nc=weeks.length,showNum=p<=60,wide=nc>12;
+ let html='',prevM=-1;
+ weeks.forEach((w,c)=>{const dt=new Date(w+'T00:00'),m=dt.getMonth();
+  const lbl=m!==prevM?dt.toLocaleDateString('en-IN',{month:'short'})+((m===0||c===0)?' '+dt.getFullYear():''):'';
+  prevM=m;html+=`<span class="hb-mo" style="grid-column:${c+2};grid-row:1">${lbl}</span>`});
+ ['S','M','T','W','T','F','S'].forEach((l,w)=>{html+=`<span class="hb-wd" style="grid-column:1;grid-row:${w+2}">${l}</span>`});
+ const sel=hbDetailDay();
+ weeks.forEach((w,c)=>{for(let k=0;k<7;k++){const d=hbAdd(w,k),pos=`grid-column:${c+2};grid-row:${k+2}`;
+  if(d<from||d>t){html+=`<i class="hb-cell hb-out" style="${pos}"></i>`;continue}
+  const elig=goods.filter(h=>d>=h.created);let cls;
+  if(!elig.length)cls='none';
+  else{const f=elig.filter(h=>hbSt(h,d)==='done').length/elig.length;cls=f===0?'l0':f<.34?'l1':f<.67?'l2':f<1?'l3':'l4'}
+  html+=`<button type="button" class="hb-cell ${cls}${d===t?' tdy':''}${d===sel?' sel':''}" style="${pos}" data-a="hbday" data-d="${d}" aria-label="${hbFmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}">${showNum?(+d.slice(8,10)):''}</button>`}});
+ return `<div class="hb-scroll"><div class="hb-cal${wide?' wide':''}" style="grid-template-columns:auto repeat(${nc},${wide?'34px':'minmax(0,1fr)'})">${html}</div></div>
+ <div class="hb-range">${hbFmt(from)} – ${hbFmt(t)}</div>
+ <div class="hb-cdet" id="hb-cdet">${hbDayText(sel)}</div>
+ <div class="hb-rate">${hbPeriodRate(p)}% of good habits done over this period · tap any day</div>`;
+}
+H.hbday=t=>{U.hbD=t.dataset.d;const el=document.getElementById('hb-cdet');if(el)el.innerHTML=hbDayText(U.hbD);document.querySelectorAll('.hb-cell.sel').forEach(x=>x.classList.remove('sel'));t.classList.add('sel')};
+
+/* ===== 2026-12-31.34 · Activity map: compact, readable in one look on laptop and phone ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .hb-act{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+ @media (min-width:760px){.hb-act{grid-template-columns:auto minmax(240px,300px);justify-content:start;gap:22px}}
+ .hb-cal .hb-cell{width:18px;height:18px;aspect-ratio:auto;border-radius:5px;font-size:9px;font-weight:800}
+ .hb-cal .hb-mo{font-size:9px;padding-bottom:2px}
+ .hb-cal .hb-wd{font-size:9px;width:12px}
+ .hb-cal{gap:4px}
+ .hb-per .hb-cdet{margin-top:0;font-size:12px;padding:10px 12px}
+ .hb-per .hb-chd{font-size:13px;margin-bottom:4px}
+ .hb-per .hb-cr{padding:4px 0}
+ .hb-per .hb-rate{margin-top:0}
+ .hb-per .hb-range{margin-top:4px}
+ `;
+ document.head.appendChild(st);
+})();
+function hbBody(p){
+ const all=S.habits||[],goods=all.filter(h=>h.type==='good'),t=td(),from=hbAdd(t,-(p-1));
+ if(!goods.length)return '<div class="hb-empty">The activity map appears once you add a good habit.</div>';
+ let sun=from;while(new Date(sun+'T00:00').getDay()!==0)sun=hbAdd(sun,-1);
+ const weeks=[];let wk=sun;while(wk<=t){weeks.push(wk);wk=hbAdd(wk,7)}
+ const nc=weeks.length,sel=hbDetailDay();
+ let html='',prevM=-1;
+ weeks.forEach((w,c)=>{const dt=new Date(w+'T00:00'),m=dt.getMonth();
+  const lbl=m!==prevM?dt.toLocaleDateString('en-IN',{month:'short'})+((m===0||c===0)?' '+dt.getFullYear():''):'';
+  prevM=m;html+=`<span class="hb-mo" style="grid-column:${c+2};grid-row:1">${lbl}</span>`});
+ ['S','M','T','W','T','F','S'].forEach((l,w)=>{html+=`<span class="hb-wd" style="grid-column:1;grid-row:${w+2}">${l}</span>`});
+ weeks.forEach((w,c)=>{for(let k=0;k<7;k++){const d=hbAdd(w,k),pos=`grid-column:${c+2};grid-row:${k+2}`;
+  if(d<from||d>t){html+=`<i class="hb-cell hb-out" style="${pos}"></i>`;continue}
+  const elig=goods.filter(h=>d>=h.created);let cls;
+  if(!elig.length)cls='none';
+  else{const f=elig.filter(h=>hbSt(h,d)==='done').length/elig.length;cls=f===0?'l0':f<.34?'l1':f<.67?'l2':f<1?'l3':'l4'}
+  html+=`<button type="button" class="hb-cell ${cls}${d===t?' tdy':''}${d===sel?' sel':''}" style="${pos}" data-a="hbday" data-d="${d}" title="${hbFmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}" aria-label="${hbFmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}">${+d.slice(8,10)}</button>`}});
+ return `<div class="hb-act">
+  <div>
+   <div class="hb-scroll"><div class="hb-cal" style="grid-template-columns:auto repeat(${nc},18px)">${html}</div></div>
+   <div class="hb-range">${hbFmt(from)} – ${hbFmt(t)} · ${hbPeriodRate(p)}% done · tap a day</div>
+  </div>
+  <div class="hb-cdet" id="hb-cdet">${hbDayText(sel)}</div>
+ </div>`;
+}
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
