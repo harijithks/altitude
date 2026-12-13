@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.30';
+const APP_VER='2026-12-31.32';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -5322,8 +5322,7 @@ function hbV(){
  ${H.length?H.map(hbRow).join(''):'<div class="hb-empty"><b style="color:inherit">No habits yet</b><br>Add one good habit to build, and one bad habit to break. Each day is one tap.</div>'}
  <div class="hb-sec"><h3>Coach</h3><small>From your logs, on this device</small></div>
  <div class="hb-coach">${ins.map(i=>`<div class="hb-ins ${i.tone||''}"><b>${esc(i.t)}</b><p>${esc(i.m)}</p></div>`).join('')}</div>
- <div class="hb-sec"><h3>Last 13 weeks</h3><small>Good habits done</small></div>
- ${hbHeat()}
+ ${hbPerBlock()}
  <div class="hb-sec"><h3>Your week</h3><small>Completion by weekday</small></div>
  ${hbWeekChart()}
  <div class="hb-sec"><h3>Rewards</h3><button class="hb-add" data-a="hbrwnew">+ Reward</button></div>
@@ -5337,6 +5336,7 @@ function hbMount(){
  const bn=document.querySelector('nav.bn');
  if(bn&&!bn.querySelector('[data-v="habit"]')){const b=document.createElement('button');b.dataset.a='nav';b.dataset.v='habit';b.innerHTML=HB_ICON+'<span>Habits</span>';bn.appendChild(b)}
  document.querySelectorAll('[data-v="habit"]').forEach(b=>b.classList.toggle('on',U.view==='habit'));
+ const act=document.querySelector('nav.bn button.on');if(act&&act.scrollIntoView){const bn=act.parentElement;if(bn&&bn.scrollWidth>bn.clientWidth){bn.scrollLeft=Math.max(0,act.offsetLeft-bn.clientWidth/2+act.offsetWidth/2)}}
  if(U.view!=='habit')return;
  const h1=document.querySelector('.tp h1');if(h1)h1.textContent='Habits';
  const w=document.querySelector('.wrap');if(w){w.innerHTML=hbV()}
@@ -5404,6 +5404,77 @@ setInterval(()=>{
  h.dataset.i=i;h.textContent=HB_CAPS[i].h;p.textContent=HB_CAPS[i].p;
  [h,p].forEach(el=>{el.classList.remove('hb-capin');void el.offsetWidth;el.classList.add('hb-capin')});
 },1000);
+
+/* ===== 2026-12-31.31 · Bottom bar: five tabs visible, the rest swipe sideways ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ nav.bn{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;justify-content:flex-start}
+ nav.bn::-webkit-scrollbar{display:none}
+ nav.bn>button{flex:0 0 19%;min-width:19%;max-width:19%;scroll-snap-align:start}
+ `;
+ document.head.appendChild(st);
+})();
+
+/* ===== 2026-12-31.32 · Activity period slider: shows only the periods your data covers ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .hb-per{display:grid;gap:12px;padding:14px;border-radius:20px;background:var(--cd);border:1px solid var(--bd)}
+ .hb-perhd{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+ .hb-perhd b{font-size:15px;font-weight:800}
+ .hb-perhd small{font-size:11px;color:var(--mu)}
+ .hb-rng{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;margin:0;cursor:pointer;accent-color:#10b981}
+ .hb-rng::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,#10b981 var(--fill,0%),rgba(127,127,127,.2) var(--fill,0%))}
+ .hb-rng::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;margin-top:-8px;box-shadow:0 2px 8px rgba(0,0,0,.35);border:2px solid #10b981}
+ .hb-rng::-moz-range-track{height:6px;border-radius:9px;background:rgba(127,127,127,.2)}
+ .hb-rng::-moz-range-progress{height:6px;border-radius:9px;background:#10b981}
+ .hb-rng::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #10b981}
+ .hb-stops{display:flex;justify-content:space-between;font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--mu);margin-top:-4px}
+ .hb-stops span.on{color:var(--tx,#111)}
+ .hb-lock{font-size:12px;color:var(--mu);padding:6px 0}
+ .hb-per .hb-heat{padding:0;border:0;background:none;overflow-x:auto}
+ .hb-rate{font-size:12px;color:var(--mu);margin-top:2px}
+ `;
+ document.head.appendChild(st);
+})();
+const HB_PERIODS=[30,60,90,180,365];
+function hbSpanDays(){const t=td();let mn=t;(S.habits||[]).forEach(h=>{if(h.created&&h.created<mn)mn=h.created});Object.keys(S.hlog||{}).forEach(d=>{if(d<mn)mn=d});return Math.max(1,Math.round((new Date(t+'T00:00')-new Date(mn+'T00:00'))/864e5)+1)}
+function hbAvail(){const span=hbSpanDays();return HB_PERIODS.filter(p=>p===30||span>=p)}
+function hbCurPeriod(){const a=hbAvail();let p=U.hbP;if(!a.includes(p)){p=a.filter(x=>x<=91).pop()||30}return p}
+function hbPLabel(p){return 'Last '+p+' days'}
+function hbPeriodRate(p){const goods=(S.habits||[]).filter(h=>h.type==='good'),t=td();let ok=0,den=0;goods.forEach(h=>{for(let k=0;k<p;k++){const d=hbAdd(t,-k);if(d<h.created)break;if(k===0&&hbSt(h,d)==='')continue;den++;if(hbSt(h,d)==='done')ok++}});return den?Math.round(ok/den*100):0}
+function hbBody(p){
+ const goods=(S.habits||[]).filter(h=>h.type==='good'),t=td(),from=hbAdd(t,-(p-1));
+ if(!goods.length)return '<div class="hb-empty">The activity map appears once you add a good habit.</div>';
+ let start=from;while(new Date(start+'T00:00').getDay()!==0)start=hbAdd(start,-1);
+ const cells=[];let d=start,g=0;
+ while(d<=t&&g++<800){
+  if(d<from){cells.push('<i style="visibility:hidden"></i>')}
+  else{const elig=goods.filter(h=>d>=h.created);
+   if(!elig.length)cells.push('<i></i>');
+   else{const f=elig.filter(h=>hbSt(h,d)==='done').length/elig.length;const c=f===0?'':f<.34?'l1':f<.67?'l2':f<1?'l3':'l4';cells.push(`<i class="${c}${d===t?' tdy':''}" title="${d}"></i>`)}}
+  d=hbAdd(d,1)}
+ const cols=Math.ceil(cells.length/7),wide=cols>20;
+ return `<div class="hb-heat" style="${wide?'grid-auto-columns:12px;':''}">${cells.join('')}</div><div class="hb-rate">${hbPeriodRate(p)}% of good habits done over this period</div>`;
+}
+function hbPerBlock(){
+ const a=hbAvail(),p=hbCurPeriod(),idx=a.indexOf(p),n=a.length;
+ const stops=a.map((x,i)=>`<span class="${i===idx?'on':''}">${x===30?'30 D':x===90?'13 W':x===180?'26 W':x===365?'52 W':x+' D'}</span>`).join('');
+ const slider=n>1?`<input type="range" class="hb-rng" min="0" max="${n-1}" step="1" value="${idx}" aria-label="Activity period" style="--fill:${n>1?(idx/(n-1))*100:0}%">`:`<div class="hb-lock">The slider unlocks as your data grows. Longer views appear after 60 days.</div>`;
+ return `<div class="hb-sec"><h3>Activity</h3><small>${n} period${n>1?'s':''} unlocked by your data</small></div>
+ <div class="hb-per"><div class="hb-perhd"><b id="hb-lbl">${hbPLabel(p)}</b><small>Good habits done</small></div>${slider}
+ ${n>1?`<div class="hb-stops" style="gap:0">${stops}</div>`:''}
+ <div id="hb-body">${hbBody(p)}</div></div>`;
+}
+document.addEventListener('input',e=>{
+ const el=e.target;if(!el||!el.classList||!el.classList.contains('hb-rng'))return;
+ const a=hbAvail(),i=+el.value,p=a[i]||30;U.hbP=p;
+ el.style.setProperty('--fill',(a.length>1?(i/(a.length-1))*100:0)+'%');
+ const b=document.getElementById('hb-body');if(b)b.innerHTML=hbBody(p);
+ const l=document.getElementById('hb-lbl');if(l)l.textContent=hbPLabel(p);
+ document.querySelectorAll('.hb-stops span').forEach((x,j)=>x.classList.toggle('on',j===i));
+});
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
