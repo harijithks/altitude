@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.36';
+const APP_VER='2026-12-31.39';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -5309,7 +5309,7 @@ function hbV(){
  const cb=H.find(hbComeback);
  const ins=hbInsights();
  return `<div class="hb">
- <section class="hb-hero"><div><small>HABIT TRACKER</small><h2 class="hb-cap-h">${HB_CAPS[hbCapIdx()].h}</h2><p class="hb-cap-p">${HB_CAPS[hbCapIdx()].p}</p></div>
+ <section class="hb-hero"><div><small>HABIT TRACKER</small><h2 class="hb-cap-h">${esc(hbCurCap().h)}</h2><p class="hb-cap-p">${esc(hbCurCap().p)}</p></div>
   <div class="hb-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="hb-trk"/><circle cx="50" cy="50" r="44" class="hb-val" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${off.toFixed(1)}"/></svg><b>${pct}%</b><small>TODAY</small></div></section>
  ${cb?`<div class="hb-come"><b>Back on track</b>${esc(cb.name)} was missed yesterday and today is still open. Do the smallest version now.</div>`:''}
  <div class="hb-kpis">
@@ -5380,30 +5380,6 @@ H.hbrtype=t=>{const f=t.closest('#modal');const v=t.dataset.v;document.getElemen
 H.hbrsave=()=>{hbData();const n=(document.getElementById('hb-rn').value||'').trim(),c=+document.getElementById('hb-rc').value,tp=document.getElementById('hb-rt').value==='bad'?'bad':'good';
  if(!n)return toast('Name the reward');if(!(c>=10))return toast('Set a cost of at least 10 points');
  S.hrw.push({id:uid(),n,e:'🎁',c,t:tp});save();const x=document.querySelector('#modal [data-a="mx"]');if(x)x.click();render();toast('Reward added')};
-
-/* ===== 2026-12-31.30 · Habit captions rotate every 30 seconds; icon size fixed ===== */
-const HB_CAPS=[
- {h:'Never miss twice.',p:'Getting back on track is the habit that matters most.'},
- {h:'One slip is an event. Two is a pattern.',p:'Come back today, before the pattern forms.'},
- {h:'Progress, not perfection.',p:'Every return to the habit counts as a win.'},
- {h:'Start again the moment you notice.',p:'You never need to wait for Monday to begin again.'},
- {h:'A setback is data, not a verdict.',p:'Adjust the plan, keep the identity.'},
- {h:'Small steps, back on the path.',p:'The shortest version of a habit still counts.'},
- {h:'The comeback is the real habit.',p:'Show up for the next rep, not the last one.'}
-];
-function hbCapIdx(){return Math.floor(Date.now()/30000)%HB_CAPS.length}
-(function(){
- const st=document.createElement('style');
- st.textContent='.hb-capin{animation:hbCap .7s cubic-bezier(.2,.8,.2,1) both}@keyframes hbCap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}';
- document.head.appendChild(st);
-})();
-/* Updates only the caption text, so the rest of the page is not redrawn */
-setInterval(()=>{
- const h=document.querySelector('.hb-cap-h'),p=document.querySelector('.hb-cap-p');if(!h||!p)return;
- const i=hbCapIdx();if(h.dataset.i===String(i))return;
- h.dataset.i=i;h.textContent=HB_CAPS[i].h;p.textContent=HB_CAPS[i].p;
- [h,p].forEach(el=>{el.classList.remove('hb-capin');void el.offsetWidth;el.classList.add('hb-capin')});
-},1000);
 
 /* ===== 2026-12-31.31 · Bottom bar: five tabs visible, the rest swipe sideways ===== */
 (function(){
@@ -5683,6 +5659,117 @@ qtNext=async function(){
  }finally{QTST.busy=false}
 };
 function qtStart(){if(QTST.timer)return;qtNext();QTST.timer=setInterval(()=>{if(QTST.day!==td())qtNext()},60000)}
+
+/* ===== 2026-12-31.38 · Habit captions come from the web (kept in memory only), change every 30 s, no repeats ===== */
+const HB_FALLBACK={h:'Never miss twice.',p:'Getting back on track is the habit that matters most.'};
+const HB_DECK={items:[],pos:0,shown:[],cur:null,slot:-1,busy:false,started:false};
+function hbCurCap(){return HB_DECK.cur||HB_FALLBACK}
+function hbShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+async function hbFetchBatch(){
+ try{
+  const c=new AbortController();const t=setTimeout(()=>c.abort(),5000);
+  const r=await fetch('https://zenquotes.io/api/quotes',{signal:c.signal,cache:'no-store'});clearTimeout(t);
+  const d=await r.json();if(!Array.isArray(d))return [];
+  const seen=new Set(HB_DECK.shown);
+  return d.filter(x=>x&&x.q&&x.q.length<=110&&!seen.has(x.q)).map(x=>({h:x.q,p:'— '+(x.a||'Unknown')}));
+ }catch(e){return []}
+}
+async function hbNextCap(){
+ if(HB_DECK.busy)return null;HB_DECK.busy=true;
+ try{
+  if(HB_DECK.pos>=HB_DECK.items.length){HB_DECK.items=hbShuffle(await hbFetchBatch());HB_DECK.pos=0}
+  const it=HB_DECK.items[HB_DECK.pos];
+  if(it){HB_DECK.pos++;HB_DECK.cur=it;HB_DECK.shown.push(it.h);if(HB_DECK.shown.length>300)HB_DECK.shown.shift()}
+  return it||null;
+ }finally{HB_DECK.busy=false}
+}
+function hbPaintCap(){
+ const h=document.querySelector('.hb-cap-h'),p=document.querySelector('.hb-cap-p');if(!h||!p)return;
+ const c=hbCurCap();
+ h.textContent=c.h;p.textContent=c.p;h.style.fontSize=c.h.length>60?'22px':'';
+ [h,p].forEach(el=>{el.classList.remove('hb-capin');void el.offsetWidth;el.classList.add('hb-capin')});
+}
+async function hbRotate(){
+ const slot=Math.floor(Date.now()/30000);if(slot===HB_DECK.slot)return;HB_DECK.slot=slot;
+ const it=await hbNextCap();if(it)hbPaintCap();
+}
+(function(){
+ const st=document.createElement('style');
+ st.textContent='.hb-capin{animation:hbCap .7s cubic-bezier(.2,.8,.2,1) both}@keyframes hbCap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}';
+ document.head.appendChild(st);
+})();
+setInterval(hbRotate,1000);
+
+/* ===== 2026-12-31.39 · Habit captions: better format and fade; sync: retries, no lost changes, online recovery ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .hb-cap-h,.hb-cap-p{transition:opacity .38s ease,transform .38s ease;text-wrap:balance}
+ .hb-cap-h.hb-out,.hb-cap-p.hb-out{opacity:0;transform:translateY(6px)}
+ .hb-cap-h{quotes:"“" "”"}
+ `;
+ document.head.appendChild(st);
+})();
+/* Captions: only fetch while the Habits screen is open; keep quotes in memory only */
+async function hbFetchBatch(){
+ try{
+  const c=new AbortController();const t=setTimeout(()=>c.abort(),6000);
+  const r=await fetch('https://zenquotes.io/api/quotes',{signal:c.signal,cache:'no-store'});clearTimeout(t);
+  if(!r.ok)return [];
+  const d=await r.json();if(!Array.isArray(d))return [];
+  const seen=new Set(HB_DECK.shown);
+  return d.map(x=>({q:String((x&&x.q)||'').replace(/\s+/g,' ').trim(),a:String((x&&x.a)||'').trim()}))
+   .filter(x=>x.q&&x.q.length<=120&&!seen.has(x.q))
+   .map(x=>({raw:x.q,h:x.q,p:(x.a&&x.a.toLowerCase()!=='unknown')?'— '+x.a:''}));
+ }catch(e){return []}
+}
+async function hbNextCap(){
+ if(U.view!=='habit'||HB_DECK.busy)return null;HB_DECK.busy=true;
+ try{
+  if(HB_DECK.pos>=HB_DECK.items.length){HB_DECK.items=hbShuffle(await hbFetchBatch());HB_DECK.pos=0}
+  const it=HB_DECK.items[HB_DECK.pos];
+  if(it){HB_DECK.pos++;HB_DECK.cur=it;HB_DECK.shown.push(it.raw);if(HB_DECK.shown.length>300)HB_DECK.shown.shift()}
+  return it||null;
+ }finally{HB_DECK.busy=false}
+}
+function hbPaintCap(){
+ const h=document.querySelector('.hb-cap-h'),p=document.querySelector('.hb-cap-p');if(!h||!p)return;
+ const c=hbCurCap();
+ const apply=()=>{
+  h.textContent='“'+c.h+'”';p.textContent=c.p;p.style.display=c.p?'':'none';
+  const L=c.h.length;h.style.fontSize=L<=40?'':L<=80?'24px':'21px';h.style.lineHeight=L>80?'1.25':'';
+  [h,p].forEach(el=>el.classList.remove('hb-out'));
+ };
+ if(!h.textContent){apply();return}
+ [h,p].forEach(el=>el.classList.add('hb-out'));
+ setTimeout(apply,380);
+}
+(function(){const b=render;render=function(){const r=b.apply(this,arguments);if(U.view==='habit'&&!HB_DECK.cur&&!HB_DECK.busy){HB_DECK.slot=-1;try{hbRotate()}catch(e){}}return r}})();
+
+/* Sync: a change is kept until the cloud confirms it; failed saves retry; offline changes send when back online */
+async function pushNow(){
+ const f=CL.fb;if(!CL.u||!f)return;const me=CL.u.uid;
+ CL.dirty=true;CL.unsaved=true;
+ allFiles().forEach(x=>{if(x.d&&!x.fid){const id=uid();x.fid=id;
+  f.fs.setDoc(f.fs.doc(f.db,'users',me,'files',id),{d:x.d,n:x.n}).catch(()=>{if(x.fid===id)delete x.fid;toast('A photo did not upload yet. Retrying.');setTimeout(()=>{if(CL.u)pushNow()},10000)})}});
+ const now=fidSet(),prev=CL.fids||new Set();
+ prev.forEach(id=>{if(!now.has(id))f.fs.deleteDoc(f.fs.doc(f.db,'users',me,'files',id)).catch(()=>{})});
+ CL.fids=now;
+ const state=JSON.stringify(S,DROPD);
+ if(state.length>950000)toast('Your data is nearly full. Export a backup and remove old attachments.');
+ CL.sync='saving';
+ for(let a=1;a<=4;a++){
+  try{
+   await Promise.race([f.fs.setDoc(f.fs.doc(f.db,'users',me,'data','main'),{state,ts:S.ts}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timed out')),15000))]);
+   CL.ts=S.ts;CL.unsaved=false;CL.dirty=false;CL.sync='saved';CL.last=Date.now();return;
+  }catch(e){
+   CL.sync='error';
+   if(a<4){await new Promise(r=>setTimeout(r,1500*a))}
+   else{toast('Not saved to the cloud yet. Your data stays on this device and will retry.');setTimeout(()=>{if(CL.u&&CL.unsaved)pushNow()},30000)}
+  }
+ }
+}
+window.addEventListener('online',()=>{if(CL.u&&CL.unsaved)pushNow()});
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
