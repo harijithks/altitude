@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.42';
+const APP_VER='2026-12-31.43';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -5913,6 +5913,50 @@ function hbPaintCap(){
 (function(){
  const base=hbNextCap;
  hbNextCap=async function(){const r=await base.apply(this,arguments);return r||{h:HB_FALLBACK.h,p:HB_FALLBACK.p,src:null,raw:null}};
+})();
+
+/* ===== 2026-12-31.43 · UI upgrade, phase 1: smooth screen transitions, press feedback, shimmer loading ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .ui-enter{animation:uiEnter .42s cubic-bezier(.2,.8,.2,1) both}
+ @keyframes uiEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+ button,a,[role=button]{-webkit-tap-highlight-color:transparent}
+ button:not(:disabled){transition:transform .14s ease,box-shadow .2s ease,background-color .2s ease,color .2s ease,border-color .2s ease,opacity .2s ease}
+ button:not(:disabled):active{transform:scale(.97)}
+ @media (hover:hover){.card{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease}.card:hover{box-shadow:0 10px 30px -12px rgba(15,23,42,.25)}}
+ .ui-skel{position:relative;overflow:hidden;border-radius:18px;background:rgba(127,127,127,.12);height:86px;margin:12px 0}
+ .ui-skel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:translateX(-100%);animation:uiShim 1.4s ease-in-out infinite}
+ @keyframes uiShim{to{transform:translateX(100%)}}
+ @media (prefers-reduced-motion:reduce){.ui-enter,.ui-skel::after,button:not(:disabled),.card{animation:none!important;transition:none!important}button:not(:disabled):active{transform:none}}
+ `;
+ document.head.appendChild(st);
+})();
+/* Loading: shimmer placeholders instead of a bare message */
+loadingV=function(){
+ return `<div style="min-height:100vh;padding:28px 18px;max-width:720px;margin:0 auto">
+  <div class="sub" style="font-size:14px;margin-bottom:4px">Loading your Altitude data…</div>
+  <div class="sub" style="font-size:12px;opacity:.7">Syncing with your Google account</div>
+  <div class="ui-skel" style="height:120px"></div><div class="ui-skel"></div><div class="ui-skel"></div>
+ </div>`;
+};
+/* Screen changes: the new screen eases in and its cards stagger in */
+(function(){
+ let last=null;
+ const base=render;
+ render=function(){
+  const before=last;
+  const r=base.apply(this,arguments);
+  if(U.view!==before&&before!==null){
+   const w=document.querySelector('#app .wrap');
+   if(w){w.classList.remove('ui-enter');void w.offsetWidth;w.classList.add('ui-enter')}
+   document.querySelectorAll('#app .card').forEach((c,i)=>c.style.setProperty('--k',Math.min(i,12)));
+   document.body.classList.add('intro-cascade');
+   clearTimeout(window._uiCasc);window._uiCasc=setTimeout(()=>document.body.classList.remove('intro-cascade'),1600);
+  }
+  last=U.view;
+  return r;
+ };
 })();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
