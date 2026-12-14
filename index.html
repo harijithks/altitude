@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.45';
+const APP_VER='2026-12-31.48';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -6007,7 +6007,7 @@ function dgGlanceHTML(){
   if(U.view==='dash'){
    const w=document.querySelector('#app .wrap');
    if(w&&!w.querySelector('.dg-glance')){
-    try{w.insertAdjacentHTML('afterbegin',dgGlanceHTML())}catch(e){}
+    /* glance strip removed */
     w.querySelectorAll('[data-dg]').forEach(el=>dgCount(el,+el.dataset.dg,900));
    }
   }
@@ -6056,11 +6056,53 @@ function atGlanceHTML(){
   const r=base.apply(this,arguments);
   if(U.view==='att'){
    const w=document.querySelector('#app .wrap');
-   if(w&&!w.querySelector('.at-glance')){try{const h=atGlanceHTML();if(h)w.insertAdjacentHTML('afterbegin',h)}catch(e){}}
+   /* glance strip removed */
   }
   return r;
  };
 })();
+
+/* ===== 2026-12-31.48 · Attendance: remove glance strips; Net payable full width; denser KPI grid ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .kp{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin-bottom:10px!important}
+ body[data-v="att"] .kp{width:100%!important;max-width:none!important;justify-self:stretch!important}
+ @media (min-width:700px){.kp{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+ .kp .card{padding:11px 12px!important;margin:0!important}
+ .kp .card small{font-size:10px!important;letter-spacing:.08em;text-transform:uppercase;line-height:1.3}
+ .kp .card b{font-size:17px!important;margin-top:4px!important}
+ body[data-v="att"] .kp .kp-net.card:last-child,body[data-v="att"] .kp .kp-net{grid-column:1/-1!important;display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px!important}
+ .kp .kp-net small{margin:0!important}
+ .kp .kp-net b{font-size:28px!important;margin-top:0!important}
+ `;
+ document.head.appendChild(st);
+})();
+
+/* ===== 2026-12-31.48b · Bug fixes: career totals tolerate roles saved without optional lists; dashboard quotes kept in memory ===== */
+rInc=function(r){
+ const o={},pay=Array.isArray(r.pay)?r.pay:[],extra=Array.isArray(r.extra)?r.extra:[];
+ const e=r.to?mo(r.to):nowM(),p=[...pay].sort((a,b)=>String(a.from).localeCompare(String(b.from)));
+ if(r.from&&p.length)for(let m=mo(r.from);m<=e;m++){let a=0;p.forEach(x=>{if(mo(x.from)<=m)a=+x.amt||0});const y=Math.floor(m/12);o[y]=(o[y]||0)+a}
+ extra.forEach(x=>{const y=+String(x&&x.date||'').slice(0,4);if(y)o[y]=(o[y]||0)+(+x.amt||0)});
+ return o;
+};
+try{localStorage.removeItem('alt_qt_pool')}catch(e){}
+const QT_MEM={pool:null,t:0};
+function qtPool(){
+ const web=(QT_MEM.pool&&Array.isArray(QT_MEM.pool))?QT_MEM.pool:[];
+ const seen=new Set();
+ return [...web,...QTS.map(q=>({q:q.q,a:q.a}))].filter(x=>x&&x.q&&!seen.has(x.q)&&seen.add(x.q));
+}
+async function qtRefreshPool(){
+ try{
+  if(QT_MEM.pool&&Date.now()-QT_MEM.t<QT_POOL_TTL)return;
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),5000);
+  const r=await fetch('https://zenquotes.io/api/quotes',{signal:ctl.signal,cache:'no-store'});clearTimeout(to);
+  const d=await r.json();
+  if(Array.isArray(d)){const items=d.filter(x=>x&&x.q&&x.q.length<220).map(x=>({q:x.q,a:x.a||'Unknown'}));if(items.length){QT_MEM.pool=items;QT_MEM.t=Date.now()}}
+ }catch(e){}
+}
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
