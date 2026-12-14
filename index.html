@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.43';
+const APP_VER='2026-12-31.45';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -5955,6 +5955,109 @@ loadingV=function(){
    clearTimeout(window._uiCasc);window._uiCasc=setTimeout(()=>document.body.classList.remove('intro-cascade'),1600);
   }
   last=U.view;
+  return r;
+ };
+})();
+
+/* ===== 2026-12-31.44 · Dashboard redesign, phase 2: "today at a glance" with counting totals ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .dg-glance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+ .dg-tile{position:relative;padding:14px 14px 13px;border-radius:20px;background:var(--cd);border:1px solid var(--bd);overflow:hidden;animation:uiEnter .5s cubic-bezier(.2,.8,.2,1) both}
+ .dg-tile:nth-child(2){animation-delay:.06s}.dg-tile:nth-child(3){animation-delay:.12s}
+ .dg-tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ac,#10b981)}
+ .dg-tile small{display:block;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
+ .dg-tile b{display:block;margin-top:6px;font-size:24px;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+ .dg-tile span{display:block;margin-top:3px;font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .dg-bar{height:4px;border-radius:9px;background:rgba(127,127,127,.15);margin-top:8px;overflow:hidden}
+ .dg-bar i{display:block;height:100%;width:0;border-radius:9px;background:var(--ac,#10b981);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+ @media (max-width:520px){.dg-glance{gap:8px}.dg-tile{padding:12px 10px}.dg-tile b{font-size:20px}}
+ @media (prefers-reduced-motion:reduce){.dg-tile,.dg-bar i{animation:none!important;transition:none!important}}
+ `;
+ document.head.appendChild(st);
+})();
+function dgCount(el,to,ms){
+ const from=0,t0=performance.now();
+ const f=t=>{const k=Math.min(1,(t-t0)/(ms||900)),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e).toLocaleString('en-IN');if(k<1)requestAnimationFrame(f)};
+ requestAnimationFrame(f);
+}
+function dgGlanceHTML(){
+ let habitsDone=0,habitsTotal=0;
+ try{
+  const good=(S.habits||[]).filter(h=>h.type==='good'),t=td();
+  habitsTotal=good.length;habitsDone=good.filter(h=>hbSt(h,t)==='done').length;
+ }catch(e){}
+ let exam=null;
+ try{exam=(S.jobs||[]).filter(j=>j.status==='Active'&&j.examDate&&days(j.examDate)!==null&&days(j.examDate)>=0).sort((a,b)=>days(a.examDate)-days(b.examDate))[0]||null}catch(e){}
+ let streak=0;
+ try{streak=Math.max(0,...(S.habits||[]).filter(h=>h.type==='good').map(hbStreak))}catch(e){}
+ const hp=habitsTotal?Math.round(habitsDone/habitsTotal*100):0;
+ const examDays=exam?days(exam.examDate):null;
+ return `<div class="dg-glance">
+  <div class="dg-tile" style="--ac:#10b981"><small>Habits today</small><b data-dg="${habitsDone}">${habitsDone}<span style="display:inline;font-size:13px;color:var(--mu);font-weight:600"> / ${habitsTotal}</span></b><div class="dg-bar"><i style="width:${hp}%"></i></div></div>
+  <div class="dg-tile" style="--ac:#6366f1"><small>Next exam</small>${exam?`<b data-dg="${examDays}">${examDays}<span style="display:inline;font-size:13px;color:var(--mu);font-weight:600"> days</span></b><span>${esc(exam.name||'Exam')}</span>`:`<b style="font-size:16px;margin-top:10px;color:var(--mu)">None</b><span>No exam ahead</span>`}</div>
+  <div class="dg-tile" style="--ac:#f59e0b"><small>Longest streak</small><b data-dg="${streak}">${streak}<span style="display:inline;font-size:13px;color:var(--mu);font-weight:600"> days</span></b><span>${streak?'Keep it going':'Start one today'}</span></div>
+ </div>`;
+}
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  if(U.view==='dash'){
+   const w=document.querySelector('#app .wrap');
+   if(w&&!w.querySelector('.dg-glance')){
+    try{w.insertAdjacentHTML('afterbegin',dgGlanceHTML())}catch(e){}
+    w.querySelectorAll('[data-dg]').forEach(el=>dgCount(el,+el.dataset.dg,900));
+   }
+  }
+  return r;
+ };
+})();
+
+/* ===== 2026-12-31.45 · Attendance & Pay, phase 3: month glance strip ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .at-glance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 14px}
+ .at-tile{position:relative;padding:14px 14px 13px;border-radius:20px;background:var(--cd);border:1px solid var(--bd);overflow:hidden;animation:uiEnter .5s cubic-bezier(.2,.8,.2,1) both}
+ .at-tile:nth-child(2){animation-delay:.06s}.at-tile:nth-child(3){animation-delay:.12s}
+ .at-tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ac,#10b981)}
+ .at-tile small{display:block;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
+ .at-tile b{display:block;margin-top:6px;font-size:22px;font-weight:850;font-variant-numeric:tabular-nums}
+ .at-tile span{display:block;margin-top:3px;font-size:11px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ @media (max-width:520px){.at-glance{gap:8px}.at-tile{padding:12px 10px}.at-tile b{font-size:18px}}
+ @media (prefers-reduced-motion:reduce){.at-tile{animation:none!important}}
+ `;
+ document.head.appendChild(st);
+})();
+function atGlanceHTML(){
+ let present=0,halfs=0,net=0,bal=0,work=0,ok=false;
+ try{
+  const r=R(U.ar)||RL()[0];
+  if(r){
+   const a=AT(r),ym=U.am;
+   Object.keys(a.days||{}).forEach(d=>{if(d.startsWith(ym)){const v=a.days[d];if(v==='P')present++;else if(v==='H')halfs++}});
+   const c=calcPay(r,ym);net=c.net||0;bal=c.bal||0;ok=true;
+   work=present+halfs*0.5;
+  }
+ }catch(e){}
+ if(!ok)return '';
+ const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+ return `<div class="at-glance">
+  <div class="at-tile" style="--ac:#10b981"><small>Days present</small><b>${present}${halfs?`<span style="display:inline;font-size:12px;color:var(--mu);font-weight:600"> +${halfs} half</span>`:''}</b><span>${work} counted</span></div>
+  <div class="at-tile" style="--ac:#6366f1"><small>Net this month</small><b>${fmt(net)}</b><span>after deductions</span></div>
+  <div class="at-tile" style="--ac:#f59e0b"><small>To receive</small><b>${fmt(bal)}</b><span>${bal>0?'still pending':'all received'}</span></div>
+ </div>`;
+}
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  if(U.view==='att'){
+   const w=document.querySelector('#app .wrap');
+   if(w&&!w.querySelector('.at-glance')){try{const h=atGlanceHTML();if(h)w.insertAdjacentHTML('afterbegin',h)}catch(e){}}
+  }
   return r;
  };
 })();
