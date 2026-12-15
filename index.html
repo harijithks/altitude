@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.48';
+const APP_VER='2026-12-31.49';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -6103,6 +6103,73 @@ async function qtRefreshPool(){
   if(Array.isArray(d)){const items=d.filter(x=>x&&x.q&&x.q.length<220).map(x=>({q:x.q,a:x.a||'Unknown'}));if(items.length){QT_MEM.pool=items;QT_MEM.t=Date.now()}}
  }catch(e){}
 }
+
+/* ===== 2026-12-31.49 · App icon: pick a design, upload your own image, or paste an image link ===== */
+const AI_PRESETS=[
+ {id:'classic',n:'Classic',bg:'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#db2777"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#g)"/>',fg:'<text x="50" y="68" font-size="54" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">A</text>'},
+ {id:'mono',n:'Monochrome',bg:'<rect width="100" height="100" rx="22" fill="#000"/>',fg:'<text x="50" y="68" font-size="54" font-weight="800" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">A</text>'},
+ {id:'summit',n:'Summit',bg:'<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0ea5e9"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#g)"/>',fg:'<path d="M12 80 L40 36 L55 58 L68 42 L90 80 Z" fill="#fff"/>'},
+ {id:'forest',n:'Forest',bg:'<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#065f46"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#g)"/>',fg:'<path d="M50 18 L72 52 L60 52 L80 80 L20 80 L40 52 L28 52 Z" fill="#fff"/>'},
+ {id:'compass',n:'Compass',bg:'<rect width="100" height="100" rx="22" fill="#111827"/>',fg:'<circle cx="50" cy="50" r="30" fill="none" stroke="#fff" stroke-width="5"/><path d="M50 26 L58 50 L50 74 L42 50 Z" fill="#fff"/>'},
+ {id:'target',n:'Target',bg:'<rect width="100" height="100" rx="22" fill="#6366f1"/>',fg:'<circle cx="50" cy="50" r="30" fill="none" stroke="#fff" stroke-width="6"/><circle cx="50" cy="50" r="16" fill="none" stroke="#fff" stroke-width="6"/><circle cx="50" cy="50" r="5" fill="#fff"/>'},
+ {id:'growth',n:'Growth',bg:'<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><rect width="100" height="100" rx="22" fill="url(#g)"/>',fg:'<rect x="22" y="58" width="12" height="20" rx="3" fill="#fff"/><rect x="42" y="46" width="12" height="32" rx="3" fill="#fff"/><rect x="62" y="30" width="12" height="48" rx="3" fill="#fff"/>'},
+ {id:'sun',n:'Sunrise',bg:'<rect width="100" height="100" rx="22" fill="#f97316"/>',fg:'<circle cx="50" cy="60" r="22" fill="#fff"/><rect x="10" y="60" width="80" height="6" rx="3" fill="#fff"/>'}
+];
+function aiSvg(p){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${p.bg}${p.fg}</svg>`)}
+function aiCurrentSrc(){
+ const ic=S.icon||{k:'p',id:'classic'};
+ if(ic.k==='c'||ic.k==='u')return ic.src;
+ const p=AI_PRESETS.find(x=>x.id===ic.id)||AI_PRESETS[0];return aiSvg(p);
+}
+function applyAppIcon(){
+ let src;try{src=aiCurrentSrc()}catch(e){return}
+ document.querySelectorAll('.logo i,.lg-mark,.in-logo,.lx-mark').forEach(el=>{
+  if(el.dataset.ic===src)return;
+  el.dataset.ic=src;
+  el.style.background='none';el.style.padding='0';
+  el.innerHTML=`<img src="${src}" alt="" style="width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit">`;
+ });
+ let l=document.querySelector('link[rel="icon"]');
+ if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}
+ if(l.href!==src)l.href=src;
+}
+function openIconPicker(){
+ const ic=S.icon||{k:'p',id:'classic'};
+ const tiles=AI_PRESETS.map(p=>`<button type="button" data-a="icset" data-v="${p.id}" style="border:2px solid ${ic.k==='p'&&ic.id===p.id?'#10b981':'transparent'};background:none;padding:4px;border-radius:18px;cursor:pointer"><img src="${aiSvg(p)}" alt="${p.n}" style="width:64px;height:64px;display:block"><small style="display:block;font-size:10px;margin-top:4px;color:var(--mu)">${p.n}</small></button>`).join('');
+ modal(`<h3>App icon</h3><p class="sub" style="margin-bottom:12px">Choose a design, or use your own image. Shown in the logo and the browser tab.</p>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;justify-items:center">${tiles}</div>
+  <label class="l" style="margin-top:16px">Your own image</label>
+  <input type="file" id="ic-file" accept="image/*" class="in">
+  <label class="l" style="margin-top:12px">Or paste an image link</label>
+  <div class="r2" style="flex-wrap:nowrap"><input class="in" id="ic-url" placeholder="https://…/logo.png"><button type="button" class="btn" data-a="icurl">Use</button></div>
+  <div class="r2" style="justify-content:space-between;margin-top:16px"><button type="button" class="btn" data-a="icreset">Reset</button><button type="button" class="btn" data-a="mx">Done</button></div>`);
+}
+function aiSave(v){S.icon=v;save();applyAppIcon();const x=document.querySelector('#modal [data-a="mx"]');if(x)x.click();toast('App icon updated')}
+H.iconpick=()=>openIconPicker();
+H.icset=t=>aiSave({k:'p',id:t.dataset.v});
+H.icreset=()=>aiSave({k:'p',id:'classic'});
+H.icurl=()=>{const u=(document.getElementById('ic-url').value||'').trim();if(!/^https?:\/\//i.test(u))return toast('Paste a full image link starting with https://');aiSave({k:'u',src:u})};
+document.addEventListener('change',e=>{
+ if(!e.target||e.target.id!=='ic-file')return;
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ if(!/^image\//.test(f.type))return toast('Please choose an image file');
+ const img=new Image();const url=URL.createObjectURL(f);
+ img.onload=()=>{
+  const N=384,c=document.createElement('canvas');c.width=N;c.height=N;const x=c.getContext('2d');
+  const m=Math.min(img.width,img.height),sx=(img.width-m)/2,sy=(img.height-m)/2;
+  x.drawImage(img,sx,sy,m,m,0,0,N,N);
+  const d=c.toDataURL('image/png');URL.revokeObjectURL(url);
+  if(d.length>180000)toast('Large image: it will work, but uses more space on your data');
+  aiSave({k:'c',src:d});
+ };
+ img.onerror=()=>{URL.revokeObjectURL(url);toast('That image could not be read')};
+ img.src=url;
+});
+document.addEventListener('click',e=>{
+ const l=e.target&&e.target.closest?e.target.closest('.logo'):null;
+ if(l&&!e.target.closest('[data-a]'))openIconPicker();
+},false);
+(function(){const b=render;render=function(){const r=b.apply(this,arguments);try{applyAppIcon()}catch(e){}return r}})();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
