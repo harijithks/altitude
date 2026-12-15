@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.49';
+const APP_VER='2026-12-31.50';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -6170,6 +6170,70 @@ document.addEventListener('click',e=>{
  if(l&&!e.target.closest('[data-a]'))openIconPicker();
 },false);
 (function(){const b=render;render=function(){const r=b.apply(this,arguments);try{applyAppIcon()}catch(e){}return r}})();
+
+/* ===== 2026-12-31.50 · App icon moved to the bottom of the Dashboard as a collapsible card ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ body[data-v="dash"] #app .wrap{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}
+ .ic-card{margin-top:18px;border-radius:20px;background:var(--cd);border:1px solid var(--bd);overflow:hidden}
+ .ic-head{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;background:none;border:0;color:inherit;cursor:pointer;text-align:left}
+ .ic-prev{width:38px;height:38px;border-radius:11px;overflow:hidden;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+ .ic-prev img{width:100%;height:100%;display:block;object-fit:cover}
+ .ic-title{font-weight:800;font-size:14px}
+ .ic-sub{font-size:11px;color:var(--mu);margin-top:2px}
+ .ic-chev{margin-left:auto;width:20px;height:20px;transition:transform .35s cubic-bezier(.2,.8,.2,1);flex:none;color:var(--mu)}
+ .ic-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.8,.2,1)}
+ .ic-wrap.open{grid-template-rows:1fr}
+ .ic-inner{overflow:hidden;min-height:0}
+ .ic-body{padding:2px 16px 16px;display:grid;gap:12px;opacity:0;transform:translateY(-6px);transition:opacity .3s ease,transform .3s ease}
+ .ic-wrap.open .ic-body{opacity:1;transform:none}
+ .ic-card.open .ic-chev{transform:rotate(180deg)}
+ .ic-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;justify-items:center}
+ .ic-opt{border:2px solid transparent;background:none;padding:4px;border-radius:18px;cursor:pointer;transition:transform .15s ease,border-color .2s ease}
+ .ic-opt:active{transform:scale(.94)}
+ .ic-opt.on{border-color:#10b981}
+ .ic-opt img{width:60px;height:60px;display:block}
+ .ic-opt small{display:block;font-size:10px;margin-top:4px;color:var(--mu)}
+ .ic-row{display:flex;gap:8px}
+ .ic-row .in{flex:1;min-width:0}
+ @media (max-width:420px){.ic-grid{grid-template-columns:repeat(4,1fr);gap:6px}.ic-opt img{width:54px;height:54px}}
+ @media (prefers-reduced-motion:reduce){.ic-wrap,.ic-body,.ic-chev{transition:none!important}}
+ `;
+ document.head.appendChild(st);
+})();
+function icCardHTML(){
+ const ic=S.icon||{k:'p',id:'classic'},open=!!U.icOpen;
+ const tiles=AI_PRESETS.map(p=>{const on=ic.k==='p'&&ic.id===p.id;return `<button type="button" class="ic-opt${on?' on':''}" data-a="icset" data-v="${p.id}"><img src="${aiSvg(p)}" alt="${p.n}"><small>${p.n}</small></button>`}).join('');
+ return `<div class="ic-card${open?' open':''}" id="ic-card">
+  <button type="button" class="ic-head" data-a="icfold" aria-expanded="${open}">
+   <span class="ic-prev"><img src="${aiCurrentSrc()}" alt=""></span>
+   <span><div class="ic-title">App icon</div><div class="ic-sub">${open?'Choose a design or use your own':'Tap to change the logo'}</div></span>
+   <svg class="ic-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+  <div class="ic-wrap${open?' open':''}"><div class="ic-inner"><div class="ic-body">
+   <div class="ic-grid">${tiles}</div>
+   <label class="l">Your own image</label>
+   <input type="file" id="ic-file" accept="image/*" class="in">
+   <label class="l">Or paste an image link</label>
+   <div class="ic-row"><input class="in" id="ic-url" placeholder="https://…/logo.png"><button type="button" class="btn" data-a="icurl">Use</button></div>
+   <div><button type="button" class="btn" data-a="icreset">Reset to default</button></div>
+  </div></div></div>
+ </div>`;
+}
+H.icfold=()=>{U.icOpen=!U.icOpen;const c=document.getElementById('ic-card');if(c){c.classList.toggle('open',U.icOpen);const w=c.querySelector('.ic-wrap');if(w)w.classList.toggle('open',U.icOpen);const h=c.querySelector('.ic-head');if(h)h.setAttribute('aria-expanded',String(U.icOpen));const sub=c.querySelector('.ic-sub');if(sub)sub.textContent=U.icOpen?'Choose a design or use your own':'Tap to change the logo';if(U.icOpen)setTimeout(()=>c.scrollIntoView({behavior:'smooth',block:'nearest'}),120)}else render()};
+function openIconPicker(){U.icOpen=true;U.view='dash';render();setTimeout(()=>{const c=document.getElementById('ic-card');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},120)}
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  if(U.view==='dash'){
+   const w=document.querySelector('#app .wrap');
+   if(w&&!w.querySelector('#ic-card')){try{w.insertAdjacentHTML('beforeend',icCardHTML())}catch(e){}}
+  }
+  return r;
+ };
+})();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
