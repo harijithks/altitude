@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.59';
+const APP_VER='2026-12-31.60';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -6509,6 +6509,34 @@ function fixShape(){
  if(!Array.isArray(S.habits))S.habits=[];
 }
 (function(){const b=render;render=function(){try{fixShape()}catch(e){}return b.apply(this,arguments)}})();
+
+/* ===== 2026-12-31.60 · Data safety: a device copy is kept after every change and restored if the cloud copy is older ===== */
+function localKey(){return 'alt_local_'+(CL.u&&CL.u.uid||'anon')}
+function localSave(){
+ try{if(!CL.u)return;localStorage.setItem(localKey(),JSON.stringify({ts:S.ts||Date.now(),state:JSON.stringify(S,DROPD)}))}catch(e){}
+}
+function localLoad(){
+ try{const raw=localStorage.getItem(localKey());if(!raw)return null;const o=JSON.parse(raw);return {ts:o.ts||0,S:JSON.parse(o.state)}}catch(e){return null}
+}
+const _schedulePush0=schedulePush;
+schedulePush=function(){localSave();return _schedulePush0.apply(this,arguments)};
+const _applyRemote0=applyRemote;
+applyRemote=function(data){
+ const L=localLoad(),cloudTs=(data&&data.ts)||0;
+ if(L&&L.ts>cloudTs&&L.ts>(CL.ts||0)){
+  S=L.S;CL.fids=fidSet();CL.unsaved=true;CL.dirty=true;render();
+  setTimeout(()=>pushNow(),0);
+  toast('Restored your latest changes from this device');
+  return;
+ }
+ return _applyRemote0.apply(this,arguments);
+};
+const _seedFirst0=seedFirst;
+seedFirst=function(){
+ const L=localLoad();
+ if(L&&L.ts){S=L.S;CL.fids=fidSet();CL.unsaved=true;CL.dirty=true;render();setTimeout(()=>pushNow(),0);toast('Restored your data from this device');return}
+ return _seedFirst0.apply(this,arguments);
+};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
