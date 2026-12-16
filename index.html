@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.60';
+const APP_VER='2026-12-31.62';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -6537,6 +6537,72 @@ seedFirst=function(){
  if(L&&L.ts){S=L.S;CL.fids=fidSet();CL.unsaved=true;CL.dirty=true;render();setTimeout(()=>pushNow(),0);toast('Restored your data from this device');return}
  return _seedFirst0.apply(this,arguments);
 };
+
+/* ===== 2026-12-31.61 · Cloud panel tells the truth: "synced" only after a confirmed cloud save ===== */
+H.cloud=()=>{
+ if(!CL.u)return;
+ const pending=CL.unsaved||CL.dirty;
+ const last=CL.last?new Date(CL.last).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'never on this device';
+ let status;
+ if(!navigator.onLine)status='Offline. Your changes are kept on this device until the connection returns.';
+ else if(!CL.last&&CL.lastErr)status='Not synced. The cloud rejected or did not confirm the save.';
+ else if(!CL.last)status='Not synced yet on this device.';
+ else if(pending)status='Some changes are waiting to sync.';
+ else status='Everything is synced to the cloud.';
+ modal(`<h3>Cloud sync</h3>
+  <p class="sub" style="margin-bottom:10px">${esc(status)}</p>
+  <div class="card" style="padding:12px;margin:0 0 10px"><small>Last confirmed cloud save</small><div style="font-weight:700;margin-top:4px">${esc(last)}</div></div>
+  ${CL.lastErr?`<div class="card" style="padding:12px;margin:0 0 10px;border-left:3px solid #f59e0b"><small>Last problem from the cloud</small><div style="font-size:12px;margin-top:4px;word-break:break-word">${esc(CL.lastErr)}</div></div>`:''}
+  <div class="r2" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn" data-a="syncnow">Sync now</button></div>`);
+};
+
+/* ===== 2026-12-31.62 · Import backup: restore an altitude-backup.json file from the Dashboard ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`.bk-imp{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 6px}.bk-imp label{font-size:12px;font-weight:750;color:var(--mu);padding:8px 14px;border-radius:999px;border:1px solid var(--bd);cursor:pointer}.bk-imp input{max-width:100%;font-size:12px}`;
+ document.head.appendChild(st);
+})();
+function bkCounts(o){
+ const roles=(o.roles||[]),pays=roles.reduce((a,r)=>a+(((r.attn||{}).set)||[]).length,0);
+ return {roles:roles.length,payments:pays,jobs:(o.jobs||[]).length,milestones:(o.miles||[]).length,habits:(o.habits||[]).length,tasks:(o.tasks||[]).length};
+}
+document.addEventListener('change',e=>{
+ if(!e.target||e.target.id!=='bk-import')return;
+ e.stopImmediatePropagation();
+ const f=e.target.files&&e.target.files[0];e.target.value='';
+ if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{
+  let o;
+  try{o=JSON.parse(rd.result)}catch(err){return toast('That file is not a valid Altitude backup')}
+  if(!o||typeof o!=='object'||Array.isArray(o))return toast('That file is not a valid Altitude backup');
+  const c=bkCounts(o);
+  const total=Object.values(c).reduce((a,b)=>a+b,0);
+  if(!total)return toast('That backup has no records in it');
+  const lines=Object.entries(c).map(([k,v])=>k+': '+v).join(', ');
+  ask('Restore this backup? It replaces the data on this device and is then synced to the cloud. Contents: '+lines+'.',()=>{
+   S=o;S.ts=Date.now();CL.fids=fidSet();save();render();toast('Backup restored and syncing');
+  });
+ };
+ rd.readAsText(f);
+},true);
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  if(U.view==='dash'&&CL.u){
+   const w=document.querySelector('#app .wrap');
+   if(w&&!w.querySelector('#bk-import')){
+    w.insertAdjacentHTML('beforeend','<div class="bk-imp"><label>Import backup (altitude-backup.json)<input type="file" id="bk-import" accept=".json,application/json" style="display:none"></label></div>');
+    const lb=w.querySelector('.bk-imp label');if(lb)lb.addEventListener('click',()=>{const i=document.getElementById('bk-import');if(i)i.click()});
+   }
+  }
+  return r;
+ };
+})();
+
+/* Every save path normalises records first, so restored or synced data never breaks the file step */
+(function(){const a=allFiles;allFiles=function(){try{fixShape()}catch(e){}return a.apply(this,arguments)}})();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
