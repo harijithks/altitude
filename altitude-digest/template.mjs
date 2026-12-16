@@ -1,59 +1,120 @@
-// Dashboard-style HTML email. Inline styles only (email clients ignore <style> blocks reliably).
+// Calm, dashboard-style digest email. Table layout + inline styles so Gmail, Outlook and Apple Mail render it the same.
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const count = (arr) => Array.isArray(arr) ? arr.length : 0;
+const count = a => Array.isArray(a) ? a.length : 0;
+const IST_OFFSET = 5.5 * 3600e3;
+
+function istNow() { return new Date(Date.now() + IST_OFFSET); }
+function istDate(d = istNow()) { return d.toISOString().slice(0, 10); }
+function greeting() {
+  const h = istNow().getUTCHours();
+  if (h < 5) return 'Good night';
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+function daysUntil(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const target = Date.UTC(y, m - 1, d);
+  const today = Date.UTC(...istDate().split('-').map((v, i) => i === 1 ? Number(v) - 1 : Number(v)));
+  return Math.round((target - today) / 864e5);
+}
+const gentle = pct => pct === 100 ? 'Every good habit is done. Rest well.'
+  : pct >= 50 ? 'You are well on your way. Gentle progress is still progress.'
+  : pct > 0 ? 'A good start. Choose one small thing for the rest of the day.'
+  : 'A fresh page. Begin with the smallest step you can manage.';
 
 export function summarise(data) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = istDate();
   const goods = (data.habits || []).filter(h => h.type === 'good');
-  const doneToday = goods.filter(h => ((data.hlog || {})[today] || {})[h.id] === 'done').length;
-  const openTasks = (data.tasks || []).filter(t => t.status !== 'Completed').length;
+  const done = goods.filter(h => ((data.hlog || {})[today] || {})[h.id] === 'done').length;
   const exam = (data.jobs || []).filter(j => j.status === 'Active' && j.examDate && j.examDate >= today)
     .sort((a, b) => a.examDate.localeCompare(b.examDate))[0];
-  const miles = count(data.miles);
   return {
-    habits: { done: doneToday, total: goods.length },
-    openTasks,
-    exam: exam ? { name: exam.name || 'Exam', date: exam.examDate } : null,
-    milestones: miles,
+    habits: { done, total: goods.length },
+    pct: goods.length ? Math.round(done / goods.length * 100) : 0,
+    openTasks: (data.tasks || []).filter(t => t.status !== 'Completed').length,
+    exam: exam ? { name: exam.name || 'Your exam', date: exam.examDate, days: daysUntil(exam.examDate) } : null,
+    milestones: count(data.miles),
     roles: count(data.roles)
   };
 }
 
+const C = {
+  bg: '#f5f2ec', card: '#ffffff', ink: '#2f3d38', soft: '#6f7f78', line: '#e6e1d7',
+  sage: '#7fa797', sageDeep: '#4f7a6b', sageTrack: '#e4ede8', clay: '#c9977f', mist: '#eef4f1'
+};
+const SERIF = "Georgia,'Times New Roman',serif";
+const SANS = "Helvetica,Arial,sans-serif";
+
 export function renderEmail({ data, quote, ts, attached, appUrl }) {
   const s = summarise(data);
-  const pct = s.habits.total ? Math.round(s.habits.done / s.habits.total * 100) : 0;
-  const tile = (label, value, sub, accent) => `
-    <td style="width:50%;padding:6px">
-      <div style="background:#141826;border:1px solid #242b40;border-radius:18px;padding:16px;border-left:4px solid ${accent}">
-        <div style="font:700 11px/1 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8e97b2">${esc(label)}</div>
-        <div style="font:800 26px/1.1 Arial,sans-serif;color:#ffffff;margin-top:8px">${esc(value)}</div>
-        <div style="font:400 12px/1.4 Arial,sans-serif;color:#8e97b2;margin-top:4px">${esc(sub)}</div>
-      </div>
-    </td>`;
-  const examLine = s.exam ? `${esc(s.exam.name)} · ${esc(s.exam.date)}` : 'No upcoming exam';
-  return `<!doctype html><html><body style="margin:0;background:#0b0d14;padding:24px 12px">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto">
-    <tr><td style="padding:8px 6px 20px">
-      <div style="font:800 13px Arial,sans-serif;letter-spacing:.2em;color:#a9b1c7">ALTITUDE</div>
-      <div style="font:800 26px/1.2 Arial,sans-serif;color:#ffffff;margin-top:6px">Your day, at a glance</div>
-    </td></tr>
-    <tr><td style="background:linear-gradient(135deg,#1e1b4b,#312e81);border-radius:22px;padding:22px;border:1px solid #2f3a66">
-      <div style="font:700 11px Arial,sans-serif;letter-spacing:.14em;color:#c7d2fe">TODAY'S MOTIVATION</div>
-      <div style="font:italic 400 19px/1.45 Georgia,serif;color:#ffffff;margin-top:10px">&ldquo;${esc(quote.text)}&rdquo;</div>
-      <div style="font:700 12px Arial,sans-serif;color:#a5b4fc;margin-top:12px">&mdash; ${esc(quote.author)}</div>
-    </td></tr>
-    <tr><td style="padding-top:10px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-      <tr>${tile('Habits today', `${s.habits.done} / ${s.habits.total}`, `${pct}% of good habits done`, '#10b981')}
-          ${tile('Next exam', s.exam ? examLine.split(' · ')[1] : 'None', examLine, '#6366f1')}</tr>
-      <tr>${tile('Open tasks', String(s.openTasks), s.openTasks ? 'Still to do' : 'All clear', '#f59e0b')}
-          ${tile('Milestones', String(s.milestones), `${s.roles} career role${s.roles === 1 ? '' : 's'} on record`, '#ec4899')}</tr>
-    </table></td></tr>
-    <tr><td style="padding:18px 6px 0;text-align:center">
-      <a href="${esc(appUrl)}" style="display:inline-block;background:#6366f1;color:#ffffff;font:700 14px Arial,sans-serif;text-decoration:none;padding:13px 22px;border-radius:14px">Open Altitude</a>
-    </td></tr>
-    <tr><td style="padding:18px 6px 0;font:400 12px/1.5 Arial,sans-serif;color:#7d86a3;text-align:center">
-      ${attached ? 'Your full data file (altitude-backup.json) is attached. Keep it safe.' : 'Your full data file is attached every third day.'}<br>
-      Last cloud save: ${ts ? esc(new Date(ts).toLocaleString('en-IN')) : 'unknown'}
-    </td></tr>
-  </table></body></html>`;
+  const exam = s.exam
+    ? `${s.exam.days > 0 ? `${s.exam.days} days` : s.exam.days === 0 ? 'Today' : 'Passed'} · ${esc(s.exam.name)}`
+    : 'Nothing scheduled';
+  const lastSave = ts ? new Date(ts).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'not yet';
+  const dateLine = istNow().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+  const row = (label, value, last = false) => `
+    <tr><td style="padding:14px 0;${last ? '' : `border-bottom:1px solid ${C.line};`}font:400 14px/1.4 ${SANS};color:${C.soft}">${esc(label)}</td>
+    <td align="right" style="padding:14px 0;${last ? '' : `border-bottom:1px solid ${C.line};`}font:600 15px/1.4 ${SANS};color:${C.ink}">${value}</td></tr>`;
+
+  return `<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Altitude</title></head>
+<body style="margin:0;padding:0;background:${C.bg};">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${C.bg};">
+<tr><td align="center" style="padding:36px 14px;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;">
+
+  <!-- Header -->
+  <tr><td style="padding:0 6px 26px;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
+      <td style="font:700 12px ${SANS};letter-spacing:.28em;color:${C.sageDeep};">ALTITUDE</td>
+      <td align="right" style="font:400 12px ${SANS};color:${C.soft};">${esc(dateLine)}</td>
+    </tr></table>
+    <div style="font:400 30px/1.25 ${SERIF};color:${C.ink};margin-top:18px;">${esc(greeting())}.</div>
+    <div style="font:400 15px/1.6 ${SANS};color:${C.soft};margin-top:6px;">${esc(gentle(s.pct))}</div>
+  </td></tr>
+
+  <!-- Quote -->
+  <tr><td style="background:${C.card};border-radius:24px;padding:34px 32px;">
+    <div style="width:36px;height:2px;background:${C.sage};border-radius:2px;font-size:0;line-height:0;">&nbsp;</div>
+    <div style="font:italic 400 21px/1.6 ${SERIF};color:${C.ink};margin-top:22px;">&ldquo;${esc(quote.text)}&rdquo;</div>
+    <div style="font:700 11px ${SANS};letter-spacing:.16em;color:${C.soft};margin-top:18px;">${esc(String(quote.author).toUpperCase())}</div>
+  </td></tr>
+
+  <tr><td style="height:16px;font-size:0;line-height:0;">&nbsp;</td></tr>
+
+  <!-- Today -->
+  <tr><td style="background:${C.card};border-radius:24px;padding:30px 32px;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
+      <td style="font:700 11px ${SANS};letter-spacing:.16em;color:${C.soft};">TODAY</td>
+      <td align="right" style="font:600 13px ${SANS};color:${C.sageDeep};">${s.habits.done} of ${s.habits.total} good habits</td>
+    </tr></table>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:16px;background:${C.sageTrack};border-radius:999px;">
+      <tr><td style="font-size:0;line-height:0;height:10px;">
+        <table role="presentation" width="${Math.max(s.pct, 2)}%" cellspacing="0" cellpadding="0" style="background:${C.sage};border-radius:999px;"><tr><td style="height:10px;font-size:0;line-height:0;">&nbsp;</td></tr></table>
+      </td></tr>
+    </table>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:24px;">
+      ${row('Next exam', exam)}
+      ${row('Open tasks', s.openTasks ? `${s.openTasks} to do` : 'All clear')}
+      ${row('Milestones', String(s.milestones))}
+      ${row('Career roles', String(s.roles), true)}
+    </table>
+  </td></tr>
+
+  <!-- Call to action -->
+  <tr><td align="center" style="padding:34px 0 8px;">
+    <a href="${esc(appUrl)}" style="display:inline-block;background:${C.sageDeep};color:#ffffff;font:600 15px ${SANS};text-decoration:none;padding:15px 30px;border-radius:999px;">Open Altitude</a>
+  </td></tr>
+
+  <!-- Footer -->
+  <tr><td style="padding:26px 10px 0;text-align:center;font:400 12px/1.7 ${SANS};color:${C.soft};">
+    ${attached ? 'Today your full data file is attached. Keep it somewhere safe.' : 'Your full data file is attached every third day.'}<br>
+    Last saved to the cloud: ${esc(lastSave)}
+    <div style="margin-top:18px;font:italic 400 13px ${SERIF};color:${C.clay};">Be kind to yourself today.</div>
+  </td></tr>
+
+</table>
+</td></tr></table>
+</body></html>`;
 }
