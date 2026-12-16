@@ -1,1 +1,23 @@
-
+name: Altitude daily digest
+on:
+  schedule:
+    - cron: '30 1 * * *'   # 07:00 India time, every day
+  workflow_dispatch:
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: altitude-digest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: cd altitude-digest && npm init -y >/dev/null && npm i firebase-admin@12 --silent
+      - run: cd altitude-digest && node digest.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          UID: ${{ secrets.ALTITUDE_UID }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
