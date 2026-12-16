@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.57';
+const APP_VER='2026-12-31.59';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -6457,6 +6457,58 @@ function hbPaintCap(){
  [h,p,src].forEach(el=>el.classList.add('hb-out'));
  setTimeout(apply,380);
 }
+
+/* ===== 2026-12-31.58 · Sync: reliable retries, real error reporting, Sync now, retry when back in the app ===== */
+CL.lastErr='';CL.lastErrAt=0;
+async function pushNow(){
+ const f=CL.fb;if(!CL.u||!f)return;const me=CL.u.uid;
+ CL.dirty=true;CL.unsaved=true;
+ allFiles().forEach(x=>{if(x.d&&!x.fid){const id=uid();x.fid=id;
+  f.fs.setDoc(f.fs.doc(f.db,'users',me,'files',id),{d:x.d,n:x.n}).catch(e=>{if(x.fid===id)delete x.fid;CL.lastErr='Photo upload: '+(e&&e.message||e);setTimeout(()=>{if(CL.u)pushNow()},10000)})}});
+ const now=fidSet(),prev=CL.fids||new Set();
+ prev.forEach(id=>{if(!now.has(id))f.fs.deleteDoc(f.fs.doc(f.db,'users',me,'files',id)).catch(()=>{})});
+ CL.fids=now;
+ const state=JSON.stringify(S,DROPD);
+ if(state.length>950000)toast('Your data is nearly full. Export a backup and remove old attachments.');
+ CL.sync='saving';
+ for(let a=1;a<=5;a++){
+  try{
+   await Promise.race([f.fs.setDoc(f.fs.doc(f.db,'users',me,'data','main'),{state,ts:S.ts}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('still waiting for the server (slow or offline connection)')),30000))]);
+   CL.ts=S.ts;CL.unsaved=false;CL.dirty=false;CL.sync='saved';CL.last=Date.now();CL.lastErr='';return;
+  }catch(e){
+   CL.sync='error';CL.lastErr=(e&&e.message)||String(e);CL.lastErrAt=Date.now();
+   if(a<5)await new Promise(r=>setTimeout(r,2000*a));
+  }
+ }
+ toast('Not synced yet. Changes stay on this device and will retry automatically.');
+ setTimeout(()=>{if(CL.u&&CL.unsaved)pushNow()},30000);
+}
+window.addEventListener('online',()=>{if(CL.u&&CL.unsaved)pushNow()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CL.u&&CL.unsaved)pushNow()});
+H.syncnow=()=>{if(!CL.u)return;S.ts=Date.now();CL.unsaved=true;toast('Syncing…');pushNow().then(()=>{if(!CL.unsaved)toast('Synced');render()})};
+H.cloud=()=>{
+ if(!CL.u)return;
+ const pending=CL.unsaved||CL.dirty;
+ const last=CL.last?new Date(CL.last).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'never on this device';
+ const status=!navigator.onLine?'Offline. Changes are kept on this device.':pending?'Changes waiting to sync.':'Everything is synced.';
+ modal(`<h3>Cloud sync</h3>
+  <p class="sub" style="margin-bottom:10px">${status}</p>
+  <div class="card" style="padding:12px;margin:0 0 10px"><small>Last successful sync</small><div style="font-weight:700;margin-top:4px">${esc(last)}</div></div>
+  ${CL.lastErr?`<div class="card" style="padding:12px;margin:0 0 10px;border-left:3px solid #f59e0b"><small>Last problem</small><div style="font-size:12px;margin-top:4px;word-break:break-word">${esc(CL.lastErr)}</div></div>`:''}
+  <div class="r2" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn" data-a="syncnow">Sync now</button></div>`);
+};
+
+/* ===== 2026-12-31.59 · Bug fix: records saved without optional lists no longer break screens or file sync ===== */
+function fixShape(){
+ const arr=(o,k)=>{if(!Array.isArray(o[k]))o[k]=[]};
+ (S.jobs||[]).forEach(j=>{arr(j,'stages');arr(j,'syl');arr(j,'activity');(j.stages||[]).forEach(st=>{arr(st,'files')})});
+ (S.tasks||[]).forEach(t=>arr(t,'files'));
+ (S.roles||[]).forEach(r=>{arr(r,'files');arr(r,'pay');arr(r,'pkgs');arr(r,'extra')});
+ (S.edu||[]).forEach(e=>arr(e,'files'));
+ (S.miles||[]).forEach(m=>arr(m,'pics'));
+ if(!Array.isArray(S.habits))S.habits=[];
+}
+(function(){const b=render;render=function(){try{fixShape()}catch(e){}return b.apply(this,arguments)}})();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
