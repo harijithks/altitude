@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.55';
+const APP_VER='2026-12-31.57';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -6343,6 +6343,120 @@ AI_PRESETS.unshift({id:'photo',n:'Guitar',src:PHOTO_ICON});
 function aiSvgOrSrc(p){return p.src?p.src:aiSvg(p)}
 const _aiSvgBase=aiSvg;
 aiSvg=function(p){return p.src?p.src:_aiSvgBase(p)};
+
+/* ===== 2026-12-31.56 · Smoother screen entrance and a soft comet layer around the app ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .ui-enter{animation:uiEnter2 .6s cubic-bezier(.16,1,.3,1) both}
+ @keyframes uiEnter2{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+ #comet-layer{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50;mix-blend-mode:screen;opacity:.85}
+ @media (prefers-reduced-motion:reduce){#comet-layer{display:none}.ui-enter{animation:none}}
+ `;
+ document.head.appendChild(st);
+ const cv=document.createElement('canvas');cv.id='comet-layer';document.body.appendChild(cv);
+ const ctx=cv.getContext('2d');
+ let W=0,H=0,dpr=1,comets=[],last=0,nextAt=0;
+ const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function size(){dpr=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+ size();window.addEventListener('resize',size);
+ function spawn(now){
+  const fromLeft=Math.random()<.5;
+  const y0=Math.random()*H*.7;
+  const ang=(fromLeft?0.35:Math.PI-0.35)+(Math.random()-.5)*0.3;
+  const sp=(W*0.55+Math.random()*W*0.35)/1000; // px per ms
+  comets.push({x:fromLeft?-80:W+80,y:y0,vx:Math.cos(ang)*sp*(fromLeft?1:-1)*1000/1000,vy:Math.sin(ang)*sp*0.25,len:110+Math.random()*120,born:now,life:1600+Math.random()*900,hue:Math.random()<.5?'255,236,200':'190,220,255'});
+ }
+ function frame(now){
+  if(document.hidden){requestAnimationFrame(frame);return}
+  const dt=Math.min(40,now-(last||now));last=now;
+  if(now>nextAt&&comets.length<2){spawn(now);nextAt=now+5000+Math.random()*6000}
+  ctx.clearRect(0,0,W,H);
+  comets=comets.filter(c=>now-c.born<c.life);
+  for(const c of comets){
+   const t=(now-c.born)/c.life;
+   c.x+=c.vx*dt;c.y+=c.vy*dt;
+   const fade=Math.sin(Math.PI*Math.min(1,t))*.9;
+   const ang=Math.atan2(c.vy,c.vx),tx=c.x-Math.cos(ang)*c.len,ty=c.y-Math.sin(ang)*c.len;
+   const g=ctx.createLinearGradient(c.x,c.y,tx,ty);
+   g.addColorStop(0,'rgba('+c.hue+','+(0.9*fade)+')');
+   g.addColorStop(.35,'rgba('+c.hue+','+(0.25*fade)+')');
+   g.addColorStop(1,'rgba('+c.hue+',0)');
+   ctx.strokeStyle=g;ctx.lineWidth=1.6;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(tx,ty);ctx.stroke();
+   const r=ctx.createRadialGradient(c.x,c.y,0,c.x,c.y,9);
+   r.addColorStop(0,'rgba('+c.hue+','+fade+')');r.addColorStop(1,'rgba('+c.hue+',0)');
+   ctx.fillStyle=r;ctx.beginPath();ctx.arc(c.x,c.y,9,0,6.283);ctx.fill();
+  }
+  requestAnimationFrame(frame);
+ }
+ if(!reduce){nextAt=performance.now()+1500;requestAnimationFrame(frame)}
+})();
+/* Screen entrance: stagger cards more gently */
+(function(){const b=render;render=function(){const r=b.apply(this,arguments);return r}})();
+
+/* ===== 2026-12-31.57 · Habit quotes: reliable sources, pooled in memory, clear status when unavailable ===== */
+const HB_SRC3=[
+ {name:'DummyJSON',url:'https://dummyjson.com/quotes?limit=100',map:d=>(d.quotes||[]).map(x=>({content:x.quote,author:x.author}))},
+ {name:'ZenQuotes',url:'https://zenquotes.io/api/quotes',map:d=>(Array.isArray(d)?d:[]).map(x=>({content:x.q,author:x.a}))},
+ {name:'Quotable',url:'https://api.quotable.io/search/quotes?query=habit&limit=50',map:d=>d.results||[]},
+ {name:'Quotable',url:'https://api.quotable.io/search/quotes?query=discipline&limit=50',map:d=>d.results||[]},
+ {name:'Type.fit',url:'https://type.fit/api/quotes',map:d=>(Array.isArray(d)?d:[]).map(x=>({content:x.text,author:x.author}))}
+];
+async function hbGet3(src){
+ const c=new AbortController();const t=setTimeout(()=>c.abort(),7000);
+ try{
+  const r=await fetch(src.url,{signal:c.signal,cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const d=await r.json();
+  return {ok:true,items:src.map(d).map(x=>({q:String(x.content||x.q||'').replace(/\s+/g,' ').trim(),a:String(x.author||x.a||'').replace(/,.*$/,'').trim(),s:src.name}))};
+ }catch(e){return {ok:false,items:[]}}finally{clearTimeout(t)}
+}
+async function hbFetchBatch(){
+ const res=await Promise.all(HB_SRC3.map(hbGet3));
+ const reached=res.some(r=>r.ok);
+ const seen=new Set((HB_DECK.all||[]).map(x=>x.raw));
+ const found=res.flatMap(r=>r.items).filter(x=>x.q&&x.q.length<=120&&HB_HABIT_RE.test(x.q)&&!seen.has(x.q)).map(x=>({raw:x.q,h:x.q,p:(x.a&&x.a.toLowerCase()!=='unknown')?'— '+x.a:'',src:x.s}));
+ const uniq=[];const u=new Set();for(const x of found){if(!u.has(x.raw)){u.add(x.raw);uniq.push(x)}}
+ HB_DECK.reason=reached?'No habit quotes in the latest batch. Retrying.':'Quote services are unreachable on this connection. Retrying.';
+ return uniq;
+}
+async function hbNextCap(){
+ if(U.view!=='habit'||HB_DECK.busy)return null;HB_DECK.busy=true;
+ try{
+  if(!HB_DECK.all)HB_DECK.all=[];
+  if(!HB_DECK.all.length||HB_DECK.picks%15===0){
+   const fresh=await hbFetchBatch();
+   if(fresh.length){HB_DECK.all=[...HB_DECK.all,...fresh].slice(-300);HB_DECK.failed=false;HB_DECK.reason=''}
+   else if(!HB_DECK.all.length){HB_DECK.failed=true}
+  }
+  const pool=HB_DECK.all;
+  if(!pool.length)return {h:HB_FALLBACK.h,p:HB_FALLBACK.p,src:null,raw:null};
+  const keep=Math.max(1,Math.min(5,pool.length-1));
+  const recent=new Set(HB_DECK.shown.slice(-keep));
+  let cand=pool.filter(x=>!recent.has(x.raw));
+  if(!cand.length)cand=pool.slice();
+  const it=cand[Math.floor(Math.random()*cand.length)];
+  HB_DECK.picks++;HB_DECK.cur=it;HB_DECK.shown.push(it.raw);if(HB_DECK.shown.length>300)HB_DECK.shown.shift();
+  return it;
+ }finally{HB_DECK.busy=false}
+}
+function hbPaintCap(){
+ const h=document.querySelector('.hb-cap-h'),p=document.querySelector('.hb-cap-p');if(!h||!p)return;
+ let src=p.parentElement.querySelector('.hb-src');
+ if(!src){p.insertAdjacentHTML('afterend','<small class="hb-src"></small>');src=p.nextElementSibling}
+ const c=hbCurCap();
+ const label=c.src?'Habit quote · '+c.src:(HB_DECK.failed?(HB_DECK.reason||'Habit quotes unavailable right now'):'Loading habit quotes…');
+ const apply=()=>{
+  if(c.src){h.textContent='“'+c.h+'”';p.textContent=c.p;p.style.display=c.p?'':'none';
+   const L=c.h.length;h.style.fontSize=L<=40?'':L<=80?'24px':'21px';h.style.lineHeight=L>80?'1.25':''}
+  src.textContent=label;
+  [h,p,src].forEach(el=>el.classList.remove('hb-out'));
+ };
+ if(!h.textContent){apply();return}
+ [h,p,src].forEach(el=>el.classList.add('hb-out'));
+ setTimeout(apply,380);
+}
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
