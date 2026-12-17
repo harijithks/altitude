@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.65';
+const APP_VER='2026-12-31.66';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -6889,6 +6889,54 @@ function agWire(){
   buzz(8);
  },{passive:true});
  document.addEventListener('pointerup',()=>{},{passive:true});
+})();
+
+/* ===== 2026-12-31.66 · Touch refinement: spring press, soft layered ripple, action-aware haptics ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .tr2-ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(255,255,255,.55) 0%,rgba(255,255,255,.18) 45%,rgba(255,255,255,0) 70%);mix-blend-mode:overlay;transform:scale(.2);opacity:.9;animation:tr2Rip .7s cubic-bezier(.16,1,.3,1) forwards}
+ @keyframes tr2Rip{to{transform:scale(1);opacity:0}}
+ [data-a]:not(input):not(select):not(textarea){transition:transform .42s cubic-bezier(.34,1.56,.64,1),box-shadow .3s ease,filter .25s ease}
+ [data-a]:not(input):not(select):not(textarea):active{transform:scale(.94);transition-duration:.12s}
+ [data-a]:not(input):not(select):not(textarea):hover{filter:brightness(1.03)}
+ .card:not(input):active{transform:scale(.99)}
+ @media (prefers-reduced-motion:reduce){.tr2-ripple{display:none}[data-a]:active{transform:none!important}}
+ `;
+ document.head.appendChild(st);
+ const reduce=()=>!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const canBuzz=!!navigator.vibrate;
+ let lastBuzz=0;
+ const buzz=pattern=>{if(!canBuzz)return;const now=Date.now();if(now-lastBuzz<45)return;lastBuzz=now;try{navigator.vibrate(pattern)}catch(e){}};
+ // Haptic language: gentle tap for moving around, double pulse for finishing, firm pulse for removing
+ const hapticFor=el=>{
+  const a=(el.dataset&&el.dataset.a)||'';
+  if(/done|complete|save|sync|check|hbck|wdone|redeem|icset|iccrop/i.test(a))return [12,40,18];
+  if(/del|remove|reset|cancel|logout|signout/i.test(a))return [30];
+  return [8];
+ };
+ const target=e=>{
+  const el=e.target&&e.target.closest?e.target.closest('button,[data-a],a[href],.logo,.card'):null;
+  if(!el||el.disabled)return null;
+  if(el.closest('input,select,textarea'))return null;
+  return el;
+ };
+ document.addEventListener('pointerdown',e=>{
+  const el=target(e);if(!el)return;
+  buzz(el.matches('.card')&&!el.dataset.a?[4]:hapticFor(el));
+  if(reduce())return;
+  const r=el.getBoundingClientRect();
+  if(getComputedStyle(el).position==='static')el.style.position='relative';
+  if(!el.style.overflow)el.style.overflow='hidden';
+  const size=Math.max(r.width,r.height)*1.9;
+  const rip=document.createElement('span');
+  rip.className='tr2-ripple';
+  rip.style.width=rip.style.height=size+'px';
+  rip.style.left=(e.clientX-r.left-size/2)+'px';
+  rip.style.top=(e.clientY-r.top-size/2)+'px';
+  el.appendChild(rip);
+  setTimeout(()=>rip.remove(),720);
+ },{passive:true});
 })();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
