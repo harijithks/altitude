@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.62';
+const APP_VER='2026-12-31.65';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -6603,6 +6603,293 @@ document.addEventListener('change',e=>{
 
 /* Every save path normalises records first, so restored or synced data never breaks the file step */
 (function(){const a=allFiles;allFiles=function(){try{fixShape()}catch(e){}return a.apply(this,arguments)}})();
+
+/* ===== 2026-12-31.63 · Work overview, daily 10 PM backup, richer coach, morphing login wireframe ===== */
+
+/* ---------- 1. Work tab: overview, focus list, one-tap completion ---------- */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .wk-hero{padding:20px 20px 18px;border-radius:24px;background:linear-gradient(135deg,#0f766e,#1e3a8a);color:#fff;box-shadow:0 18px 40px -18px rgba(15,118,110,.55);margin-bottom:12px}
+ .wk-hero small{font-size:10px;font-weight:800;letter-spacing:.2em;opacity:.75}
+ .wk-hero h2{font-size:26px;font-weight:850;letter-spacing:-.02em;margin:6px 0 4px}
+ .wk-hero p{margin:0;font-size:13px;opacity:.85;line-height:1.5}
+ .wk-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:6px}
+ @media (min-width:700px){.wk-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+ .wk-kpi{padding:14px;border-radius:18px;background:var(--cd);border:1px solid var(--bd)}
+ .wk-kpi small{display:block;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
+ .wk-kpi b{display:block;margin-top:6px;font-size:22px;font-weight:850;font-variant-numeric:tabular-nums}
+ .wk-kpi.warn b{color:#d97706}.wk-kpi.bad b{color:#e11d48}
+ .wk-sec{font-weight:800;font-size:15px;margin:14px 0 8px}
+ .wk-focus{display:grid;gap:10px}
+ .wk-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:var(--cd);border:1px solid var(--bd);border-left:4px solid var(--ac,#94a3b8);animation:uiEnter .45s cubic-bezier(.2,.8,.2,1) both}
+ .wk-row b{display:block;font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .wk-meta{font-size:11px;color:var(--mu);margin-top:4px}
+ .wk-done{border:0;border-radius:14px;padding:10px 14px;font-weight:800;font-size:12px;cursor:pointer;background:#10b981;color:#fff;white-space:nowrap}
+ .wk-done:active{transform:scale(.95)}
+ .wk-empty{padding:22px;border-radius:18px;border:1px dashed var(--bd);text-align:center;color:var(--mu);font-size:13px}
+ `;
+ document.head.appendChild(st);
+})();
+function wkStats(){
+ const t=td(),wk0=hbAdd(t,-6),all=S.tasks||[],open=all.filter(x=>x.status!=='Completed');
+ return {
+  open:open.length,
+  overdue:open.filter(x=>x.due&&x.due<t).length,
+  due7:open.filter(x=>x.due&&x.due>=t&&x.due<=hbAdd(t,6)).length,
+  hrsWk:all.filter(x=>x.date&&x.date>=wk0&&x.date<=t).reduce((a,x)=>a+(+x.hrs||0),0),
+  waiting:all.filter(x=>x.status==='Decision Required').length
+ };
+}
+function wkFocus(){
+ const t=td();
+ return (S.tasks||[]).filter(x=>x.status!=='Completed')
+  .sort((a,b)=>{const ao=a.due&&a.due<t,bo=b.due&&b.due<t;if(ao!==bo)return ao?-1:1;
+   if(a.due&&b.due)return a.due.localeCompare(b.due);if(a.due)return -1;if(b.due)return 1;return String(b.date||'').localeCompare(String(a.date||''))})
+  .slice(0,3);
+}
+function wkRow(x){
+ const t=td(),od=x.due&&x.due<t,soon=x.due&&!od&&x.due<=hbAdd(t,2);
+ const ac=od?'#e11d48':soon?'#f59e0b':'#10b981';
+ const when=x.due?(od?'Overdue since '+fd(x.due):soon?'Due '+fd(x.due):'Due '+fd(x.due)):'No target date';
+ return `<div class="wk-row" style="--ac:${ac}"><div style="min-width:0"><b>${esc(x.title||'Untitled task')}</b><div class="wk-meta">${esc(when)}${x.status?' · '+esc(x.status):''}</div></div><button type="button" class="wk-done" data-a="wdone" data-id="${x.id}">Done</button></div>`;
+}
+function workHeroHTML(){
+ const s=wkStats(),f=wkFocus();
+ const head=s.overdue?`${s.overdue} overdue`:(s.due7?'Plan ahead':'On track');
+ const line=s.overdue?'Clear the oldest one first. Fifteen focused minutes is enough to start.':s.due7?`${s.due7} due in the next 7 days. Plan them early so they stay calm.`:'Nothing urgent. A good moment to plan what comes next.';
+ return `<section class="wk-hero"><small>WORK</small><h2>${esc(head)}</h2><p>${esc(line)}</p></section>
+ <div class="wk-kpis">
+  <div class="wk-kpi"><small>Open tasks</small><b>${s.open}</b></div>
+  <div class="wk-kpi ${s.due7?'warn':''}"><small>Due in 7 days</small><b>${s.due7}</b></div>
+  <div class="wk-kpi"><small>Hours this week</small><b>${(Math.round(s.hrsWk*10)/10)}<span style="font-size:12px;opacity:.6"> h</span></b></div>
+  <div class="wk-kpi ${s.waiting?'bad':''}"><small>Waiting decision</small><b>${s.waiting}</b></div>
+ </div>
+ <div class="wk-sec">Focus now</div>
+ <div class="wk-focus">${f.length?f.map(wkRow).join(''):'<div class="wk-empty">No open tasks. Enjoy the calm, or plan the next step.</div>'}</div>
+ <div class="wk-sec">All work</div>`;
+}
+const _workV0=workV;
+workV=function(){const base=_workV0.apply(this,arguments);if(_wvMode==='board')return base;return workHeroHTML()+base};
+H.wdone=t=>{const x=(S.tasks||[]).find(q=>q.id===t.dataset.id);if(!x)return;x.status='Completed';x.doneAt=td();save();render();toast('Task completed')};
+
+/* ---------- 2. Daily backup download at 22:00 (runs while Altitude is open) ---------- */
+function bkAutoCheck(){
+ const now=new Date();
+ if(now.getHours()<22||!CL.u)return;
+ const day=td();
+ try{if(localStorage.getItem('alt_bk_auto')===day)return}catch(e){}
+ save2('altitude-backup-'+day+'.json',JSON.stringify(S));
+ try{localStorage.setItem('alt_bk_auto',day)}catch(e){}
+ toast('Daily backup downloaded');
+}
+setInterval(bkAutoCheck,60000);
+setTimeout(bkAutoCheck,6000);
+
+/* ---------- 3. Coach: richer, data-driven motivation and advice ---------- */
+function hbInsights(){
+ const H=S.habits||[],t=td(),out=[];
+ if(!H.length)return [{t:'Start with one habit',m:'Pick one small good habit you can finish in two minutes. Consistency beats intensity.',tone:'motive'}];
+ const good=H.filter(h=>h.type==='good'),bad=H.filter(h=>h.type==='bad');
+ const rate=(from,to)=>{let ok=0,den=0;good.forEach(h=>{for(let d=from;d<=to;d=hbAdd(d,1)){if(d<h.created)continue;den++;if(hbSt(h,d)==='done')ok++}});return den?Math.round(ok/den*100):null};
+ const thisW=rate(hbAdd(t,-6),t),prevW=rate(hbAdd(t,-13),hbAdd(t,-7));
+ if(thisW!=null&&prevW!=null){
+  const diff=thisW-prevW;
+  if(diff>5)out.push({t:`Up ${diff} points on last week`,m:`${thisW}% of good habits this week, against ${prevW}% before. Notice what changed and keep doing it.`,tone:'win'});
+  else if(diff<-5)out.push({t:`Down ${-diff} points on last week`,m:`${thisW}% this week against ${prevW}% last week. Find what got in the way, then shrink the habit for a few days.`,tone:'warn'});
+  else out.push({t:'A steady week',m:`${thisW}% this week, close to last week's ${prevW}%. Steady is a strong base to build from.`,tone:''});
+ }
+ const n=good.filter(h=>hbSt(h,t)==='done').length;
+ if(good.length)out.push(n===good.length?{t:'Every good habit is done today',m:'That is the streak working. Rest well tonight.',tone:'win'}:{t:`${n} of ${good.length} done today`,m:'Finish the smallest one first. Quick wins build momentum for the rest.',tone:''});
+ good.forEach(h=>{const st=hbStreak(h);if(st>=3&&hbSt(h,t)!=='done')out.push({t:`Protect your ${st}-day streak: ${h.name}`,m:'It is not done yet today. One quick version keeps the chain unbroken.',tone:'warn'})});
+ if(good.length){
+  let worst=null,best=null;
+  good.forEach(h=>{if(hbDays(h).length<7)return;const r=hbRate(h,14);if(!worst||r<worst.r)worst={h,r};if(!best||r>best.r)best={h,r}});
+  if(worst&&worst.r<60)out.push({t:`${worst.h.name} needs a smaller version`,m:`${worst.r}% over the last two weeks. Try the two-minute version for three days, then grow it again.`,tone:'warn'});
+  if(best&&best.r>=80)out.push({t:`${best.h.name} is becoming automatic`,m:`${best.r}% over two weeks. Attach a new small habit right after it, so the routine grows.`,tone:'win'});
+  const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],tot=[0,0,0,0,0,0,0],dn=[0,0,0,0,0,0,0];
+  good.forEach(h=>{for(let k=1;k<=56;k++){const d=hbAdd(t,-k);if(d<h.created)continue;const w=new Date(d+'T00:00').getDay();tot[w]++;if(hbSt(h,d)==='done')dn[w]++}});
+  let wd=-1,wr=101;for(let w=0;w<7;w++){if(tot[w]>=4){const p=Math.round(dn[w]/tot[w]*100);if(p<wr){wr=p;wd=w}}}
+  if(wd>=0&&wr<60)out.push({t:`${DN[wd]} is your weakest day`,m:`${wr}% completion on ${DN[wd]}s. Plan a smaller version for that day in advance.`,tone:'warn'});
+ }
+ bad.forEach(h=>{
+  let slips=0,resists=0;for(let k=0;k<7;k++){const v=hbSt(h,hbAdd(t,-k));if(v==='slip')slips++;if(v==='resisted')resists++}
+  if(slips>=2)out.push({t:`${h.name}: ${slips} slips this week`,m:'Name the trigger before the slip, then put your replacement action where the urge starts.',tone:'warn'});
+  else if(resists>=3)out.push({t:`${resists} times you chose better: ${h.name}`,m:'Each resist strengthens the new pattern. Keep your replacement ready for the moment it appears.',tone:'win'});
+ });
+ const ov=(S.tasks||[]).filter(x=>x.status!=='Completed'&&x.due&&x.due<t).length;
+ if(ov)out.push({t:`${ov} overdue task${ov>1?'s':''} in Work`,m:'Clear the oldest one before starting something new. Even fifteen minutes on it helps.',tone:'warn'});
+ const total=good.reduce((s,h)=>s+hbDays(h).filter(d=>hbSt(h,d)==='done').length,0);
+ out.push({t:'Motivation',m:total===0?'Day one is about showing up, not being perfect. One tap today starts your streak.':total<20?`You have logged ${total} good actions. Each one is a vote for the person you are becoming.`:`You have logged ${total} good actions. That is real evidence of who you are becoming. Keep going.`,tone:'motive'});
+ return out.slice(0,8);
+}
+
+/* ---------- 4. Login wireframe: shape morphs and rotation changes unpredictably ---------- */
+function agWire(){
+ const c=document.querySelector('.ag-3d');if(!c||c.dataset.run)return;c.dataset.run=1;
+ const reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const ctx=c.getContext('2d');const dpr=Math.min(window.devicePixelRatio||1,2);
+ const W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;
+ c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ const N=420;
+ // Smooth, non-repeating drift: incommensurate sines with per-channel seeds
+ const nz=(t,s)=>Math.sin(t*(1.00+s*0.13)+s*2.3)*0.55+Math.sin(t*(1.70+s*0.07)+s*4.1)*0.30+Math.sin(t*(2.93+s*0.05)+s*7.7)*0.15;
+ const shapes=[
+  (u)=>{const cu=Math.cos(3*u);return [(1+0.42*cu)*Math.cos(2*u),(1+0.42*cu)*Math.sin(2*u),0.42*Math.sin(3*u)]},
+  (u,p)=>[Math.sin(3*u)*(1+0.25*p[0]),Math.sin(2*u+1.2)*0.9,Math.cos(5*u)*0.7],
+  (u,p)=>{const k=3+p[1]*1.5,r=0.4+0.6*Math.abs(Math.cos(k*u));return [r*Math.cos(u),r*Math.sin(u),0.7*Math.sin(k*u*0.5)]},
+  (u,p)=>{const a=2*u,q=1.5+p[0];return [Math.cos(a)*(1.2+0.3*Math.sin(3*u)),Math.sin(a*q/2)*0.8,Math.sin(4*u)*0.5]}
+ ];
+ const sc0=Math.min(W,H)*0.33,F=4.2;
+ let tm=0,aY=0,aX=0.5,last=performance.now(),t0=last;
+ const frame=now=>{
+  if(document.hidden){requestAnimationFrame(frame);return}
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  // Time flows at a changing pace, so motion accelerates and slows unpredictably
+  tm+=dt*(0.75+0.55*nz(tm*0.21,11));
+  const vY=0.32+0.30*nz(tm*0.37,17)+0.10*nz(tm*0.9,19);
+  aY+=vY*dt;aX=0.5+0.42*nz(tm*0.29,23);
+  const p=[nz(tm*0.31,31),nz(tm*0.26,37)];
+  const sc=sc0*(0.92+0.16*nz(tm*0.4,41));
+  // Morph weights: shapes blend in and out at uneven rates
+  const ws=[0,1,2,3].map(i=>Math.exp(2.2*nz(tm*0.33,43+i*7)));const sum=ws.reduce((a,b)=>a+b,0);
+  const cY=Math.cos(aY),sY=Math.sin(aY),cX=Math.cos(aX),sX=Math.sin(aX);
+  ctx.clearRect(0,0,W,H);
+  const pts=new Array(N);
+  for(let i=0;i<N;i++){
+   const u=2*Math.PI*i/N;
+   let x=0,y=0,z=0;
+   for(let k=0;k<4;k++){const q=shapes[k](u,p),w=ws[k]/sum;x+=q[0]*w;y+=q[1]*w;z+=q[2]*w}
+   const wob=0.07*nz(tm*0.6+u*2.1,53);
+   x+=wob*Math.cos(u*3);y+=wob*Math.sin(u*2);z+=wob*0.5;
+   const x1=x*cY+z*sY,z1=-x*sY+z*cY;
+   const y2=y*cX-z1*sX,z2=y*sX+z1*cX;
+   const k2=F/(F-z2*1.2);
+   pts[i]=[W/2+x1*sc*k2,H/2+y2*sc*k2,z2];
+  }
+  ctx.lineWidth=1.25;ctx.lineCap='round';
+  for(let i=0;i<N;i++){const a=pts[i],b=pts[(i+1)%N];const d=(a[2]+b[2])/2,al=0.16+0.84*Math.min(1,Math.max(0,(d+1.2)/2.4));ctx.strokeStyle='rgba(255,255,255,'+al.toFixed(3)+')';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+  for(let i=0;i<N;i+=12){const a=pts[i];const al=0.5+0.5*Math.min(1,Math.max(0,(a[2]+1.2)/2.4));ctx.fillStyle='rgba(255,255,255,'+al.toFixed(3)+')';ctx.beginPath();ctx.arc(a[0],a[1],1.6,0,6.283);ctx.fill()}
+  if(!reduce)requestAnimationFrame(frame);
+ };
+ if(reduce){tm=9;frame(performance.now())}else requestAnimationFrame(frame);
+}
+
+/* ===== 2026-12-31.64 · Login visual: layered morphing core, halo, depth floor, signal pulses, pointer tilt ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`.ag-stage{width:min(96vw,440px)!important;height:340px!important;margin-top:8px!important;cursor:grab;touch-action:none}.ag-stage:active{cursor:grabbing}.ag-3d{animation:agIn 1.2s ease .1s both}`;
+ document.head.appendChild(st);
+})();
+function agWire(){
+ const c=document.querySelector('.ag-3d');if(!c||c.dataset.run)return;c.dataset.run=1;
+ const reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const ctx=c.getContext('2d');const dpr=Math.min(window.devicePixelRatio||1,2);
+ const W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;
+ c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ const cx=W/2,cy=H/2;
+ const nz=(t,s)=>Math.sin(t*(1.00+s*0.13)+s*2.3)*0.55+Math.sin(t*(1.70+s*0.07)+s*4.1)*0.30+Math.sin(t*(2.93+s*0.05)+s*7.7)*0.15;
+ const shapes=[
+  (u)=>{const cu=Math.cos(3*u);return [(1+0.42*cu)*Math.cos(2*u),(1+0.42*cu)*Math.sin(2*u),0.42*Math.sin(3*u)]},
+  (u,p)=>[Math.sin(3*u)*(1+0.25*p[0]),Math.sin(2*u+1.2)*0.9,Math.cos(5*u)*0.7],
+  (u,p)=>{const k=3+p[1]*1.5,r=0.4+0.6*Math.abs(Math.cos(k*u));return [r*Math.cos(u),r*Math.sin(u),0.7*Math.sin(k*u*0.5)]},
+  (u,p)=>{const a=2*u,q=1.5+p[0];return [Math.cos(a)*(1.2+0.3*Math.sin(3*u)),Math.sin(a*q/2)*0.8,Math.sin(4*u)*0.5]}
+ ];
+ const N=360,M=240;
+ let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ const halo=[];for(let i=0;i<M;i++){halo.push([Math.acos(2*rnd()-1),2*Math.PI*rnd(),0.6+0.8*rnd()])}
+ const project=(x,y,z,sc,yaw,pitch)=>{const cY=Math.cos(yaw),sY=Math.sin(yaw),cX=Math.cos(pitch),sX=Math.sin(pitch);const x1=x*cY+z*sY,z1=-x*sY+z*cY;const y2=y*cX-z1*sX,z2=y*sX+z1*cX;const k=3.8/(3.8-z2*1.1);return [cx+x1*sc*k,cy+y2*sc*k,z2,k]};
+ let tm=0,aY=0,aX=0.5,last=performance.now(),nextPulse=0;const pulses=[];
+ const ptr={x:0,y:0,on:false};
+ c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();ptr.x=((e.clientX-r.left)/r.width-0.5)*2;ptr.y=((e.clientY-r.top)/r.height-0.5)*2;ptr.on=true});
+ c.addEventListener('pointerleave',()=>{ptr.on=false});
+ const frame=now=>{
+  if(document.hidden){requestAnimationFrame(frame);return}
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  tm+=dt*(0.7+0.6*nz(tm*0.19,11));
+  aY+=(0.28+0.32*nz(tm*0.33,17)+(ptr.on?0.15*ptr.x:0))*dt;
+  const targetX=0.45+0.4*nz(tm*0.27,23)+(ptr.on?0.35*ptr.y:0);
+  aX+=(targetX-aX)*Math.min(1,dt*3);
+  const p=[nz(tm*0.31,31),nz(tm*0.26,37)];
+  const sc=Math.min(W,H)*(0.3+0.04*nz(tm*0.4,41));
+  const ws=[0,1,2,3].map(i=>Math.exp(2.2*nz(tm*0.33,43+i*7)));const sum=ws.reduce((a,b)=>a+b,0);
+  ctx.clearRect(0,0,W,H);
+  // Depth floor: a faint perspective grid
+  ctx.save();ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;
+  const gy=cy+sc*1.2;
+  for(let i=-7;i<=7;i++){ctx.beginPath();ctx.moveTo(cx+i*sc*0.25,gy);ctx.lineTo(cx+i*sc*0.95,H);ctx.stroke()}
+  for(let j=1;j<=6;j++){const yy=gy+(H-gy)*Math.pow(j/6,1.7);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(W,yy);ctx.stroke()}
+  ctx.restore();
+  // Halo of drifting particles
+  ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<M;i++){const h=halo[i];const dir=i%2?1:-1;const ph=h[1]+tm*(0.22+0.2*h[2])*dir;const r=1.3+0.2*Math.sin(tm*0.7+i*0.37);
+   const x=r*Math.sin(h[0])*Math.cos(ph),y=r*Math.cos(h[0]),z=r*Math.sin(h[0])*Math.sin(ph);
+   const q=project(x,y,z,sc,aY*0.6,aX*0.8);const a=0.12+0.55*Math.max(0,(q[2]+1.3)/2.6);
+   ctx.fillStyle='rgba(255,255,255,'+(a*0.85).toFixed(3)+')';ctx.beginPath();ctx.arc(q[0],q[1],0.9*q[3],0,6.283);ctx.fill()}
+  // Signal pulses at irregular intervals
+  if(now>nextPulse){pulses.push({born:now});nextPulse=now+1600+Math.random()*3400}
+  for(let i=pulses.length-1;i>=0;i--){const age=(now-pulses[i].born)/1000;if(age>2.6){pulses.splice(i,1);continue}
+   const rad=sc*(0.55+age*0.85),al=0.32*(1-age/2.6);ctx.strokeStyle='rgba(255,255,255,'+al.toFixed(3)+')';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(cx,cy,rad,rad*0.36,0,0,6.283);ctx.stroke()}
+  // Morphing core
+  const pts=new Array(N);
+  for(let i=0;i<N;i++){const u=2*Math.PI*i/N;let x=0,y=0,z=0;
+   for(let k=0;k<4;k++){const q=shapes[k](u,p),w=ws[k]/sum;x+=q[0]*w;y+=q[1]*w;z+=q[2]*w}
+   const wob=0.07*nz(tm*0.6+u*2.1,53);x+=wob*Math.cos(u*3);y+=wob*Math.sin(u*2);z+=wob*0.5;
+   pts[i]=project(x,y,z,sc,aY,aX)}
+  ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+  for(const pass of [0,1]){
+   ctx.lineWidth=pass?1.3:5;
+   for(let i=0;i<N;i++){const a=pts[i],b=pts[(i+1)%N];const d=(a[2]+b[2])/2;const f=Math.min(1,Math.max(0,(d+1.2)/2.4));
+    const al=pass?(0.25+0.75*f):(0.05+0.12*f);
+    ctx.strokeStyle='rgba(255,255,255,'+al.toFixed(3)+')';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+  }
+  ctx.globalCompositeOperation='source-over';
+  for(let i=0;i<N;i+=12){const a=pts[i];ctx.fillStyle='rgba(255,255,255,0.85)';ctx.beginPath();ctx.arc(a[0],a[1],1.6,0,6.283);ctx.fill()}
+  if(!reduce)requestAnimationFrame(frame);
+ };
+ if(reduce){tm=9;frame(performance.now())}else{nextPulse=performance.now()+900;requestAnimationFrame(frame)}
+}
+
+/* ===== 2026-12-31.65 · Touch response: ripple from the touch point, press squeeze, light haptics ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .tr-host{position:relative;overflow:hidden}
+ .tr-ripple{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.22;transform:scale(0);animation:trRip .6s cubic-bezier(.2,.7,.2,1) forwards;z-index:0}
+ @keyframes trRip{to{transform:scale(1);opacity:0}}
+ [data-a]:not(input):not(select):not(textarea){transition:transform .16s cubic-bezier(.2,.8,.2,1),filter .2s ease}
+ [data-a]:not(input):not(select):not(textarea):active{transform:scale(.96)}
+ .card[data-a]:active,.wk-row:active,.hb-row:active{transform:scale(.99)}
+ @media (prefers-reduced-motion:reduce){.tr-ripple{display:none}[data-a]:active{transform:none!important}}
+ `;
+ document.head.appendChild(st);
+ const reduce=()=>!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const target=e=>{
+  const el=e.target&&e.target.closest?e.target.closest('button,[data-a],a[href],.logo'):null;
+  if(!el||el.disabled)return null;
+  if(el.closest('input,select,textarea'))return null;
+  return el;
+ };
+ let lastBuzz=0;
+ const buzz=ms=>{const now=Date.now();if(now-lastBuzz<60)return;lastBuzz=now;try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
+ document.addEventListener('pointerdown',e=>{
+  if(reduce())return;
+  const el=target(e);if(!el)return;
+  const r=el.getBoundingClientRect();
+  if(getComputedStyle(el).position==='static')el.style.position='relative';
+  el.style.overflow=el.style.overflow||'hidden';
+  const size=Math.max(r.width,r.height)*2.2;
+  const rip=document.createElement('span');
+  rip.className='tr-ripple';
+  rip.style.width=rip.style.height=size+'px';
+  rip.style.left=(e.clientX-r.left-size/2)+'px';
+  rip.style.top=(e.clientY-r.top-size/2)+'px';
+  el.appendChild(rip);
+  setTimeout(()=>rip.remove(),650);
+  buzz(8);
+ },{passive:true});
+ document.addEventListener('pointerup',()=>{},{passive:true});
+})();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
