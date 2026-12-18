@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.76';
+const APP_VER='2026-12-31.77';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -7497,7 +7497,7 @@ function agWire(){
 /* ---- Wireframe: original full speed (dots and rings have their own clock, handled by the background) ---- */
 function agWire(){
  const phone=window.matchMedia('(max-width: 699px)').matches||window.matchMedia('(pointer: coarse)').matches;
- if(!phone){try{agBgInit()}catch(e){}}
+ try{agBgInit()}catch(e){}
  const c=document.querySelector('.ag-3d');if(!c||c.dataset.run)return;c.dataset.run=1;
  const reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
  const ctx=c.getContext('2d');const dpr=Math.min(window.devicePixelRatio||1,2);
@@ -7577,8 +7577,8 @@ function agWire(){
  .bye-orbit{position:absolute;inset:-8px;animation:byeSpin 2.4s linear infinite}
  .bye-orbit i{position:absolute;left:50%;top:0;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.8)}
  .bye-core b{width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 24px 6px rgba(255,255,255,.35);animation:byeCore 1.4s ease both}
- .bye-text{position:absolute;top:calc(50% + 120px);left:0;right:0;text-align:center;font:600 13px/1.6 Helvetica,Arial,sans-serif;letter-spacing:.2em;color:#e5e7eb;text-transform:uppercase;animation:byeTxt 1s .5s both}
- .bye-text small{display:block;margin-top:8px;font-size:11px;letter-spacing:.08em;text-transform:none;color:#8b93a7}
+ .bye-text{position:absolute;top:calc(50% + 120px);left:0;right:0;text-align:center;font:700 15px/1.6 Helvetica,Arial,sans-serif;letter-spacing:.16em;color:#ffffff;text-transform:uppercase;text-shadow:0 0 14px rgba(255,255,255,.35);animation:byeTxt .8s .25s both}
+ .bye-text small{display:block;margin-top:10px;font-size:14px;font-weight:500;letter-spacing:.02em;text-transform:none;color:#d3d9e6}
  @keyframes byeRing{from{transform:scale(2.4);opacity:0}to{transform:scale(1);opacity:1}}
  @keyframes byeCore{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
  @keyframes byeSpin{to{transform:rotate(360deg)}}
@@ -7596,7 +7596,7 @@ function byeOverlay(){
 }
 (function(){
  const orig=H.gso;
- H.gso=function(t){byeOverlay();setTimeout(()=>{try{orig.call(this,t)}catch(e){}},1500)};
+ H.gso=function(t){byeOverlay();setTimeout(()=>{try{orig.call(this,t)}catch(e){}},3400)};
 })();
 
 /* ---- Habit marking: pick a date on the calendar; mark it if it is within the last 3 days ---- */
