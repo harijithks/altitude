@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.80';
+const APP_VER='2026-12-31.82';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -6680,6 +6680,7 @@ function bkAutoCheck(){
  const day=td();
  try{if(localStorage.getItem('alt_bk_auto')===day)return}catch(e){}
  save2('altitude-backup-'+day+'.json',JSON.stringify(S));
+ if(gdriveConfigured())gdriveBackup(false);
  try{localStorage.setItem('alt_bk_auto',day)}catch(e){}
  toast('Daily backup downloaded');
 }
@@ -8054,6 +8055,74 @@ H.cloud=()=>{
   ${CL.lastErr?`<div class="card" style="padding:12px;margin:0 0 10px;border-left:3px solid #f59e0b"><small>Last problem from the cloud</small><div style="font-size:12px;margin-top:4px;word-break:break-word">${esc(CL.lastErr)}</div></div>`:''}
   <div class="r2" style="justify-content:space-between;margin-top:14px"><button type="button" class="btn" data-a="syncverify">Verify</button><button type="button" class="btn" data-a="syncnow">Sync now</button></div>`);
 };
+
+/* ===== 2026-12-31.81 · Google Drive backup (private app folder) and automatic sync check on sign-in ===== */
+const GDRIVE_CLIENT_ID='1091903237267-gdu9bck6eipkoeijtsfb9d19t2q9fa41.apps.googleusercontent.com';   // paste your OAuth Web client ID here to enable Google Drive backup
+const GDRIVE_FILE='altitude-backup.json';
+let _gdTok=null,_gdExp=0;
+function gdriveConfigured(){return !!GDRIVE_CLIENT_ID}
+function gdriveLoad(){
+ return new Promise((res,rej)=>{
+  if(window.google&&google.accounts&&google.accounts.oauth2)return res();
+  const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=()=>res();sc.onerror=()=>rej(new Error('Could not load Google sign-in'));document.head.appendChild(sc);
+ });
+}
+async function gdriveToken(interactive){
+ if(_gdTok&&Date.now()<_gdExp-60000)return _gdTok;
+ await gdriveLoad();
+ return new Promise((res,rej)=>{
+  const tc=google.accounts.oauth2.initTokenClient({client_id:GDRIVE_CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.appdata',
+   callback:r=>{if(r.error){rej(new Error(r.error))}else{_gdTok=r.access_token;_gdExp=Date.now()+(+r.expires_in||3600)*1000;res(_gdTok)}},
+   error_callback:e=>rej(new Error(e.type||'Google sign-in was cancelled'))});
+  tc.requestAccessToken({prompt:interactive?'consent':''});
+ });
+}
+async function gdriveBackup(interactive){
+ if(!gdriveConfigured())return toast('Google Drive backup is not set up yet. See the Cloud sync panel.');
+ try{
+  const tok=await gdriveToken(!!interactive);
+  const body=JSON.stringify(S);
+  const h={Authorization:'Bearer '+tok};
+  const q=encodeURIComponent("name='"+GDRIVE_FILE+"' and trashed=false");
+  const list=await (await fetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q='+q+'&fields=files(id)',{headers:h})).json();
+  const id=list.files&&list.files[0]&&list.files[0].id;
+  if(id){
+   await fetch('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{...h,'Content-Type':'application/json'},body});
+  }else{
+   const boundary='alt'+Date.now();
+   const meta=JSON.stringify({name:GDRIVE_FILE,parents:['appDataFolder']});
+   const multi='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+meta+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+boundary+'--';
+   await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{...h,'Content-Type':'multipart/related; boundary='+boundary},body:multi});
+  }
+  try{localStorage.setItem('alt_gdrive_last',String(Date.now()))}catch(e){}
+  toast('Backed up to your Google Drive');
+ }catch(e){toast('Google Drive backup did not finish: '+(e&&e.message||e))}
+}
+H.gdbackup=()=>gdriveBackup(true);
+(function(){
+ let done=false;
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  if(!done&&CL.u&&CL.fb&&!CL.boot&&CL.last===undefined){
+   done=true;
+   setTimeout(()=>{try{H.syncverify()}catch(e){}},2500);
+  }
+  return r;
+ };
+})();
+(function(){
+ H.cloud=function(){
+  if(!CL.u)return;
+  const last=(()=>{try{return +localStorage.getItem('alt_gdrive_last')||0}catch(e){return 0}})();
+  const lastTxt=last?new Date(last).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'never';
+  const note=gdriveConfigured()?'Google Drive backup is ready.':'Google Drive backup needs a one-time setup (see the Altitude setup notes).';
+  modal(`<h3>Cloud sync</h3>
+   <p class="sub" style="margin-bottom:10px">${esc(note)}</p>
+   <div class="card" style="padding:12px;margin:0 0 10px"><small>Last Google Drive backup</small><div style="font-weight:700;margin-top:4px">${esc(lastTxt)}</div></div>
+   <div class="r2" style="justify-content:space-between;margin-top:14px;flex-wrap:wrap;gap:8px"><button type="button" class="btn" data-a="syncverify">Verify</button><button type="button" class="btn" data-a="gdbackup">Back up to Drive</button><button type="button" class="btn" data-a="syncnow">Sync now</button></div>`);
+ };
+})();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
