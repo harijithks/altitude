@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.82';
+const APP_VER='2026-12-31.83';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -8121,6 +8121,108 @@ H.gdbackup=()=>gdriveBackup(true);
    <p class="sub" style="margin-bottom:10px">${esc(note)}</p>
    <div class="card" style="padding:12px;margin:0 0 10px"><small>Last Google Drive backup</small><div style="font-weight:700;margin-top:4px">${esc(lastTxt)}</div></div>
    <div class="r2" style="justify-content:space-between;margin-top:14px;flex-wrap:wrap;gap:8px"><button type="button" class="btn" data-a="syncverify">Verify</button><button type="button" class="btn" data-a="gdbackup">Back up to Drive</button><button type="button" class="btn" data-a="syncnow">Sync now</button></div>`);
+ };
+})();
+
+/* ===== 2026-12-31.83 · Planned features: weekly review, goals, CSV export, habit reminders ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .pf-card{padding:16px;border-radius:20px;background:var(--cd);border:1px solid var(--bd);display:grid;gap:10px;margin-top:12px}
+ .pf-card h4{margin:0;font-size:14px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+ .pf-row{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+ .pf-row b{font-weight:800}
+ .pf-goal{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--bd)}
+ .pf-goal:first-of-type{border-top:0}
+ .pf-goal .bar{height:6px;border-radius:9px;background:rgba(127,127,127,.18);overflow:hidden}
+ .pf-goal .bar i{display:block;height:100%;background:linear-gradient(90deg,#10b981,#5eead4);border-radius:9px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+ .pf-tip{font-size:12px;color:var(--mu);line-height:1.5}
+ `;
+ document.head.appendChild(st);
+})();
+/* ---- Weekly review (last 7 days) ---- */
+function pfWeekly(){
+ const t=td(),goods=(S.habits||[]).filter(h=>h.type==='good');
+ let ok=0,den=0;const per={};
+ goods.forEach(h=>{per[h.id]={name:h.name,ok:0,den:0};for(let k=0;k<7;k++){const d=hbAdd(t,-k);if(d<h.created)continue;den++;per[h.id].den++;if(hbSt(h,d)==='done'){ok++;per[h.id].ok++}}});
+ const pct=den?Math.round(ok/den*100):0;
+ const ranked=Object.values(per).filter(x=>x.den).sort((a,b)=>(b.ok/b.den)-(a.ok/a.den));
+ const best=ranked[0],worst=ranked[ranked.length-1];
+ const slips=(S.habits||[]).filter(h=>h.type==='bad').reduce((a,h)=>{for(let k=0;k<7;k++){if(hbSt(h,hbAdd(t,-k))==='slip')a++}return a},0);
+ const soon=(S.jobs||[]).filter(j=>j.status==='Active'&&j.examDate&&j.examDate>=t&&j.examDate<=hbAdd(t,14)).map(j=>j.name).slice(0,3);
+ let tip='Keep the same routine next week.';
+ if(worst&&best&&worst!==best&&worst.ok/worst.den<0.5)tip='Shrink "'+worst.name+'" to its smallest version for three days. Small wins rebuild momentum.';
+ else if(slips>=3)tip='You slipped '+slips+' times this week. Name the trigger for each slip, then prepare one replacement action.';
+ else if(pct>=80)tip='Excellent week. Consider adding one new small habit, linked to your strongest one.';
+ return {pct,ok,den,best,worst,slips,soon,tip};
+}
+function pfWeeklyHTML(){
+ const w=pfWeekly();
+ return `<div class="pf-card"><h4><span>Weekly review</span><span style="color:var(--mu);font-weight:600;font-size:12px">last 7 days</span></h4>
+  <div class="pf-row"><span>Good habits done</span><b>${w.ok} of ${w.den} · ${w.pct}%</b></div>
+  <div class="pf-row"><span>Strongest</span><b>${w.best?esc(w.best.name):'–'}</b></div>
+  <div class="pf-row"><span>Needs attention</span><b>${w.worst&&w.worst!==w.best?esc(w.worst.name):'–'}</b></div>
+  <div class="pf-row"><span>Slips logged</span><b>${w.slips}</b></div>
+  <div class="pf-row"><span>Exams in 14 days</span><b>${w.soon.length?esc(w.soon.join(', ')):'None'}</b></div>
+  <div class="pf-tip">${esc(w.tip)}</div></div>`;
+}
+/* ---- Goals ---- */
+function pfGoalsHTML(){
+ const g=S.goals||[];
+ const items=g.map(x=>{const p=Math.min(100,Math.round((+x.current||0)/(+x.target||1)*100));
+  return `<div class="pf-goal"><div class="pf-row"><span>${esc(x.name)}</span><b>${+x.current||0} / ${+x.target||0} ${esc(x.unit||'')}</b></div><div class="bar"><i style="width:${p}%"></i></div><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="hb-add" data-a="pfgadd" data-id="${x.id}">+1</button><button type="button" class="hb-add" data-a="pfgdel" data-id="${x.id}">Remove</button></div></div>`}).join('');
+ return `<div class="pf-card"><h4><span>Goals</span><button type="button" class="hb-add" data-a="pfgnew">+ Goal</button></h4>${items||'<div class="pf-tip">Set a target, such as "read 20 books this year", and track it here.</div>'}</div>`;
+}
+H.pfgnew=()=>{modal(`<h3>New goal</h3>
+ <label class="l">Goal</label><input class="in" id="pf-gn" placeholder="Read 20 books">
+ <label class="l">Target</label><input class="in" id="pf-gt" type="number" min="1" value="20">
+ <label class="l">Unit</label><input class="in" id="pf-gu" placeholder="books">
+ <div class="r2" style="justify-content:flex-end;margin-top:16px"><button type="button" class="btn" data-a="pfgsave">Save goal</button></div>`)};
+H.pfgsave=()=>{const n=(document.getElementById('pf-gn').value||'').trim(),t=+document.getElementById('pf-gt').value,u=(document.getElementById('pf-gu').value||'').trim();
+ if(!n)return toast('Name the goal');if(!(t>0))return toast('Set a target above 0');
+ S.goals=S.goals||[];S.goals.push({id:uid(),name:n,target:t,unit:u,current:0});save();const x=document.querySelector('#modal [data-a="mx"]');if(x)x.click();render();toast('Goal added')};
+H.pfgadd=t=>{const g=(S.goals||[]).find(x=>x.id===t.dataset.id);if(!g)return;g.current=(+g.current||0)+1;save();render();if(g.current>=g.target)toast('Goal reached: '+g.name)};
+H.pfgdel=t=>ask('Remove this goal?',()=>{S.goals=(S.goals||[]).filter(x=>x.id!==t.dataset.id);save();render()});
+/* ---- CSV export ---- */
+H.pfcsv=async()=>{
+ const rows=[['date','habit','type','status']];
+ (S.habits||[]).forEach(h=>{Object.keys(S.hlog||{}).sort().forEach(d=>{const v=((S.hlog||{})[d]||{})[h.id];if(v)rows.push([d,h.name,h.type,v])})});
+ const esc2=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv=rows.map(r=>r.map(esc2).join(',')).join('\n');
+ await dlBlob('altitude-habits-'+td()+'.csv',new Blob([csv],{type:'text/csv'}));
+ toast('Habits exported as CSV');
+};
+/* ---- Habit reminders (while Altitude is open) ---- */
+S.reminders=S.reminders||{};
+H.pfremind=t=>{const id=t.dataset.id;const v=prompt('Remind me at (24h time, e.g. 21:30). Leave empty to turn off.',(S.reminders&&S.reminders[id])||'21:30');if(v===null)return;
+ if(!v.trim()){delete S.reminders[id];save();render();return toast('Reminder off')}
+ if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(v.trim()))return toast('Use the format HH:MM');
+ S.reminders[id]=v.trim();save();render();
+ if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
+ toast('Reminder set for '+v.trim());
+};
+setInterval(()=>{
+ if(!S.reminders)return;const now=new Date();const hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+ const day=td();
+ Object.keys(S.reminders).forEach(id=>{if(S.reminders[id]!==hm)return;const h=hbFind(id);if(!h)return;
+  const key='alt_rem_'+id+'_'+day;try{if(localStorage.getItem(key))return;localStorage.setItem(key,'1')}catch(e){}
+  if('Notification' in window&&Notification.permission==='granted'){try{new Notification('Altitude',{body:'Time for: '+h.name,icon:'icon-192.png'})}catch(e){}}
+  toast('Reminder: '+h.name);
+ });
+},30000);
+/* ---- Insert on the Habits page ---- */
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  if(U.view==='habit'){
+   const w=document.querySelector('#app .wrap');
+   if(w&&!w.querySelector('.pf-block')){
+    const h=`<div class="pf-block">${pfWeeklyHTML()}${pfGoalsHTML()}<div class="pf-card"><h4><span>Reminders and export</span></h4>${(S.habits||[]).map(x=>`<div class="pf-row"><span>${esc(x.emoji||'')} ${esc(x.name)}</span><button type="button" class="hb-add" data-a="pfremind" data-id="${x.id}">${(S.reminders||{})[x.id]?'⏰ '+esc(S.reminders[x.id]):'Set reminder'}</button></div>`).join('')||'<div class="pf-tip">Add a habit to set reminders.</div>'}<div class="r2" style="gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="hb-add" data-a="pfcsv">Export CSV</button></div><div class="pf-tip">Reminders show while Altitude is open in your browser.</div></div></div>`;
+    w.insertAdjacentHTML('beforeend',h);
+   }
+  }
+  return r;
  };
 })();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
