@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.83';
+const APP_VER='2026-12-31.84';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -8225,6 +8225,53 @@ setInterval(()=>{
   return r;
  };
 })();
+
+/* ===== 2026-12-31.84 · Pipeline: collapsed by default, expands on tap ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .pl-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;padding:4px 2px;color:inherit;font:inherit;cursor:pointer;text-align:left}
+ .pl-toggle .pl-sum{font-size:11px;color:var(--mu);white-space:nowrap}
+ .pl-chev{width:20px;height:20px;flex:none;color:var(--mu);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+ .pl-wrap.open .pl-chev{transform:rotate(180deg)}
+ .pl-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.8,.2,1)}
+ .pl-wrap.open .pl-body{grid-template-rows:1fr}
+ .pl-inner{overflow:hidden;min-height:0}
+ .pl-wrap .pl-cols{opacity:0;transform:translateY(-6px);transition:opacity .3s ease,transform .3s ease;padding-top:8px}
+ .pl-wrap.open .pl-cols{opacity:1;transform:none}
+ @media (prefers-reduced-motion:reduce){.pl-body,.pl-chev,.pl-wrap .pl-cols{transition:none!important}}
+ `;
+ document.head.appendChild(st);
+})();
+function plBoardHTML(){
+ const act=(S.jobs||[]).filter(j=>j.status==='Active');
+ if(!act.length)return '';
+ const cols={};
+ act.forEach(j=>{const k=plStage(j);(cols[k]=cols[k]||[]).push(j)});
+ const order=[];
+ (act[0].stages||[]).forEach(x=>{if(cols[x.name]&&!order.includes(x.name))order.push(x.name)});
+ Object.keys(cols).forEach(k=>{if(!order.includes(k))order.push(k)});
+ const cards=order.map(name=>{
+  const list=cols[name]||[];
+  const items=list.map(j=>{
+   const d=plDays(j),dn=(j.stages||[]).filter(stDone).length,n=(j.stages||[]).length,pc=n?Math.round(dn/n*100):0;
+   const cls=d!==null&&d>=0&&d<=7?'urgent':d!==null&&d>=0&&d<=21?'soon':'';
+   const dl=d===null?'No exam date':d<0?'Exam passed':d===0?'Exam today':d+' day'+(d===1?'':'s')+' to exam';
+   return `<button type="button" class="pl-card ${cls}" data-a="tj" data-id="${j.id}"><b>${esc(j.name||'Application')}</b><small>${esc(j.board||'')}</small><div class="pl-bar"><i style="width:${pc}%"></i></div><small class="dl">${esc(dl)}</small></button>`;
+  }).join('');
+  return `<div class="pl-col"><h4><span>${esc(name)}</span><span>${list.length}</span></h4>${items||'<div class="pl-empty">Nothing here</div>'}</div>`;
+ }).join('');
+ const open=!!U.plOpen;
+ const urgent=act.filter(j=>{const d=plDays(j);return d!==null&&d>=0&&d<=7}).length;
+ return `<section class="pl-wrap${open?' open':''}">
+  <button type="button" class="pl-toggle" data-a="plfold" aria-expanded="${open}">
+   <span><span style="font-size:16px;font-weight:800">Pipeline</span><span class="pl-sum" style="display:block;margin-top:2px">${act.length} active${urgent?' · '+urgent+' due within a week':''} · tap to ${open?'hide':'view'}</span></span>
+   <svg class="pl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+  <div class="pl-body"><div class="pl-inner"><div class="pl-cols">${cards}</div></div></div>
+ </section>`;
+}
+H.plfold=()=>{U.plOpen=!U.plOpen;render()};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
