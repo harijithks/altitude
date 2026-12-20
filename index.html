@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.86';
+const APP_VER='2026-12-31.91';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -8323,6 +8323,537 @@ function celebrate(n){
  if(navigator.vibrate)try{navigator.vibrate([12,40,12])}catch(e){}
 }
 
+
+/* ===== 2026-12-31.87 · Payments: a payment can only be recorded against what is still owed for the month ===== */
+function plOutstanding(r,ym){
+ if(!r||!ym)return [];
+ const a=AT(r),seen={},out=[];
+ (compList(r,ym)||[]).forEach(c=>{
+  const key=String(c.name||'').trim().toLowerCase();
+  if(!key||seen[key])return;
+  const rec=(a.set||[]).filter(x=>x.ym===ym&&x.comp===c.id).reduce((t,x)=>t+(+x.amt||0),0);
+  const bal=(+c.exp||0)-rec;
+  if(bal>0.5){seen[key]=1;out.push({id:c.id,name:c.name,exp:+c.exp||0,bal})}
+ });
+ return out;
+}
+function plFilterSelects(){
+ const r=R(U.ar);if(!r)return;
+ const ym=U.am;
+ document.querySelectorAll('select#pq-comp,select#pf-comp').forEach(sel=>{
+  if(sel.dataset.plDone===ym+'|'+U.ar)return;
+  const list=plOutstanding(r,ym);
+  const prev=sel.value;
+  sel.innerHTML=list.length?list.map(c=>`<option value="${c.id}">${esc(c.name)} · ₹${Math.round(c.bal).toLocaleString('en-IN')} to pay</option>`).join(''):'<option value="">Nothing left to pay this month</option>';
+  if(list.some(c=>c.id===prev))sel.value=prev;
+  sel.disabled=!list.length;
+  sel.dataset.plDone=ym+'|'+U.ar;
+ });
+}
+new MutationObserver(()=>{try{plFilterSelects()}catch(e){}}).observe(document.body,{childList:true,subtree:true});
+(function(){const b=render;render=function(){const r=b.apply(this,arguments);try{plFilterSelects()}catch(e){}return r}})();
+
+/* ===== 2026-12-31.88 · Skills: learn drawing and aptitude from the baby stage, with tasks, games, levels and rewards ===== */
+const SK_THR=[0,40,120,260,480,800];
+const SK_CAT=[
+ {id:'drawing',name:'Drawing',emoji:'🎨',a:'#fb7185',b:'#f97316',ready:true,blurb:'From first scribble to fine art'},
+ {id:'aptitude',name:'Aptitude',emoji:'🧩',a:'#6366f1',b:'#22d3ee',ready:true,blurb:'Patterns, logic and quick thinking'},
+ {id:'music',name:'Music',emoji:'🎵',a:'#a855f7',b:'#f472b6',ready:false,blurb:'Rhythm, notes and your first song'},
+ {id:'language',name:'Languages',emoji:'🗣️',a:'#0ea5e9',b:'#34d399',ready:false,blurb:'Words, sounds and conversation'},
+ {id:'coding',name:'Coding',emoji:'💻',a:'#10b981',b:'#84cc16',ready:false,blurb:'Logic, loops and your first app'},
+ {id:'chess',name:'Chess',emoji:'♞',a:'#64748b',b:'#94a3b8',ready:false,blurb:'Openings, tactics and endgames'}
+];
+const SK_STAGES={
+ drawing:[
+  {n:'Baby Strokes',ic:'🍼',tasks:['Make 10 dots with your finger','Draw 5 straight lines','Scribble freely for one minute'],games:['trace-circle']},
+  {n:'Toddler Shapes',ic:'👶',tasks:['Draw a perfect circle','Draw a square','Draw a triangle'],games:['trace-square','shape-hunt']},
+  {n:'Young Sketcher',ic:'✏️',tasks:['Draw a house with a roof','Draw a flower','Draw a tree'],games:['trace-star','shape-hunt']},
+  {n:'Explorer',ic:'🧭',tasks:['Shade a shape with light and dark','Draw a face in three lines','Draw an object from memory'],games:['trace-star','shape-hunt']},
+  {n:'Artisan',ic:'🎨',tasks:['Sketch a still life','Draw in one continuous line','Copy a photo outline'],games:['trace-star']},
+  {n:'Master',ic:'🏆',tasks:['Study for 30 minutes','Draw your own original piece','Share your best work'],games:['trace-star']}
+ ],
+ aptitude:[
+  {n:'Curious Mind',ic:'🔢',tasks:['Count to 20 aloud','Sort 10 objects by colour','Find the bigger of two numbers'],games:['odd-one','series']},
+  {n:'Explorer',ic:'🧭',tasks:['Solve 5 simple additions','Find the missing number in a row','Spot the pattern in 3 shapes'],games:['series','quick-math']},
+  {n:'Thinker',ic:'🧠',tasks:['Solve 5 subtraction puzzles','Complete a number series of 5','Find the odd word out'],games:['quick-math','odd-one']},
+  {n:'Strategist',ic:'♟️',tasks:['Practise a multiplication table','Solve a who-is-taller riddle','Complete 3 pattern puzzles'],games:['series','quick-math']},
+  {n:'Analyst',ic:'📊',tasks:['Finish a timed set of 10','Estimate quantities','Explain a pattern in your own words'],games:['quick-math','series']},
+  {n:'Genius',ic:'🌟',tasks:['Score 90% in a session','Teach someone a puzzle','Create a puzzle for a friend'],games:['quick-math','series','odd-one']}
+ ]
+};
+const SK_GAMES={
+ 'trace-circle':{n:'Trace the circle',ic:'⭕',kind:'trace',shape:'circle'},
+ 'trace-square':{n:'Trace the square',ic:'⬜',kind:'trace',shape:'square'},
+ 'trace-star':{n:'Trace the star',ic:'⭐',kind:'trace',shape:'star'},
+ 'shape-hunt':{n:'Shape hunt',ic:'🔺',kind:'quiz',type:'shape'},
+ 'series':{n:'Number series',ic:'🔢',kind:'quiz',type:'series'},
+ 'odd-one':{n:'Odd one out',ic:'🔍',kind:'quiz',type:'odd'},
+ 'quick-math':{n:'Quick math',ic:'⚡',kind:'quiz',type:'math'}
+};
+const SK_BADGES=[
+ {id:'first',n:'First Stroke',ic:'✨',t:s=>s.anyTask},
+ {id:'t1',n:'Toddler',ic:'👶',t:s=>s.xp>=SK_THR[1]},
+ {id:'t2',n:'Young Talent',ic:'🌱',t:s=>s.xp>=SK_THR[2]},
+ {id:'t3',n:'Explorer',ic:'🧭',t:s=>s.xp>=SK_THR[3]},
+ {id:'t4',n:'Craftsman',ic:'🛠️',t:s=>s.xp>=SK_THR[4]},
+ {id:'t5',n:'Master',ic:'🏆',t:s=>s.xp>=SK_THR[5]},
+ {id:'sharp',n:'Sharp Eye',ic:'🎯',t:s=>s.bestStars>=3}
+];
+function skData(){
+ if(!S.skl)S.skl={sel:null,xp:{},done:{},best:{},badges:[]};
+ S.skl.xp=S.skl.xp||{};S.skl.done=S.skl.done||{};S.skl.best=S.skl.best||{};S.skl.badges=S.skl.badges||[];
+ return S.skl;
+}
+function skStage(skill){const xp=(skData().xp[skill])||0;let idx=0;SK_THR.forEach((t,i)=>{if(xp>=t)idx=i});return Math.min(idx,SK_STAGES[skill].length-1)}
+function skStats(){
+ const d=skData(),anyTask=Object.keys(d.done).length>0;
+ const bestStars=Math.max(0,...Object.values(d.best).map(v=>v.stars||0));
+ const xp=Object.values(d.xp).reduce((a,b)=>a+b,0);
+ return {anyTask,bestStars,xp};
+}
+function skAward(){
+ const d=skData(),st=skStats();
+ SK_BADGES.forEach(b=>{if(!d.badges.includes(b.id)&&b.t(st)){d.badges.push(b.id);toast('Badge earned: '+b.n+' '+b.ic)}});
+}
+function skAddXp(skill,n){const d=skData();d.xp[skill]=(d.xp[skill]||0)+n;skAward()}
+/* ---- Question generators (quizzes) ---- */
+function skShapeSVG(k,c){
+ const f='fill="none" stroke="'+c+'" stroke-width="5" stroke-linejoin="round"';
+ const m={
+  circle:`<circle cx="40" cy="40" r="26" ${f}/>`,
+  square:`<rect x="16" y="16" width="48" height="48" rx="4" ${f}/>`,
+  triangle:`<polygon points="40,14 68,64 12,64" ${f}/>`,
+  star:`<polygon points="40,10 47,30 68,31 51,44 57,66 40,53 23,66 29,44 12,31 33,30" ${f}/>`,
+  hexagon:`<polygon points="40,12 64,26 64,54 40,68 16,54 16,26" ${f}/>`,
+  pentagon:`<polygon points="40,12 66,31 56,62 24,62 14,31" ${f}/>`
+ };
+ return `<svg viewBox="0 0 80 80" width="64" height="64" aria-hidden="true">${m[k]}</svg>`;
+}
+function skRand(a){return a[Math.floor(Math.random()*a.length)]}
+function skShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function skQuestions(type,n){
+ const qs=[];
+ for(let i=0;i<n;i++){
+  if(type==='shape'){
+   const all=['circle','square','triangle','star','hexagon','pentagon'];
+   const target=skRand(all),opts=skShuffle([target].concat(skShuffle(all.filter(x=>x!==target)).slice(0,3)));
+   qs.push({q:'Which one is a '+target+'?',opts:opts.map(k=>({h:skShapeSVG(k,'#334155'),v:k})),a:opts.indexOf(target)});
+  }else if(type==='series'){
+   const a0=1+Math.floor(Math.random()*10),d=1+Math.floor(Math.random()*6);
+   const seq=[0,1,2,3].map(k=>a0+k*d),ans=a0+4*d;
+   const set=new Set([ans]);const dis=[ans+d,ans-d,ans+1,ans+2].filter(x=>x>0&&x!==ans);
+   const pool=skShuffle(dis).slice(0,3);const all=skShuffle([ans].concat(pool));
+   qs.push({q:seq.join(', ')+', ?',opts:all.map(v=>({h:String(v),v})),a:all.indexOf(ans)});
+  }else if(type==='odd'){
+   const even=Math.random()<.5;const base=[];
+   while(base.length<3){const v=2+Math.floor(Math.random()*18);if((v%2===0)===even&&!base.includes(v))base.push(v)}
+   let odd;do{odd=2+Math.floor(Math.random()*18)}while((odd%2===0)===even||base.includes(odd));
+   const all=skShuffle(base.concat([odd]));
+   qs.push({q:'Which one does not belong?',opts:all.map(v=>({h:String(v),v})),a:all.indexOf(odd)});
+  }else{
+   const op=skRand(['+','−','×']);let a=1+Math.floor(Math.random()*12),b=1+Math.floor(Math.random()*12);
+   if(op==='−'&&b>a)[a,b]=[b,a];
+   const ans=op==='+'?a+b:op==='−'?a-b:a*b;
+   const pool=new Set();let g=0;while(pool.size<3&&g++<40){const v=ans+Math.floor(Math.random()*11)-5;if(v!==ans&&v>=0)pool.add(v)}
+   const all=skShuffle([ans].concat([...pool]));
+   qs.push({q:a+' '+op+' '+b+' = ?',opts:all.map(v=>({h:String(v),v})),a:all.indexOf(ans)});
+  }
+ }
+ return qs;
+}
+/* ---- Views ---- */
+function skCardHTML(c){
+ const lock=!c.ready;
+ return `<button type="button" class="sk-skill${lock?' lock':''}" ${lock?'disabled':`data-a="skpick" data-id="${c.id}"`} style="--a:${c.a};--b:${c.b}">
+  <span class="sk-ic">${c.emoji}</span>
+  <b>${esc(c.name)}</b><small>${esc(c.blurb)}</small>
+  <span class="sk-pill">${lock?'Coming soon':'Start learning'}</span>
+ </button>`;
+}
+function skLevelRing(skill){
+ const xp=skData().xp[skill]||0,si=skStage(skill),lo=SK_THR[si],hi=SK_THR[si+1]||SK_THR[si];
+ const pct=hi>lo?Math.min(100,Math.round((xp-lo)/(hi-lo)*100)):100;
+ const C=2*Math.PI*30;
+ return `<div class="sk-ring"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="30" class="sk-trk"/><circle cx="38" cy="38" r="30" class="sk-val" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C*(1-pct/100)).toFixed(1)}"/></svg><b>${si+1}</b></div>`;
+}
+function skSelectedHTML(skill){
+ const cat=SK_CAT.find(c=>c.id===skill),d=skData(),si=skStage(skill),st=SK_STAGES[skill];
+ const view=U.skStage!=null&&U.skStage!==undefined&&U.skSkill===skill?U.skStage:si;
+ const stageObj=st[view];
+ const path=st.map((x,i)=>{const locked=(d.xp[skill]||0)<SK_THR[i];
+  return `<button type="button" class="sk-node${i===view?' on':''}${locked?' lock':''}${i<si?' done':''}" ${locked?'disabled':`data-a="skstage" data-i="${i}"`}><span>${x.ic}</span><small>${esc(x.n)}</small></button>`}).join('');
+ const tasks=stageObj.tasks.map((t,i)=>{const k=skill+':'+view+':'+i,on=!!d.done[k];
+  return `<button type="button" class="sk-task${on?' on':''}" data-a="sktask" data-k="${k}"><span class="sk-chk">${on?'✓':''}</span><span>${esc(t)}</span><em>+10</em></button>`}).join('');
+ const games=stageObj.games.map(g=>{const G=SK_GAMES[g],b=d.best[g];
+  return `<button type="button" class="sk-game" data-a="skplay" data-g="${g}"><span class="sk-gi">${G.ic}</span><b>${esc(G.n)}</b><small>${b?'Best '+b.score+'/'+b.total+' · '+'★'.repeat(b.stars)+'☆'.repeat(3-b.stars):'Not played yet'}</small></button>`}).join('');
+ const badges=SK_BADGES.map(b=>`<span class="sk-bd${d.badges.includes(b.id)?' on':''}" title="${esc(b.n)}">${b.ic}</span>`).join('');
+ const done=stageObj.tasks.filter((_,i)=>d.done[skill+':'+view+':'+i]).length;
+ return `<div class="sk-back"><button type="button" class="sk-chip" data-a="skback">← All skills</button></div>
+ <section class="sk-hero" style="--a:${cat.a};--b:${cat.b}">
+  <div><small>${esc(cat.name).toUpperCase()}</small><h2>${esc(stageObj.n)}</h2><p>${done} of ${stageObj.tasks.length} tasks · ${d.xp[skill]||0} XP</p></div>
+  ${skLevelRing(skill)}
+ </section>
+ <div class="sk-sec">Your path</div>
+ <div class="sk-path">${path}</div>
+ <div class="sk-sec">Tasks</div>
+ <div class="sk-tasks">${tasks}</div>
+ <div class="sk-sec">Games</div>
+ <div class="sk-games">${games}</div>
+ <div class="sk-sec">Badges</div>
+ <div class="sk-badges">${badges}</div>
+ <p class="sk-foot">Every expert was once a beginner. Small, steady practice is the whole secret.</p>`;
+}
+function skillsV(){
+ const d=skData();
+ if(d.sel&&SK_STAGES[d.sel])return skSelectedHTML(d.sel);
+ const xp=Object.values(d.xp).reduce((a,b)=>a+b,0);
+ return `<section class="sk-hero sk-home"><div><small>SKILLS</small><h2>Learn something new</h2><p>Pick a skill. We start you at the very beginning and grow with you.</p></div>
+  <div class="sk-total"><b>${xp}</b><small>XP</small></div></section>
+  <div class="sk-grid">${SK_CAT.map(skCardHTML).join('')}</div>
+  <p class="sk-foot">More skills are on the way.</p>`;
+}
+H.skpick=t=>{const d=skData();d.sel=t.dataset.id;U.skSkill=d.sel;U.skStage=null;save();render()};
+H.skback=()=>{skData().sel=null;save();render()};
+H.skstage=t=>{U.skSkill=skData().sel;U.skStage=+t.dataset.i;render()};
+H.sktask=t=>{const d=skData(),k=t.dataset.k;
+ if(d.done[k]){delete d.done[k];save();return render()}
+ d.done[k]=Date.now();const skill=k.split(':')[0];skAddXp(skill,10);save();render();toast('+10 XP · task complete');
+};
+/* ---- Games ---- */
+function skModalShell(title){return `<div class="sk-game-box"><div class="sk-gh"><b>${esc(title)}</b><button type="button" class="sk-x" data-a="mx" aria-label="Close">✕</button></div><div id="sk-body"></div></div>`}
+H.skplay=t=>{
+ const g=t.dataset.g,G=SK_GAMES[g];if(!G)return;
+ window._skg={g,G,i:0,score:0,total:8,qs:G.kind==='quiz'?skQuestions(G.type,8):null,stroke:null,pts:[],done:false};
+ modal(skModalShell(G.n),false);
+ skPaint();
+};
+function skGuide(shape){
+ const pts=[];
+ if(shape==='circle'){for(let i=0;i<=120;i++){const a=i/120*2*Math.PI;pts.push([150+95*Math.cos(a),150+95*Math.sin(a)])}}
+ else if(shape==='square'){const s=[[60,60],[240,60],[240,240],[60,240],[60,60]];for(let k=0;k<4;k++){for(let j=0;j<=30;j++){const a=s[k],b=s[k+1];pts.push([a[0]+(b[0]-a[0])*j/30,a[1]+(b[1]-a[1])*j/30])}}}
+ else{const v=[];for(let i=0;i<=10;i++){const r=i%2?50:105,a=-Math.PI/2+i*Math.PI/5;v.push([150+r*Math.cos(a),150+r*Math.sin(a)])}for(let k=0;k<10;k++){const a=v[k],b=v[k+1];for(let j=0;j<=12;j++)pts.push([a[0]+(b[0]-a[0])*j/12,a[1]+(b[1]-a[1])*j/12])}}
+ return pts;
+}
+function skPaint(){
+ const w=window._skg;if(!w)return;const b=document.getElementById('sk-body');if(!b)return;
+ if(w.G.kind==='trace'){
+  if(w.done){const c=skCover();const stars=c>=85?3:c>=60?2:1;w.stars=stars;w.score=Math.round(c);
+   b.innerHTML=`<div class="sk-res"><div class="sk-big">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><b>${Math.round(c)}% traced</b><p>${stars===3?'Beautiful control. Your hand is steady.':stars===2?'Nicely done. Try once more to reach three stars.':'Good start. Slow down and follow the guide.'}</p><button type="button" class="sk-cta" data-a="skfin">Continue</button></div>`;return}
+  b.innerHTML=`<p class="sk-hint">Trace over the dotted guide with your finger or mouse.</p><div class="sk-cvwrap"><canvas id="sk-cv" width="300" height="300"></canvas></div><div class="sk-row"><button type="button" class="sk-ghost" data-a="skclear">Clear</button><button type="button" class="sk-cta" data-a="skcheck">Check my trace</button></div>`;
+  skDrawCanvas();return;
+ }
+ if(w.i>=w.total){
+  const stars=w.score>=7?3:w.score>=5?2:1,xp=w.score*5+stars*5;
+  const d=skData(),prev=d.best[w.g];
+  if(!prev||w.score>prev.score)d.best[w.g]={score:w.score,total:w.total,stars};
+  const skill=(SK_GAMES[w.g]&&window._skSkill)||d.sel;
+  if(d.sel)skAddXp(d.sel,xp);save();
+  b.innerHTML=`<div class="sk-res"><div class="sk-big">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><b>${w.score} of ${w.total} correct</b><p>You earned ${xp} XP.</p><button type="button" class="sk-cta" data-a="skfin">Continue</button></div>`;return;
+ }
+ const q=w.qs[w.i];
+ b.innerHTML=`<div class="sk-prog"><i style="width:${Math.round(w.i/w.total*100)}%"></i></div><small class="sk-count">Question ${w.i+1} of ${w.total}</small><div class="sk-q">${esc(q.q)}</div><div class="sk-opts">${q.opts.map((o,k)=>`<button type="button" class="sk-opt" data-a="skq" data-k="${k}">${o.h.startsWith('<svg')?o.h:esc(o.h)}</button>`).join('')}</div>`;
+}
+function skCover(){
+ const w=window._skg,cv=document.getElementById('sk-cv');
+ const guide=skGuide(w.G.shape),pts=w.pts.flat?w.pts:[];
+ const flat=[];w.pts.forEach(s=>s.forEach(p=>flat.push(p)));
+ let hit=0;guide.forEach(g=>{for(let k=0;k<flat.length;k++){const dx=flat[k][0]-g[0],dy=flat[k][1]-g[1];if(dx*dx+dy*dy<=18*18){hit++;return}}});
+ return guide.length?hit/guide.length*100:0;
+}
+function skDrawCanvas(){
+ const w=window._skg,cv=document.getElementById('sk-cv');if(!cv)return;const x=cv.getContext('2d');
+ x.clearRect(0,0,300,300);
+ x.setLineDash([3,7]);x.strokeStyle='rgba(100,116,139,.55)';x.lineWidth=3;x.lineCap='round';
+ const g=skGuide(w.G.shape);x.beginPath();g.forEach((p,i)=>{i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.stroke();x.setLineDash([]);
+ x.strokeStyle='#4f46e5';x.lineWidth=5;
+ w.pts.forEach(s=>{if(s.length<2)return;x.beginPath();s.forEach((p,i)=>{i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.stroke()});
+}
+document.addEventListener('pointerdown',e=>{
+ const cv=e.target&&e.target.id==='sk-cv'?e.target:null;if(!cv||!window._skg)return;
+ const w=window._skg,r=cv.getBoundingClientRect();w.stroke=[];w.pts.push(w.stroke);
+ const add=ev=>{w.stroke.push([(ev.clientX-r.left)*300/r.width,(ev.clientY-r.top)*300/r.height]);skDrawCanvas()};
+ add(e);
+ const mv=ev=>add(ev),up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up)};
+ window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);
+ e.preventDefault&&e.preventDefault();
+},{passive:false});
+H.skcheck=()=>{const w=window._skg;if(!w)return;w.done=true;skPaint()};
+H.skclear=()=>{const w=window._skg;if(!w)return;w.pts=[];skDrawCanvas()};
+H.skq=t=>{const w=window._skg;if(!w||w.i>=w.total)return;const k=+t.dataset.k,q=w.qs[w.i];
+ if(k===q.a)w.score++;
+ w.i++;skPaint();
+};
+H.skfin=()=>{const w=window._skg;const sk=skData().sel;if(w&&w.G.kind==='trace'&&sk){const xp=(w.stars||1)*5+10;skAddXp(sk,xp);const d=skData();const prev=d.best[w.g];if(!prev||w.score>prev.score)d.best[w.g]={score:w.score,total:100,stars:w.stars||1};save()}
+ window._skg=null;const x=document.querySelector('#modal [data-a="mx"]');if(x)x.click();render()};
+/* ---- Tab: nav entry and page ---- */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .sk-back{margin:2px 0 10px}.sk-chip{border:1px solid var(--bd);background:var(--cd);border-radius:999px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;color:inherit}
+ .sk-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 22px;border-radius:26px;background:linear-gradient(135deg,var(--a,#6366f1),var(--b,#22d3ee));color:#fff;box-shadow:0 22px 44px -22px rgba(30,41,59,.45);overflow:hidden;animation:skIn .6s cubic-bezier(.2,.8,.2,1) both}
+ .sk-hero::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),rgba(255,255,255,0) 70%)}
+ .sk-hero small{font-size:10px;font-weight:800;letter-spacing:.22em;opacity:.85}
+ .sk-hero h2{margin:6px 0 6px;font-size:26px;font-weight:850;letter-spacing:-.02em;line-height:1.12}
+ .sk-hero p{margin:0;font-size:13px;opacity:.92;line-height:1.5;max-width:260px}
+ .sk-home{background:linear-gradient(135deg,#312e81,#6366f1 55%,#22d3ee)}
+ .sk-total{text-align:center;background:rgba(255,255,255,.18);border-radius:18px;padding:10px 14px;min-width:70px}.sk-total b{display:block;font-size:22px;font-weight:850}.sk-total small{letter-spacing:.14em;font-size:10px;opacity:.9}
+ .sk-ring{position:relative;width:76px;height:76px;flex:none}.sk-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+ .sk-trk{fill:none;stroke:rgba(255,255,255,.3);stroke-width:7}.sk-val{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+ .sk-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:850}
+ .sk-sec{font-size:15px;font-weight:800;margin:18px 2px 8px;letter-spacing:-.01em}
+ .sk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+ @media (min-width:760px){.sk-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+ .sk-skill{position:relative;display:grid;gap:6px;text-align:left;padding:18px 16px 16px;border-radius:24px;border:0;cursor:pointer;color:#fff;background:linear-gradient(150deg,var(--a),var(--b));box-shadow:0 14px 30px -16px rgba(15,23,42,.45);transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s ease;font:inherit;min-height:168px;align-content:start}
+ .sk-skill:hover{transform:translateY(-3px);box-shadow:0 20px 38px -16px rgba(15,23,42,.5)}
+ .sk-skill:active{transform:scale(.97)}
+ .sk-skill.lock{background:linear-gradient(150deg,#cbd5e1,#94a3b8);cursor:default;opacity:.85}
+ .sk-skill.lock:hover{transform:none}
+ .sk-ic{font-size:34px;line-height:1;margin-bottom:6px}
+ .sk-skill b{font-size:17px;font-weight:850}
+ .sk-skill small{font-size:12px;opacity:.92;line-height:1.4}
+ .sk-pill{margin-top:auto;justify-self:start;background:rgba(255,255,255,.22);border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800;letter-spacing:.02em}
+ .sk-path{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;scroll-snap-type:x proximity}.sk-path::-webkit-scrollbar{display:none}
+ .sk-node{flex:0 0 auto;min-width:84px;display:grid;justify-items:center;gap:6px;padding:12px 8px;border-radius:20px;border:1px solid var(--bd);background:var(--cd);cursor:pointer;color:inherit;font:inherit;scroll-snap-align:start;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+ .sk-node span{font-size:24px;line-height:1}.sk-node small{font-size:11px;font-weight:700;text-align:center;line-height:1.2}
+ .sk-node.on{border-color:var(--a,#6366f1);box-shadow:0 0 0 3px rgba(99,102,241,.14)}
+ .sk-node.done span::after{content:"✓";position:absolute}
+ .sk-node.lock{opacity:.45;cursor:default;filter:grayscale(.6)}
+ .sk-tasks,.sk-games{display:grid;gap:10px}
+ .sk-task{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;border:1px solid var(--bd);background:var(--cd);cursor:pointer;color:inherit;font:inherit;text-align:left;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+ .sk-task:active{transform:scale(.98)}
+ .sk-chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--bd);display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff;transition:background .3s,border-color .3s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+ .sk-task.on .sk-chk{background:#10b981;border-color:#10b981;transform:scale(1.08)}
+ .sk-task.on span:nth-child(2){text-decoration:line-through;opacity:.6}
+ .sk-task em{font-style:normal;font-size:11px;font-weight:800;color:var(--mu);background:rgba(127,127,127,.12);border-radius:999px;padding:4px 9px}
+ .sk-games{grid-template-columns:repeat(2,minmax(0,1fr))}
+ @media (min-width:760px){.sk-games{grid-template-columns:repeat(3,minmax(0,1fr))}}
+ .sk-game{display:grid;gap:6px;justify-items:start;padding:16px;border-radius:20px;border:1px solid var(--bd);background:var(--cd);cursor:pointer;color:inherit;font:inherit;text-align:left;transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+ .sk-game:hover{transform:translateY(-2px);box-shadow:0 14px 26px -18px rgba(15,23,42,.4)}
+ .sk-gi{font-size:26px}.sk-game b{font-size:14px}.sk-game small{font-size:11px;color:var(--mu)}
+ .sk-badges{display:flex;gap:10px;flex-wrap:wrap}
+ .sk-bd{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;font-size:22px;background:rgba(127,127,127,.12);filter:grayscale(1);opacity:.5;transition:all .4s}
+ .sk-bd.on{filter:none;opacity:1;background:linear-gradient(135deg,#fde68a,#fbbf24);box-shadow:0 8px 18px -8px rgba(251,191,36,.6)}
+ .sk-foot{font-size:12px;color:var(--mu);text-align:center;margin:20px 0 4px;line-height:1.6}
+ .sk-game-box{width:min(92vw,520px);max-height:90vh;overflow-y:auto;padding:4px 2px}
+ .sk-gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.sk-gh b{font-size:18px;font-weight:850}
+ .sk-x{border:0;background:rgba(127,127,127,.15);border-radius:999px;width:34px;height:34px;cursor:pointer;color:inherit;font-size:14px}
+ .sk-hint{font-size:13px;color:var(--mu);margin:0 0 10px}
+ .sk-cvwrap{display:grid;place-items:center;padding:8px;border-radius:22px;background:linear-gradient(180deg,rgba(241,245,249,.9),rgba(226,232,240,.6));touch-action:none}
+ #sk-cv{width:min(82vw,380px);height:auto;aspect-ratio:1;background:#fff;border-radius:18px;box-shadow:inset 0 0 0 1px rgba(15,23,42,.06);touch-action:none;cursor:crosshair}
+ .sk-row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+ .sk-cta{border:0;border-radius:16px;padding:13px 20px;font-weight:850;font-size:14px;cursor:pointer;background:linear-gradient(135deg,#6366f1,#22d3ee);color:#fff;box-shadow:0 12px 24px -12px rgba(99,102,241,.7);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+ .sk-cta:active{transform:scale(.96)}
+ .sk-ghost{border:1px solid var(--bd);background:var(--cd);border-radius:16px;padding:12px 18px;font-weight:700;cursor:pointer;color:inherit}
+ .sk-prog{height:8px;border-radius:999px;background:rgba(127,127,127,.15);overflow:hidden}.sk-prog i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#6366f1,#22d3ee);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+ .sk-count{display:block;margin:10px 0 4px;font-size:12px;color:var(--mu);font-weight:700}
+ .sk-q{font-size:22px;font-weight:850;margin:10px 0 16px;letter-spacing:-.01em}
+ .sk-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .sk-opt{min-height:82px;border-radius:20px;border:1px solid var(--bd);background:var(--cd);cursor:pointer;color:inherit;font:inherit;font-size:22px;font-weight:800;display:grid;place-items:center;transition:transform .3s cubic-bezier(.34,1.56,.64,1),border-color .25s,background .25s}
+ .sk-opt:hover{border-color:#6366f1;transform:translateY(-2px)}
+ .sk-opt:active{transform:scale(.96)}
+ .sk-res{display:grid;justify-items:center;gap:10px;text-align:center;padding:18px 6px}
+ .sk-big{font-size:34px;letter-spacing:4px;color:#f59e0b}
+ .sk-res b{font-size:20px}.sk-res p{margin:0;color:var(--mu);font-size:14px;line-height:1.5;max-width:320px}
+ @keyframes skIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+ @media (prefers-reduced-motion:reduce){.sk-hero,.sk-task,.sk-skill,.sk-node,.sk-opt,.sk-cta,.sk-ring .sk-val,.sk-prog i{animation:none!important;transition:none!important}}
+ `;
+ document.head.appendChild(st);
+})();
+function skMount(){
+ const sb=document.querySelectorAll('.sb .nv');
+ if(sb.length&&!document.querySelector('.sb .nv[data-v="skills"]')){const b=document.createElement('button');b.className='nv';b.dataset.a='nav';b.dataset.v='skills';b.innerHTML='<span style="font-size:18px;line-height:1">🎨</span><span>Skills</span>';sb[sb.length-1].insertAdjacentElement('afterend',b)}
+ const bn=document.querySelector('nav.bn');
+ if(bn&&!bn.querySelector('[data-v="skills"]')){const b=document.createElement('button');b.dataset.a='nav';b.dataset.v='skills';b.innerHTML='<span style="font-size:18px;line-height:1">🎨</span><span>Skills</span>';bn.appendChild(b)}
+ document.querySelectorAll('[data-v="skills"]').forEach(b=>b.classList.toggle('on',U.view==='skills'));
+ if(U.view!=='skills')return;
+ const h1=document.querySelector('.tp h1');if(h1)h1.textContent='Skills';
+ const w=document.querySelector('.wrap');if(w)w.innerHTML=skillsV();
+}
+(function(){const b=render;render=function(){const r=b.apply(this,arguments);try{skMount()}catch(e){console.error('skills',e)}return r}})();
+
+/* ===== 2026-12-31.89 · Bottom bar: all tabs reachable, Skills kept in view when open ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ nav.bn{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;justify-content:flex-start;scroll-snap-type:x proximity}
+ nav.bn::-webkit-scrollbar{display:none}
+ nav.bn>button{flex:0 0 auto;min-width:76px;scroll-snap-align:center}
+ `;
+ document.head.appendChild(st);
+})();
+(function(){
+ const b=render;
+ render=function(){
+  const r=b.apply(this,arguments);
+  if(U.view==='skills'){
+   const on=document.querySelector('nav.bn [data-v="skills"]');
+   if(on&&!on._kept){on._kept=1;on.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}
+  }else{const x=document.querySelector('nav.bn [data-v="skills"]');if(x)x._kept=0}
+  return r;
+ };
+})();
+
+/* ===== 2026-12-31.90 · Skills polish: stage-clear card with sticker, pop-in badge stickers, smoother stage transitions ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .sk-page{animation:skPage .45s cubic-bezier(.2,.8,.2,1) both}
+ @keyframes skPage{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+ .sk-stagebody{animation:skStage .5s cubic-bezier(.2,.8,.2,1) both}
+ @keyframes skStage{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+ .sk-task{transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .3s ease,border-color .3s ease}
+ .sk-task.on{background:linear-gradient(135deg,rgba(16,185,129,.10),rgba(16,185,129,.03));border-color:rgba(16,185,129,.35)}
+ .sk-node{transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s ease,opacity .35s}
+ .sk-node:not(.lock):active{transform:scale(.94)}
+ .sk-bd{position:relative;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+ .sk-bd.on{transform:translateY(-2px) rotate(-3deg)}
+ .sk-bd.pop{animation:skPop .9s cubic-bezier(.34,1.56,.64,1) both}
+ @keyframes skPop{0%{transform:scale(.4) rotate(-20deg);opacity:0}60%{transform:scale(1.12) rotate(4deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+ .sk-sticker{width:110px;height:110px;margin:6px auto 2px;border-radius:30px;display:grid;place-items:center;font-size:56px;background:linear-gradient(135deg,#fde68a,#fbbf24);box-shadow:0 18px 34px -16px rgba(251,191,36,.7),inset 0 2px 0 rgba(255,255,255,.5);animation:skSticker .9s cubic-bezier(.34,1.56,.64,1) both}
+ @keyframes skSticker{from{transform:scale(.3) rotate(-14deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+ .sk-clear small{font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--mu)}
+ .sk-clear h3{margin:4px 0 2px;font-size:22px;font-weight:850}
+ .sk-clear p{margin:0;color:var(--mu);font-size:13px;line-height:1.5}
+ .sk-clear .sk-cta{margin-top:8px}
+ @media (prefers-reduced-motion:reduce){.sk-page,.sk-stagebody,.sk-bd.pop,.sk-sticker{animation:none!important}}
+ `;
+ document.head.appendChild(st);
+})();
+/* Wrap the page and stage body so they animate in */
+(function(){
+ const orig=skSelectedHTML;
+ skSelectedHTML=function(skill){
+  const html=orig.apply(this,arguments);
+  return `<div class="sk-page">${html.replace('<div class="sk-sec">Tasks</div>','<div class="sk-stagebody" data-stage="'+(U.skStage==null?'cur':U.skStage)+'">')
+    .replace('<p class="sk-foot">','</div><p class="sk-foot">')}</div>`;
+ };
+})();
+/* Badge stickers pop in when newly earned */
+(function(){
+ const orig=skSelectedHTML;
+ skSelectedHTML=function(skill){
+  const d=skData();const fresh=(d.fresh||[]);
+  let html=orig.apply(this,arguments);
+  if(fresh.length){
+   fresh.forEach(id=>{html=html.replace('<span class="sk-bd on" title="'+(SK_BADGES.find(b=>b.id===id)||{}).n+'"','<span class="sk-bd on pop" title="'+(SK_BADGES.find(b=>b.id===id)||{}).n+'"')});
+   d.fresh=[];
+  }
+  return html;
+ };
+})();
+/* Stage clear: when every task in a stage is ticked, show a sticker card once */
+function skStageCleared(skill,idx){
+ const d=skData();d.cleared=d.cleared||{};const key=skill+':'+idx;
+ const st=SK_STAGES[skill][idx];
+ if(d.cleared[key])return false;
+ const all=st.tasks.every((_,i)=>d.done[skill+':'+idx+':'+i]);
+ return all;
+}
+(function(){
+ const base=H.sktask;
+ H.sktask=t=>{
+  const d=skData(),k=t.dataset.k,parts=k.split(':'),skill=parts[0],idx=+parts[1];
+  const wasDone=!!d.done[k];
+  base(t);
+  const d2=skData();
+  if(!wasDone&&skStageCleared(skill,idx)){
+   d2.cleared=d2.cleared||{};d2.cleared[skill+':'+idx]=true;save();
+   const stg=SK_STAGES[skill][idx];
+   const next=SK_STAGES[skill][idx+1];
+   modal(`<div class="sk-clear" style="display:grid;justify-items:center;text-align:center;gap:6px;padding:8px 4px">
+    <small>STAGE CLEARED</small>
+    <div class="sk-sticker">${stg.ic}</div>
+    <h3>${esc(stg.n)}</h3>
+    <p>${next?'Next up: '+esc(next.n)+'. Your path just got longer.':'You reached the top stage. Remarkable work.'}</p>
+    <button type="button" class="sk-cta" data-a="mx">Continue</button></div>`);
+  }
+ };
+})();
+
+/* ===== 2026-12-31.91 · Skills celebrations: big full-screen confetti burst for stage clears, new badges and perfect scores ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .sk-fx{position:fixed;inset:0;pointer-events:none;z-index:9999}
+ .sk-glow{position:absolute;left:50%;top:50%;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;background:conic-gradient(from 0deg,rgba(251,191,36,.0),rgba(251,191,36,.35),rgba(251,191,36,0),rgba(253,224,71,.3),rgba(251,191,36,0));animation:skSpin 6s linear infinite;pointer-events:none}
+ @keyframes skSpin{to{transform:rotate(360deg)}}
+ .sk-clear{position:relative;isolation:isolate}
+ .sk-clear .sk-sticker{position:relative;z-index:1}
+ .sk-clear .sk-wrapglow{position:relative;width:200px;height:160px;display:grid;place-items:center}
+ .sk-clear .sk-wrapglow .sk-glow{width:300px;height:300px;margin:-150px 0 0 -150px;z-index:0}
+ @media (prefers-reduced-motion:reduce){.sk-glow{animation:none}.sk-fx{display:none}}
+ `;
+ document.head.appendChild(st);
+})();
+function skBlast(){
+ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const cv=document.createElement('canvas');cv.className='sk-fx';
+ const dpr=Math.min(window.devicePixelRatio||1,2),W=window.innerWidth,H=window.innerHeight;
+ cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+ document.body.appendChild(cv);
+ const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+ const cols=['#fbbf24','#f97316','#fb7185','#6366f1','#22d3ee','#34d399','#f472b6','#fde68a'];
+ const P=[];
+ const burst=(cx,cy,n,spread,power)=>{for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-0.5)*spread,v=power*(0.55+Math.random()*0.7);
+  P.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*7,h:4+Math.random()*5,r:Math.random()*6.28,vr:(Math.random()-0.5)*0.3,c:cols[(Math.random()*cols.length)|0],life:0,max:2.4+Math.random()*1.2})}};
+ burst(W*0.5,H*0.42,150,Math.PI*1.1,15);
+ setTimeout(()=>burst(W*0.2,H*0.7,70,Math.PI*0.7,13),220);
+ setTimeout(()=>burst(W*0.8,H*0.7,70,Math.PI*0.7,13),380);
+ const t0=performance.now();
+ const frame=now=>{
+  const t=(now-t0)/1000;
+  x.clearRect(0,0,W,H);
+  for(let i=P.length-1;i>=0;i--){const p=P[i];p.life+=1/60;
+   p.vy+=0.42;p.vx*=0.985;p.vy*=0.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+   const a=Math.max(0,1-Math.max(0,p.life-p.max*0.6)/(p.max*0.4));
+   if(p.life>p.max||p.y>H+40){P.splice(i,1);continue}
+   x.save();x.globalAlpha=a;x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}
+  if(P.length&&t<6)requestAnimationFrame(frame);else cv.remove();
+ };
+ requestAnimationFrame(frame);
+}
+/* Stage clear: big burst with glowing sticker */
+(function(){
+ const base=H.sktask;
+ H.sktask=t=>{
+  const before=skStageCleared;
+  base(t);
+ };
+})();
+(function(){
+ const orig=H.sktask;
+ H.sktask=t=>{
+  const d=skData(),k=t.dataset.k,parts=k.split(':'),skill=parts[0],idx=+parts[1];
+  const wasDone=!!d.done[k];
+  orig(t);
+  const d2=skData();
+  if(!wasDone&&d2.cleared&&d2.cleared[skill+':'+idx]&&!d2.cleared['_fx_'+skill+':'+idx]){
+   d2.cleared['_fx_'+skill+':'+idx]=true;
+   setTimeout(skBlast,120);
+  }
+ };
+})();
+/* New badges: big burst */
+(function(){
+ const base=skAward;
+ skAward=function(){
+  const d=skData(),before=d.badges.length;
+  base.apply(this,arguments);
+  if(d.badges.length>before)setTimeout(skBlast,80);
+ };
+})();
+/* Perfect scores: big burst when a game ends with three stars */
+(function(){
+ const base=skPaint;
+ skPaint=function(){
+  base.apply(this,arguments);
+  const w=window._skg;if(!w||w.blasted)return;
+  let stars=0;
+  if(w.G&&w.G.kind==='trace'&&w.done)stars=w.stars||0;
+  if(w.G&&w.G.kind==='quiz'&&w.i>=w.total)stars=w.score>=7?3:w.score>=5?2:1;
+  if(stars===3){w.blasted=true;setTimeout(skBlast,150)}
+ };
+})();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
