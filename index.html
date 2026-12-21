@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.91';
+const APP_VER='2026-12-31.100';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -8854,6 +8854,1167 @@ function skBlast(){
   if(stars===3){w.blasted=true;setTimeout(skBlast,150)}
  };
 })();
+
+/* ===== 2026-12-31.92 · Skills redesign: fair XP on tick/untick, one calm celebration, vertical path with real ticks, line nav icon, aptitude-first ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .sk-home-hero{display:grid;gap:6px;padding:22px 22px 20px;border-radius:26px;background:linear-gradient(135deg,#1e1b4b,#4338ca 60%,#0ea5e9);color:#fff;box-shadow:0 22px 44px -24px rgba(30,27,75,.6);position:relative;overflow:hidden}
+ .sk-home-hero::after{content:"";position:absolute;right:-40px;bottom:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0) 70%)}
+ .sk-home-hero small{font-size:10px;font-weight:800;letter-spacing:.22em;opacity:.8}
+ .sk-home-hero h2{margin:0;font-size:28px;font-weight:850;letter-spacing:-.02em}
+ .sk-home-hero p{margin:0;font-size:13px;opacity:.9;line-height:1.5;max-width:300px}
+ .sk-feat{position:relative;display:grid;gap:8px;padding:22px;border-radius:28px;border:0;color:#fff;text-align:left;cursor:pointer;font:inherit;background:linear-gradient(140deg,#6366f1,#0ea5e9);box-shadow:0 24px 44px -24px rgba(79,70,229,.7);overflow:hidden;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+ .sk-feat:active{transform:scale(.98)}
+ .sk-feat .sk-ic{font-size:44px;margin:0}
+ .sk-feat b{font-size:22px;font-weight:850;letter-spacing:-.01em}
+ .sk-feat small{font-size:13px;opacity:.92;line-height:1.5}
+ .sk-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+ .sk-meta span{font-size:11px;font-weight:800;background:rgba(255,255,255,.2);border-radius:999px;padding:6px 10px}
+ .sk-feat .sk-go{margin-top:8px;justify-self:start;background:#fff;color:#4338ca;border-radius:999px;padding:9px 16px;font-size:12px;font-weight:850}
+ .sk-second{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+ .sk-slim{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:22px;border:1px solid var(--bd);background:var(--cd);color:inherit;text-align:left;cursor:pointer;font:inherit;transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+ .sk-slim:hover{box-shadow:0 14px 26px -18px rgba(15,23,42,.35)}
+ .sk-slim:active{transform:scale(.98)}
+ .sk-slim .sk-si{font-size:32px;width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,#fb7185,#f97316);box-shadow:0 10px 20px -10px rgba(249,115,22,.7);flex:none}
+ .sk-slim b{display:block;font-size:16px;font-weight:850}.sk-slim small{font-size:12px;color:var(--mu)}
+ .sk-tl{position:relative;display:grid;gap:12px;margin-top:4px}
+ .sk-tl::before{content:"";position:absolute;left:21px;top:22px;bottom:22px;width:2px;border-radius:2px;background:linear-gradient(180deg,#10b981,rgba(127,127,127,.25))}
+ .sk-st{position:relative;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 6px;border-radius:18px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .3s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+ .sk-st:hover{background:rgba(127,127,127,.06)}
+ .sk-st:active{transform:scale(.98)}
+ .sk-st.lock{cursor:default;opacity:.55}
+ .sk-st.on{background:var(--cd);box-shadow:0 10px 26px -18px rgba(15,23,42,.4);border:1px solid var(--bd)}
+ .sk-dot{position:relative;z-index:1;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--cd);border:2px solid var(--bd);flex:none;transition:transform .35s cubic-bezier(.34,1.56,.64,1),background .3s}
+ .sk-st.on .sk-dot{border-color:#6366f1;box-shadow:0 0 0 5px rgba(99,102,241,.14)}
+ .sk-st.done .sk-dot{background:#10b981;border-color:#10b981}
+ .sk-tick{font-style:normal;color:#fff;font-size:18px;font-weight:900;animation:skTick .45s cubic-bezier(.34,1.56,.64,1) both}
+ @keyframes skTick{from{transform:scale(0) rotate(-30deg)}to{transform:scale(1) rotate(0)}}
+ .sk-stxt b{display:block;font-size:15px;font-weight:800}.sk-stxt small{font-size:12px;color:var(--mu)}
+ .sk-task .sk-chk{position:relative}
+ .sk-task.on .sk-chk::after{content:"";position:absolute;inset:0;margin:auto;width:8px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-2px);animation:skTick .4s cubic-bezier(.34,1.56,.64,1) both}
+ .sk-task.on .sk-chk{color:transparent}
+ .sk-games2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ @media (min-width:760px){.sk-games2{grid-template-columns:repeat(3,minmax(0,1fr))}}
+ @media (min-width:760px){.sk-second{grid-template-columns:1fr 1fr}}
+ `;
+ document.head.appendChild(st);
+})();
+/* Aptitude: more games */
+SK_GAMES['letters']={n:'Letter series',ic:'🔤',kind:'quiz',type:'letters'};
+SK_GAMES['analogy']={n:'Number analogy',ic:'🔗',kind:'quiz',type:'analogy'};
+SK_GAMES['compare']={n:'Which is larger?',ic:'⚖️',kind:'quiz',type:'compare'};
+SK_GAMES['missing-op']={n:'Find the operator',ic:'➗',kind:'quiz',type:'missingop'};
+SK_STAGES.aptitude[0].games=['odd-one','compare'];
+SK_STAGES.aptitude[1].games=['series','letters'];
+SK_STAGES.aptitude[2].games=['quick-math','analogy','odd-one'];
+SK_STAGES.aptitude[3].games=['series','missing-op','analogy'];
+SK_STAGES.aptitude[4].games=['quick-math','compare','letters'];
+SK_STAGES.aptitude[5].games=['analogy','missing-op','letters','series','odd-one'];
+(function(){
+ const base=skQuestions;
+ skQuestions=function(type,n){
+  const out=[];
+  for(let i=0;i<n;i++){
+   if(type==='letters'){
+    const L='ABCDEFGHIJKLMNOPQRSTUVWXYZ';const st=1+Math.floor(Math.random()*3),i0=Math.floor(Math.random()*(L.length-5*st-1));
+    const seq=[0,1,2,3].map(k=>L[i0+k*st]),ans=L[i0+4*st];
+    const pool=new Set();for(const dlt of [st+1,st-1,2,1]){const c=L[i0+4*st+dlt];if(c&&c!==ans)pool.add(c)}
+    const all=skShuffle([ans].concat([...pool].slice(0,3)));
+    out.push({q:seq.join(', ')+', ?',opts:all.map(v=>({h:v,v})),a:all.indexOf(ans)});
+   }else if(type==='analogy'){
+    const a=2+Math.floor(Math.random()*8),kind=skRand(['x2','x3','+3','+5']);
+    const f=v=>kind==='x2'?v*2:kind==='x3'?v*3:kind==='+3'?v+3:v+5;
+    const c=2+Math.floor(Math.random()*8),ans=f(c);
+    const pool=new Set();let g=0;while(pool.size<3&&g++<40){const v=ans+Math.floor(Math.random()*9)-4;if(v!==ans&&v>0)pool.add(v)}
+    const all=skShuffle([ans].concat([...pool]));
+    out.push({q:a+' : '+f(a)+'   ::   '+c+' : ?',opts:all.map(v=>({h:String(v),v})),a:all.indexOf(ans)});
+   }else if(type==='compare'){
+    const set=new Set();while(set.size<4)set.add(10+Math.floor(Math.random()*490));
+    const arr=[...set],big=Math.max(...arr);
+    const all=skShuffle(arr);
+    out.push({q:'Which number is the largest?',opts:all.map(v=>({h:String(v),v})),a:all.indexOf(big)});
+   }else if(type==='missingop'){
+    const ops=[['+',(x,y)=>x+y],['−',(x,y)=>x-y],['×',(x,y)=>x*y]];
+    const pick=skRand(ops);let a=2+Math.floor(Math.random()*9),b=2+Math.floor(Math.random()*9);
+    if(pick[0]==='−'&&b>a)[a,b]=[b,a];
+    const c=pick[1](a,b);
+    const all=skShuffle(ops.map(o=>o[0]));
+    out.push({q:a+'  ?  '+b+'  =  '+c,opts:all.map(v=>({h:v,v})),a:all.indexOf(pick[0])});
+   }else{
+    const one=base(type,1);out.push(one[0]);
+   }
+  }
+  return out;
+ };
+})();
+/* One calm celebration: sparkles rise and a soft ring opens (replaces the three bursts) */
+skBlast=function(){
+ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const cv=document.createElement('canvas');cv.className='sk-fx';
+ const dpr=Math.min(window.devicePixelRatio||1,2),W=window.innerWidth,H=window.innerHeight;
+ cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+ document.body.appendChild(cv);
+ const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+ const cols=['#fde68a','#fbbf24','#a5b4fc','#67e8f9','#f9a8d4','#ffffff'];
+ const P=[];for(let i=0;i<110;i++){P.push({x:W*(0.2+Math.random()*0.6),y:H*(0.9+Math.random()*0.2),vx:(Math.random()-0.5)*0.9,vy:-(1.4+Math.random()*2.6),r:1.5+Math.random()*2.6,c:cols[(Math.random()*cols.length)|0],ph:Math.random()*6.28,d:0.4+Math.random()*0.9,delay:Math.random()*0.6})}
+ const t0=performance.now(),dur=2600;
+ const frame=now=>{
+  const t=now-t0;x.clearRect(0,0,W,H);
+  const k=Math.min(1,t/700),ringR=40+k*Math.min(W,H)*0.42,ringA=Math.max(0,0.45*(1-t/dur));
+  if(t<dur){x.beginPath();x.arc(W/2,H*0.42,ringR,0,6.283);x.strokeStyle='rgba(253,230,138,'+ringA.toFixed(3)+')';x.lineWidth=2;x.stroke()}
+  P.forEach(p=>{const tt=(t/1000)-p.delay;if(tt<0)return;
+   const px=p.x+p.vx*tt*60+Math.sin(tt*p.d*3+p.ph)*14,py=p.y+p.vy*tt*60;
+   const a=Math.max(0,Math.min(1,tt*2))*Math.max(0,1-(t/dur));
+   if(a<=0)return;x.globalAlpha=a;x.fillStyle=p.c;x.beginPath();x.arc(px,py,p.r,0,6.283);x.fill()});
+  x.globalAlpha=1;
+  if(t<dur)requestAnimationFrame(frame);else cv.remove();
+ };
+ requestAnimationFrame(frame);
+};
+/* Fair XP: unticking takes back the XP that ticking gave */
+H.sktask=t=>{
+ const d=skData(),k=t.dataset.k,parts=k.split(':'),skill=parts[0],idx=+parts[1];
+ if(d.done[k]){delete d.done[k];d.xp[skill]=Math.max(0,(d.xp[skill]||0)-10);save();render();return}
+ d.done[k]=Date.now();d.xp[skill]=(d.xp[skill]||0)+10;skAward();save();render();
+ toast('+10 XP · task complete');
+ if(skStageCleared(skill,idx)){
+  d.cleared=d.cleared||{};d.cleared[skill+':'+idx]=true;save();
+  const stg=SK_STAGES[skill][idx],next=SK_STAGES[skill][idx+1];
+  setTimeout(()=>{
+   modal(`<div class="sk-clear" style="display:grid;justify-items:center;text-align:center;gap:6px;padding:8px 4px">
+    <small>STAGE CLEARED</small><div class="sk-sticker">${stg.ic}</div><h3>${esc(stg.n)}</h3>
+    <p>${next?'Next up: '+esc(next.n)+'.':'You reached the top stage. Remarkable work.'}</p>
+    <button type="button" class="sk-cta" data-a="mx">Continue</button></div>`);
+   skBlast();
+  },150);
+ }
+};
+/* Nav icon: line style, matching the other tabs */
+skMount=function(){
+ const ic='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 13.7l-1.1 1.1a1.8 1.8 0 0 1-2.5 0l-.8-.8a1 1 0 0 0-1.4 0l-.8.8a1.8 1.8 0 0 1-2.5 0l-1.1-1.1a1.8 1.8 0 0 1 0-2.5l.8-.8a1 1 0 0 0 0-1.4l-.8-.8a1.8 1.8 0 0 1 0-2.5l1.1-1.1a1.8 1.8 0 0 1 2.5 0l.8.8a1 1 0 0 0 1.4 0l.8-.8a1.8 1.8 0 0 1 2.5 0l1.1 1.1a1.8 1.8 0 0 1 0 2.5l-.8.8a1 1 0 0 0 0 1.4l.8.8a1.8 1.8 0 0 1 0 2.5z"/></svg>';
+ const sb=document.querySelectorAll('.sb .nv');
+ if(sb.length&&!document.querySelector('.sb .nv[data-v="skills"]')){const b=document.createElement('button');b.className='nv';b.dataset.a='nav';b.dataset.v='skills';b.innerHTML=ic+'<span>Skills</span>';sb[sb.length-1].insertAdjacentElement('afterend',b)}
+ const bn=document.querySelector('nav.bn');
+ if(bn&&!bn.querySelector('[data-v="skills"]')){const b=document.createElement('button');b.dataset.a='nav';b.dataset.v='skills';b.innerHTML=ic+'<span>Skills</span>';bn.appendChild(b)}
+ document.querySelectorAll('[data-v="skills"]').forEach(b=>{b.classList.toggle('on',U.view==='skills');const sv=b.querySelector('svg');if(!sv)b.insertAdjacentHTML('afterbegin',ic)});
+ document.querySelectorAll('[data-v="skills"] span[style]').forEach(x=>x.remove());
+ if(U.view!=='skills')return;
+ const h1=document.querySelector('.tp h1');if(h1)h1.textContent='Skills';
+ const w=document.querySelector('.wrap');if(w)w.innerHTML=skillsV();
+};
+/* Home: no coming-soon tiles; aptitude leads */
+skillsV=function(){
+ const d=skData();
+ if(d.sel&&SK_STAGES[d.sel])return skSelectedHTML(d.sel);
+ const ready=SK_CAT.filter(c=>c.ready);
+ const meta=id=>{const cur=skStage(id)+1,g=new Set(SK_STAGES[id].flatMap(x=>x.games)).size;return {stage:cur,total:SK_STAGES[id].length,games:g,xp:d.xp[id]||0}};
+ const apt=ready.find(c=>c.id==='aptitude'),dra=ready.find(c=>c.id==='drawing');
+ const am=meta('aptitude'),dm=meta('drawing');
+ return `<section class="sk-home-hero"><small>SKILLS</small><h2>Sharpen your mind</h2><p>Start at the very beginning. Every stage builds on the one before, with tasks, games and rewards.</p></section>
+ <button type="button" class="sk-feat" data-a="skpick" data-id="aptitude" style="margin-top:14px">
+  <span class="sk-ic">🧩</span><b>Aptitude</b>
+  <small>${esc(apt.blurb)}. Number series, letter patterns, analogies and quick logic.</small>
+  <div class="sk-meta"><span>Stage ${am.stage} of ${am.total}</span><span>${am.games} games</span><span>${am.xp} XP</span></div>
+  <span class="sk-go">Continue learning →</span>
+ </button>
+ <div class="sk-second">
+  <button type="button" class="sk-slim" data-a="skpick" data-id="drawing"><span class="sk-si">🎨</span><span><b>Drawing</b><small>Stage ${dm.stage} of ${dm.total} · ${dm.games} games · ${dm.xp} XP</small></span></button>
+ </div>
+ <p class="sk-foot">More skills will be added here as they are ready.</p>`;
+};
+/* Skill page: vertical path, real ticks, stage body */
+skSelectedHTML=function(skill){
+ const cat=SK_CAT.find(c=>c.id===skill),d=skData(),cur=skStage(skill),st=SK_STAGES[skill];
+ const view=(U.skSkill===skill&&U.skStage!=null)?U.skStage:cur;
+ const so=st[view];
+ const path=st.map((x,i)=>{const lock=(d.xp[skill]||0)<SK_THR[i],done=!lock&&i<cur,on=i===view;
+  const cnt=x.tasks.filter((_,j)=>d.done[skill+':'+i+':'+j]).length;
+  return `<button type="button" class="sk-st${on?' on':''}${lock?' lock':''}${done?' done':''}" ${lock?'disabled':`data-a="skstage" data-i="${i}"`}>
+   <span class="sk-dot">${lock?'🔒':done?'<i class="sk-tick">✓</i>':x.ic}</span>
+   <span class="sk-stxt"><b>${esc(x.n)}</b><small>${lock?'Unlocks at '+SK_THR[i]+' XP':cnt+' of '+x.tasks.length+' tasks'+(done?' · cleared':'')}</small></span></button>`}).join('');
+ const tasks=so.tasks.map((t,i)=>{const k=skill+':'+view+':'+i,on=!!d.done[k];
+  return `<button type="button" class="sk-task${on?' on':''}" data-a="sktask" data-k="${k}"><span class="sk-chk"></span><span>${esc(t)}</span><em>+10</em></button>`}).join('');
+ const games=so.games.map(g=>{const G=SK_GAMES[g],b=d.best[g];
+  return `<button type="button" class="sk-game" data-a="skplay" data-g="${g}"><span class="sk-gi">${G.ic}</span><b>${esc(G.n)}</b><small>${b?'Best '+b.score+'/'+b.total+' · '+'★'.repeat(b.stars)+'☆'.repeat(3-b.stars):'Not played yet'}</small></button>`}).join('');
+ const badges=SK_BADGES.map(b=>`<span class="sk-bd${d.badges.includes(b.id)?' on':''}" title="${esc(b.n)}">${b.ic}</span>`).join('');
+ const done=so.tasks.filter((_,i)=>d.done[skill+':'+view+':'+i]).length;
+ return `<div class="sk-page">
+  <div class="sk-back"><button type="button" class="sk-chip" data-a="skback">← All skills</button></div>
+  <section class="sk-hero" style="--a:${cat.a};--b:${cat.b}">
+   <div><small>${esc(cat.name).toUpperCase()}</small><h2>${esc(so.n)}</h2><p>${done} of ${so.tasks.length} tasks · ${d.xp[skill]||0} XP</p></div>
+   ${skLevelRing(skill)}
+  </section>
+  <div class="sk-sec">Your path</div>
+  <div class="sk-tl">${path}</div>
+  <div class="sk-stagebody">
+   <div class="sk-sec">Tasks</div>
+   <div class="sk-tasks">${tasks}</div>
+   <div class="sk-sec">Games</div>
+   <div class="sk-games2">${games}</div>
+   <div class="sk-sec">Badges</div>
+   <div class="sk-badges">${badges}</div>
+  </div>
+  <p class="sk-foot">Every expert was once a beginner. Small, steady practice is the whole secret.</p>
+ </div>`;
+};
+
+/* ===== 2026-12-31.93 · Aptitude redesign: competitive-exam sections, theory and fast methods, timed practice, mock tests, progress and focus ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .ap-hero{position:relative;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:24px;border-radius:28px;background:linear-gradient(135deg,#0f172a,#312e81 55%,#0e7490);color:#fff;overflow:hidden;box-shadow:0 26px 50px -28px rgba(15,23,42,.7)}
+ .ap-hero::after{content:"";position:absolute;right:-50px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(125,211,252,.35),rgba(125,211,252,0) 70%)}
+ .ap-hero small{font-size:10px;font-weight:800;letter-spacing:.22em;opacity:.8}
+ .ap-hero h2{margin:6px 0 6px;font-size:26px;font-weight:850;letter-spacing:-.02em}
+ .ap-hero p{margin:0;font-size:13px;opacity:.9;line-height:1.5}
+ .ap-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+ .ap-kpis div{background:rgba(255,255,255,.12);border-radius:16px;padding:10px;text-align:center}
+ .ap-kpis b{display:block;font-size:18px;font-weight:850}.ap-kpis small{font-size:10px;letter-spacing:.08em;opacity:.85}
+ .ap-sec{font-size:12px;font-weight:850;letter-spacing:.16em;text-transform:uppercase;color:var(--mu);margin:22px 4px 10px}
+ .ap-focus{display:grid;gap:10px}
+ .ap-focusrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(245,158,11,.03));border:1px solid rgba(245,158,11,.35);cursor:pointer;color:inherit;font:inherit;text-align:left;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+ .ap-focusrow:active{transform:scale(.98)}
+ .ap-focusrow b{display:block;font-size:15px;font-weight:800}.ap-focusrow small{font-size:12px;color:var(--mu)}
+ .ap-go{background:#6366f1;color:#fff;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:800;white-space:nowrap}
+ .ap-mock{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px;border-radius:22px;background:var(--cd);border:1px solid var(--bd);cursor:pointer;color:inherit;font:inherit;text-align:left;margin-top:6px;transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+ .ap-mock:hover{box-shadow:0 16px 30px -20px rgba(15,23,42,.45)}
+ .ap-mock:active{transform:scale(.98)}
+ .ap-mock b{font-size:16px;font-weight:850;display:block}.ap-mock small{font-size:12px;color:var(--mu)}
+ .ap-mockico{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#6366f1,#22d3ee);color:#fff;flex:none}
+ .ap-group{display:grid;gap:10px;margin-bottom:6px}
+ .ap-topic{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:14px 16px;border-radius:20px;border:1px solid var(--bd);background:var(--cd);cursor:pointer;color:inherit;font:inherit;text-align:left;transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+ .ap-topic:hover{box-shadow:0 14px 26px -20px rgba(15,23,42,.45)}
+ .ap-topic:active{transform:scale(.98)}
+ .ap-ti{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:18px;background:rgba(99,102,241,.12)}
+ .ap-topic b{display:block;font-size:14px;font-weight:800}.ap-topic small{font-size:11px;color:var(--mu)}
+ .ap-bar{height:6px;border-radius:9px;background:rgba(127,127,127,.18);overflow:hidden;margin-top:7px}
+ .ap-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#6366f1,#22d3ee);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+ .ap-pct{font-size:13px;font-weight:850;color:var(--mu)}
+ .ap-tabs{display:flex;gap:8px;background:var(--cd);border:1px solid var(--bd);padding:5px;border-radius:999px;margin:12px 0 16px}
+ .ap-tabs button{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 6px;font-weight:800;font-size:13px;cursor:pointer;color:var(--mu);transition:background .3s,color .3s}
+ .ap-tabs button.on{background:linear-gradient(135deg,#6366f1,#22d3ee);color:#fff;box-shadow:0 10px 20px -12px rgba(99,102,241,.8)}
+ .ap-card{padding:18px;border-radius:22px;background:var(--cd);border:1px solid var(--bd);display:grid;gap:10px;margin-bottom:12px}
+ .ap-card h3{margin:0;font-size:16px;font-weight:850}
+ .ap-card p{margin:0;font-size:14px;line-height:1.6;color:inherit}
+ .ap-f{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:rgba(99,102,241,.08);border-radius:12px;padding:10px 12px;line-height:1.6}
+ .ap-trap{font-size:13px;line-height:1.5;padding:10px 12px;border-radius:14px;background:rgba(244,63,94,.07);border-left:3px solid #f43f5e}
+ .ap-ok{font-size:13px;line-height:1.5;padding:10px 12px;border-radius:14px;background:rgba(16,185,129,.08);border-left:3px solid #10b981}
+ .ap-timer{font-variant-numeric:tabular-nums;font-weight:850;font-size:15px;padding:8px 12px;border-radius:999px;background:var(--cd);border:1px solid var(--bd)}
+ .ap-qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+ .ap-qhead small{font-size:12px;color:var(--mu);font-weight:700}
+ .ap-qtext{font-size:20px;font-weight:800;line-height:1.4;margin:10px 0 14px;letter-spacing:-.01em}
+ .ap-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .ap-opt{min-height:62px;padding:10px;border-radius:18px;border:1px solid var(--bd);background:var(--cd);cursor:pointer;color:inherit;font:inherit;font-size:17px;font-weight:800;transition:transform .3s cubic-bezier(.34,1.56,.64,1),border-color .25s,background .25s}
+ .ap-opt:hover{border-color:#6366f1;transform:translateY(-2px)}
+ .ap-opt:active{transform:scale(.96)}
+ .ap-opt.good{border-color:#10b981;background:rgba(16,185,129,.12)}
+ .ap-opt.bad{border-color:#f43f5e;background:rgba(244,63,94,.1)}
+ .ap-opt[disabled]{cursor:default}
+ .ap-fb{margin-top:12px;padding:14px;border-radius:18px;display:grid;gap:8px;animation:apFb .4s cubic-bezier(.2,.8,.2,1) both}
+ .ap-fb.ok{background:rgba(16,185,129,.1)}.ap-fb.no{background:rgba(244,63,94,.08)}
+ .ap-fb b{font-size:15px}.ap-fb p{margin:0;font-size:13px;line-height:1.55}
+ @keyframes apFb{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+ .ap-cta{border:0;border-radius:16px;padding:13px 18px;font-weight:850;font-size:14px;cursor:pointer;background:linear-gradient(135deg,#6366f1,#22d3ee);color:#fff;box-shadow:0 12px 24px -12px rgba(99,102,241,.7);transition:transform .3s cubic-bezier(.34,1.56,.64,1);justify-self:start}
+ .ap-cta:active{transform:scale(.96)}
+ .ap-chart{display:flex;align-items:flex-end;gap:6px;height:130px;padding:8px 2px 0;border-bottom:1px solid var(--bd)}
+ .ap-chart div{flex:1;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#22d3ee,#6366f1);min-height:4px;position:relative;transition:height .8s cubic-bezier(.2,.8,.2,1)}
+ .ap-chart span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:9px;color:var(--mu)}
+ .ap-row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--bd);font-size:14px}
+ .ap-row:last-child{border-bottom:0}
+ .ap-res{display:grid;justify-items:center;gap:8px;text-align:center;padding:14px 4px}
+ .ap-big{font-size:46px;font-weight:900;letter-spacing:-.02em;background:linear-gradient(135deg,#6366f1,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+ @media (prefers-reduced-motion:reduce){.ap-fb,.ap-bar i,.ap-chart div{animation:none!important;transition:none!important}}
+ `;
+ document.head.appendChild(st);
+})();
+/* ---------- Data ---------- */
+function apData(){
+ if(!S.apt)S.apt={topics:{},sessions:[],mocks:[]};
+ S.apt.topics=S.apt.topics||{};S.apt.sessions=S.apt.sessions||[];S.apt.mocks=S.apt.mocks||[];
+ return S.apt;
+}
+/* ---------- Helpers ---------- */
+const AP_R=(a)=>a[Math.floor(Math.random()*a.length)];
+const AP_RI=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+const AP_SH=(a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function apOpts(correct,pool){
+ const set=new Set([String(correct)]);let g=0;
+ while(set.size<4&&g++<200){const c=pool();if(c!=null&&String(c)!==String(correct))set.add(String(c))}
+ const arr=AP_SH([...set]);return {opts:arr,a:arr.indexOf(String(correct))};
+}
+function apNear(v,step){return ()=>v+AP_R([-3,-2,-1,1,2,3,4,-4])*(step||1)}
+/* ---------- Topics: learn content + generators ---------- */
+const AP_SECTIONS=[
+ {id:'quant',name:'Quantitative aptitude',ic:'➗'},
+ {id:'reason',name:'Logical reasoning',ic:'🧠'},
+ {id:'verbal',name:'Verbal ability',ic:'📝'},
+ {id:'di',name:'Data interpretation',ic:'📊'}
+];
+const AP_TOPICS=[
+ {id:'percent',sec:'quant',name:'Percentages',ic:'%',
+  theory:'A percentage is a fraction of 100. Most competitive questions are about comparing parts of a whole, so think in fractions first and convert at the end.',
+  formulas:['x% of N = N × x ÷ 100','Change % = (new − old) ÷ old × 100','If A is x% of B, then B = A × 100 ÷ x'],
+  fast:{t:'Anchor on 10%',steps:['10% of any number = move the decimal one place left','5% = half of 10%','Build the rest: 15% = 10% + 5%, 35% = 30% + 5%'],ex:'15% of 240 → 24 + 12 = 36'},
+  traps:['Percentage change is always taken on the original value','Two successive 10% changes are not 20%: 1.1 × 0.9 = 0.99'],
+  gen:()=>{const N=AP_R([50,80,120,150,200,240,300,360,400,480,600]),x=AP_R([5,10,12,15,20,25,30,35,40,45,60,75]);const ans=N*x/100;
+   return {q:'What is '+x+'% of '+N+'?',...apOpts(ans,apNear(ans,1)),ex:x+'% of '+N+' = '+N+' × '+x+' ÷ 100 = '+ans+'. Fast way: '+(x%10===0?'10% is '+(N/10)+', so '+(x/10)+' tens give '+ans:'split into 10% and the rest')+'.'}}
+ },
+ {id:'profit',sec:'quant',name:'Profit and loss',ic:'💰',
+  theory:'Profit or loss is always measured against the cost price (CP). Selling price (SP) decides everything: SP above CP is profit, below is loss.',
+  formulas:['Profit = SP − CP','Profit % = Profit ÷ CP × 100','SP = CP × (100 + Profit %) ÷ 100'],
+  fast:{t:'One multiplier',steps:['Turn the profit % into a multiplier: 25% profit → × 1.25','Loss of 20% → × 0.80','Divide to undo: if SP is known and profit is p%, CP = SP ÷ (1 + p/100)'],ex:'CP 400, profit 25% → SP = 400 × 1.25 = 500'},
+  traps:['Discount is calculated on the marked price, not on the cost','Profit % uses CP as the base, even when the question gives SP'],
+  gen:()=>{const CP=AP_R([200,400,500,600,800,1000,1200,1500]),p=AP_R([10,20,25,40,50]);const ans=CP*(100+p)/100;
+   return {q:'An item costing ₹'+CP+' is sold at a profit of '+p+'%. What is the selling price?',...apOpts(ans,apNear(ans,10)),ex:'SP = '+CP+' × '+(100+p)+'% = ₹'+ans+'.'}}
+ },
+ {id:'si',sec:'quant',name:'Simple interest',ic:'🏦',
+  theory:'Simple interest is paid only on the original principal, so it grows in a straight line over time.',
+  formulas:['SI = P × R × T ÷ 100','Amount = P + SI','Time for SI to double = 100 ÷ R years'],
+  fast:{t:'Use the rate as a fraction',steps:['Find 1% of the principal first','Multiply by the rate and the time','Quick check: 10% for 2 years = 20% of P'],ex:'P 5000, R 8%, T 3 → 5000 × 8 × 3 ÷ 100 = 1200'},
+  traps:['Keep time in years; convert months to a fraction of a year first','Do not add interest on interest here'],
+  gen:()=>{const P=AP_R([1000,2000,2500,4000,5000,8000]),R=AP_R([4,5,6,8,10,12]),T=AP_R([2,3,4,5]);const ans=P*R*T/100;
+   return {q:'Find the simple interest on ₹'+P+' at '+R+'% per year for '+T+' years.',...apOpts(ans,apNear(ans,25)),ex:'SI = '+P+' × '+R+' × '+T+' ÷ 100 = ₹'+ans+'.'}}
+ },
+ {id:'ci',sec:'quant',name:'Compound interest',ic:'📈',
+  theory:'Compound interest is paid on the principal plus the interest already earned. The growth speeds up each period.',
+  formulas:['Amount = P × (1 + R/100)^T','CI = Amount − P','Difference of CI and SI over 2 years = P × (R/100)²'],
+  fast:{t:'Year by year, or the 2-year shortcut',steps:['For 2 years, the gap between CI and SI is P × (R/100)²','Multiply the principal by (1 + R/100) each year','Keep numbers in tens: 10% of 1000 is 100'],ex:'P 1000, R 10%, T 2 → 1000 × 1.1 × 1.1 = 1210, CI = 210'},
+  traps:['Interest on interest comes from year two onwards','Use the rate per period, which may differ from the annual rate'],
+  gen:()=>{const P=AP_R([1000,2000,3000,4000,5000]),R=AP_R([10,20]);const ans=Math.round(P*Math.pow(1+R/100,2)-P);
+   return {q:'Find the compound interest on ₹'+P+' at '+R+'% per annum for 2 years, compounded yearly.',...apOpts(ans,apNear(ans,50)),ex:'Amount = '+P+' × ('+(100+R)+'/100)² = '+(P+ans)+', so CI = '+ans+'.'}}
+ },
+ {id:'ratio',sec:'quant',name:'Ratio and proportion',ic:'⚖️',
+  theory:'A ratio compares two quantities. Split a total by adding the parts of the ratio, then share in proportion.',
+  formulas:['Parts = a + b','First share = Total × a ÷ (a + b)','If a:b = c:d then ad = bc'],
+  fast:{t:'Add the parts first',steps:['Add the ratio numbers to get total parts','Divide the total by the parts to get one part','Multiply by each ratio number'],ex:'Divide 120 in 3:5 → parts 8, one part 15, shares 45 and 75'},
+  traps:['Do not divide the total by the larger ratio number','Check that the shares add up to the total'],
+  gen:()=>{const a=AP_R([2,3,4,5,7]),b=AP_R([3,5,6,8,9]),T=(a+b)*AP_R([10,12,15,20]);const ans=T*a/(a+b);
+   return {q:'Divide '+T+' in the ratio '+a+':'+b+'. What is the first share?',...apOpts(ans,apNear(ans,3)),ex:'Parts = '+(a+b)+', one part = '+(T/(a+b))+', first share = '+(T/(a+b))+' × '+a+' = '+ans+'.'}}
+ },
+ {id:'speed',sec:'quant',name:'Speed, time and distance',ic:'🚗',
+  theory:'Distance = speed × time. When speeds are given for two equal distances, use the harmonic mean rather than the simple average.',
+  formulas:['D = S × T','Average speed (equal distances) = 2ab ÷ (a + b)','km/h to m/s: × 5/18, and m/s to km/h: × 18/5'],
+  fast:{t:'Equal distances → harmonic mean',steps:['Two equal distances at a and b km/h','Average speed = 2ab ÷ (a+b)','Check: the answer is always less than the simple average'],ex:'30 km/h and 60 km/h → 2×30×60 ÷ 90 = 40 km/h'},
+  traps:['Never average two speeds with a simple mean when the distances are equal','Units: convert before you calculate'],
+  gen:()=>{const pr=AP_R([[30,60],[40,60],[20,60],[50,75],[60,40],[60,120]]);const a=pr[0],b=pr[1];const ans=2*a*b/(a+b);
+   return {q:'A car covers equal distances at '+a+' km/h and '+b+' km/h. What is its average speed?',...apOpts(ans,apNear(ans,4)),ex:'Average = 2×'+a+'×'+b+' ÷ ('+a+'+'+b+') = '+ans+' km/h.'}}
+ },
+ {id:'timework',sec:'quant',name:'Time and work',ic:'🛠️',
+  theory:'Treat work as a number. If A finishes a job in a days, A does 1/a of it each day. Work rates add.',
+  formulas:['Together time = a × b ÷ (a + b)','Work done = rate × time','Rate = 1 ÷ days'],
+  fast:{t:'Pick the work as the LCM',steps:['Choose a total work equal to the LCM of the days','Find each person’s daily units','Add the rates and divide the work by them'],ex:'A in 10 days, B in 15 days → together 150 ÷ 25 = 6 days'},
+  traps:['Do not add the days together','Keep the same units for rate and time'],
+  gen:()=>{const pr=AP_R([[10,15],[12,12],[20,30],[6,12],[8,24],[12,4]]);const a=pr[0],b=pr[1];const ans=a*b/(a+b);
+   return {q:'A can finish a job in '+a+' days and B in '+b+' days. How many days together?',...apOpts(ans,apNear(ans,1)),ex:'Together = '+a+'×'+b+' ÷ ('+a+'+'+b+') = '+ans+' days.'}}
+ },
+ {id:'average',sec:'quant',name:'Averages',ic:'🔢',
+  theory:'Average = sum ÷ count. When one value is added or removed, the change in the average can be found from the difference.',
+  formulas:['Average = Sum ÷ Count','New sum = Old sum + new value','Shift in average = (new value − old average) ÷ count'],
+  fast:{t:'Work from the mean',steps:['Subtract a guess from each value','Average the small numbers','Add the guess back'],ex:'Values 82, 84, 86, 88, 90 → guess 86, offsets sum 0, average 86'},
+  traps:['Average of averages needs weights when the group sizes differ'],
+  gen:()=>{const base=AP_R([40,50,60,70]);const xs=[0,1,2,3,4].map(()=>base+AP_RI(-8,12));const sum=xs.reduce((a,b)=>a+b,0),ans=sum/5;
+   return {q:'Find the average of '+xs.join(', ')+'.',...apOpts(ans,apNear(ans,2)),ex:'Sum = '+sum+', average = '+sum+' ÷ 5 = '+ans+'.'}}
+ },
+ {id:'lcm',sec:'quant',name:'HCF and LCM',ic:'🔁',
+  theory:'LCM is the smallest number that both numbers divide into. HCF is the largest number that divides both.',
+  formulas:['LCM × HCF = product of the two numbers','Use prime factors to find both','Remainder problems: find the LCM, then add the remainder'],
+  fast:{t:'Prime factors, then take the highest powers',steps:['Break each number into primes','For LCM, take the highest power of each prime','For HCF, take the lowest power common to both'],ex:'12 = 2²×3, 18 = 2×3² → LCM 2²×3² = 36, HCF 2×3 = 6'},
+  traps:['Do not confuse the LCM question with the HCF question','Check your LCM is a multiple of both numbers'],
+  gen:()=>{const pr=AP_R([[4,6],[8,12],[9,15],[12,18],[10,25],[6,8]]);const a=pr[0],b=pr[1];let x=a,y=b;while(y){[x,y]=[y,x%y]}const ans=a*b/x;
+   return {q:'Find the LCM of '+a+' and '+b+'.',...apOpts(ans,apNear(ans,2)),ex:'HCF of '+a+' and '+b+' is '+x+', so LCM = '+a+'×'+b+' ÷ '+x+' = '+ans+'.'}}
+ },
+ {id:'series',sec:'reason',name:'Number series',ic:'🔗',
+  theory:'Most series follow one rule: add, multiply, alternate, or square. Test the differences first, then the ratios.',
+  formulas:['Arithmetic: each term adds a constant','Geometric: each term multiplies by a constant','Mixed: check two interleaved series'],
+  fast:{t:'Differences, then ratios',steps:['Write the differences between terms','If the differences change steadily, look at them as a new series','If the terms grow fast, check ratios'],ex:'2, 5, 10, 17 → differences 3, 5, 7 → next 26'},
+  traps:['Test your rule on every term before answering'],
+  gen:()=>{const a0=AP_RI(1,9),k=AP_R(['add','mul','sq']),d=AP_RI(2,6);const seq=[a0];for(let i=1;i<5;i++){const p=seq[i-1];seq.push(k==='add'?p+d+i-1:k==='mul'?p*2:(i+1)*(i+1)+a0-1)}
+   const ans=k==='add'?seq[4]+d+4:k==='mul'?seq[4]*2:(6*6+a0-1);
+   return {q:seq.slice(0,4).join(', ')+', ?',...apOpts(ans,apNear(ans,2)),ex:'Pattern: '+(k==='add'?'add an increasing amount':k==='mul'?'multiply by 2':'square-based growth')+'. Next term = '+ans+'.'}}
+ },
+ {id:'direction',sec:'reason',name:'Direction sense',ic:'🧭',
+  theory:'Track position as coordinates: North = up, East = right. A right turn rotates your facing clockwise.',
+  formulas:['Right turn from North → East → South → West','Net displacement = the vector sum of each move','Use the Pythagoras theorem for the straight-line distance'],
+  fast:{t:'Coordinates, not words',steps:['Set the start at (0, 0)','Add each move to x (East) or y (North)','Read the final point as a compass direction'],ex:'3 km north, 4 km east → (4, 3), north-east of start'},
+  traps:['Left and right depend on facing direction, not on north'],
+  gen:()=>{const moves=[];let x=0,y=0;for(let i=0;i<3;i++){const d=AP_R(['N','E','S','W']),n=AP_RI(1,6);moves.push(n+' km '+({N:'north',E:'east',S:'south',W:'west'})[d]);if(d==='N')y+=n;if(d==='S')y-=n;if(d==='E')x+=n;if(d==='W')x-=n}
+   const dir=(x===0&&y===0)?'Back at the start':((y>0?'North':y<0?'South':'')+(x>0?'East':x<0?'West':'')).replace(/^$/,'Start');
+   return {q:'A person walks: '+moves.join(', then ')+'. Where is he from the start?',...apOpts(dir,()=>AP_R(['North','South','East','West','North-East','North-West','South-East','South-West','Back at the start'])),ex:'Net position (x, y) = ('+x+', '+y+') so he is '+dir.toLowerCase()+' of the start.'}}
+ },
+ {id:'coding',sec:'reason',name:'Coding and decoding',ic:'🔐',
+  theory:'Codes shift letters by a fixed number or reverse them. Find the rule from one example and confirm it on another.',
+  formulas:['Letter position: A = 1 … Z = 26','Shift code: add k to each position','Reverse code: A ↔ Z, B ↔ Y'],
+  fast:{t:'Work with positions',steps:['Convert each letter to its position','Apply the shift','Convert back'],ex:'CAT with +1 → DBU'},
+  traps:['Check whether the shift wraps past Z'],
+  gen:()=>{const words=['CAT','DOG','SUN','MAP','BAT','TEA'],w=AP_R(words),k=AP_RI(1,3);const enc=[...w].map(c=>String.fromCharCode((c.charCodeAt(0)-65+k)%26+65)).join('');
+   return {q:'If '+w+' is coded as '+enc+' with a shift of '+k+', how is '+AP_R(['TOP','BIN','GAS'])+' coded? (shift same)',...apOpts(enc,()=>AP_R(['EXS','UVW','FGH','CAT','DOE'])),ex:'Each letter moves forward by '+k+' positions.'}}
+ },
+ {id:'synonyms',sec:'verbal',name:'Synonyms and antonyms',ic:'💬',
+  theory:'Competitive verbal questions reward precise meaning. Learn words in pairs with the context in which they appear.',
+  formulas:['Synonym = same meaning','Antonym = opposite meaning','Watch intensity: "fine" and "superb" are not the same level'],
+  fast:{t:'Build a word root',steps:['Check the prefix: un-, in-, dis- often mean not','Check the root you already know','Eliminate options that change the meaning'],ex:'Benevolent → kind (root: bene = good)'},
+  traps:['Shortlist the closest meaning, not the nearest-looking word'],
+  gen:()=>{const pairs=[['Abundant','plentiful'],['Brief','short'],['Candid','frank'],['Diligent','hard-working'],['Eager','keen'],['Frugal','thrifty'],['Genuine','authentic'],['Hostile','unfriendly'],['Lucid','clear'],['Meticulous','careful']];const p=AP_R(pairs);
+   return {q:'Choose the synonym of "'+p[0]+'".',...apOpts(p[1],()=>AP_R(pairs)[1]),ex:p[0]+' means '+p[1]+'.'}}
+ },
+ {id:'di',sec:'di',name:'Table reading',ic:'📊',
+  theory:'Read the table header and units first. Work out totals before percentages; check the base year for every change.',
+  formulas:['Total = sum of the entries','Change % = (later − earlier) ÷ earlier × 100','Share % = part ÷ total × 100'],
+  fast:{t:'Round early, check late',steps:['Round numbers to the nearest 5 or 10 while you work','Check the answer lies between your rounded estimates','Use the closest option'],ex:'Sales 200 → 250 is a 25% rise'},
+  traps:['Confirm whether the question asks for a share of the total or a change in the total'],
+  gen:()=>{const y1=AP_RI(100,400),y2=y1+AP_R([-60,-40,40,60,80,100]);const ans=Math.round((y2-y1)/y1*100);
+   return {q:'Sales rose from '+y1+' to '+y2+' units. What is the percentage change (nearest whole number)?',...apOpts(ans,apNear(ans,2)),ex:'Change = ('+y2+' − '+y1+') ÷ '+y1+' × 100 = '+ans+'%.'}}
+ }
+];
+function apTopic(id){return AP_TOPICS.find(t=>t.id===id)}
+function apMastery(id){const t=apData().topics[id];if(!t||!t.seen)return null;return Math.round(t.correct/t.seen*100)}
+function apRecordAnswer(topic,ok,secs){const d=apData();const t=d.topics[topic]=d.topics[topic]||{seen:0,correct:0,time:0};t.seen++;if(ok)t.correct++;t.time+=secs||0;}
+function apStreak(){const d=apData();const days=[...new Set(d.sessions.map(x=>new Date(x.ts).toDateString()))];let n=0,c=new Date();for(;;){if(days.includes(c.toDateString())){n++;c.setDate(c.getDate()-1)}else break}return n}
+function apFocus(){
+ return AP_TOPICS.map(t=>({t,m:apMastery(t.id)})).sort((a,b)=>{const am=a.m==null?50:a.m,bm=b.m==null?50:b.m;return am-bm}).slice(0,3);
+}
+/* ---------- Views ---------- */
+function apHomeHTML(){
+ const d=apData(),solved=Object.values(d.topics).reduce((a,t)=>a+t.seen,0);
+ const acc=solved?Math.round(Object.values(d.topics).reduce((a,t)=>a+t.correct,0)/solved*100):0;
+ const focus=apFocus().map(({t,m})=>`<button type="button" class="ap-focusrow" data-a="apopen" data-id="${t.id}"><span><b>${esc(t.name)}</b><small>${m==null?'Not started yet':'Accuracy '+m+'% · needs work'}</small></span><span class="ap-go">Practise</span></button>`).join('');
+ const groups=AP_SECTIONS.map(sec=>{const list=AP_TOPICS.filter(t=>t.sec===sec.id);
+  return `<div class="ap-sec">${sec.name}</div><div class="ap-group">${list.map(t=>{const m=apMastery(t.id);
+   return `<button type="button" class="ap-topic" data-a="apopen" data-id="${t.id}"><span class="ap-ti">${t.ic}</span><span><b>${esc(t.name)}</b><small>${m==null?'Not started':d.topics[t.id].seen+' questions · '+d.topics[t.id].correct+' correct'}</small><div class="ap-bar"><i style="width:${m==null?0:m}%"></i></div></span><span class="ap-pct">${m==null?'–':m+'%'}</span></button>`}).join('')}</div>`}).join('');
+ return `<section class="ap-hero"><div><small>APTITUDE</small><h2>Crack every section</h2><p>Learn the method, practise by topic, then test yourself under exam conditions.</p>
+   <div class="ap-kpis"><div><b>${solved}</b><small>SOLVED</small></div><div><b>${acc}%</b><small>ACCURACY</small></div><div><b>${apStreak()}</b><small>DAY STREAK</small></div></div></div></section>
+  <div class="ap-sec">Focus this week</div><div class="ap-focus">${focus}</div>
+  <button type="button" class="ap-mock" data-a="apmock"><span class="ap-mockico">⏱️</span><span style="flex:1"><b>Full mock test</b><small>25 mixed questions · 20 minutes · review at the end</small></span><span class="ap-go">Start</span></button>
+  <button type="button" class="ap-mock" data-a="approg"><span class="ap-mockico" style="background:linear-gradient(135deg,#10b981,#84cc16)">📈</span><span style="flex:1"><b>Progress and results</b><small>Trends, topic mastery and mock history</small></span><span class="ap-go">View</span></button>
+  ${groups}`;
+}
+function apTopicHTML(id){
+ const t=apTopic(id),tab=U.apTab||'learn',d=apData(),m=apMastery(id);
+ const body=tab==='learn'?`<div class="ap-card"><h3>What it is</h3><p>${esc(t.theory)}</p>
+   <h3>Key formulas</h3>${t.formulas.map(f=>`<div class="ap-f">${esc(f)}</div>`).join('')}
+   <h3>Fastest method: ${esc(t.fast.t)}</h3>${t.fast.steps.map((x,i)=>`<p>${i+1}. ${esc(x)}</p>`).join('')}<div class="ap-ok"><b>Worked example:</b> ${esc(t.fast.ex)}</div>
+   <h3>Common traps</h3>${t.traps.map(x=>`<div class="ap-trap">${esc(x)}</div>`).join('')}</div>`
+ :tab==='practice'?`<div class="ap-card"><h3>Practice set</h3><p>10 questions, timed. You get an explanation after every answer, so each mistake teaches you something.</p><button type="button" class="ap-cta" data-a="apstart" data-id="${id}">Start practice</button></div>`
+ :(()=>{const h=d.sessions.filter(x=>x.topic===id);const tt=d.topics[id]||{seen:0,correct:0,time:0};
+   return `<div class="ap-card"><h3>Your results</h3><div class="ap-row"><span>Mastery</span><b>${m==null?'Not started':m+'%'}</b></div><div class="ap-row"><span>Questions answered</span><b>${tt.seen}</b></div><div class="ap-row"><span>Average time per question</span><b>${tt.seen?Math.round(tt.time/tt.seen)+' s':'–'}</b></div><div class="ap-row"><span>Practice sets done</span><b>${h.length}</b></div></div>
+   <div class="ap-card"><h3>Accuracy by set</h3>${h.length?`<div class="ap-chart">${h.slice(-10).map(x=>`<div style="height:${Math.max(6,Math.round(x.correct/x.total*100))}%"><span>${x.correct}/${x.total}</span></div>`).join('')}</div>`:'<p>Finish a practice set to see your trend.</p>'}</div>`})();
+ return `<div class="ap-back"><button type="button" class="sk-chip" data-a="apback">← Aptitude</button></div>
+  <section class="ap-hero" style="background:linear-gradient(135deg,#312e81,#0e7490)"><div><small>${esc(AP_SECTIONS.find(x=>x.id===t.sec).name).toUpperCase()}</small><h2>${esc(t.name)}</h2><p>${m==null?'Not started':'Mastery '+m+'%'}</p></div><div style="font-size:44px">${t.ic}</div></section>
+  <div class="ap-tabs"><button type="button" class="${tab==='learn'?'on':''}" data-a="aptab" data-t="learn">Learn</button><button type="button" class="${tab==='practice'?'on':''}" data-a="aptab" data-t="practice">Practice</button><button type="button" class="${tab==='stats'?'on':''}" data-a="aptab" data-t="stats">Results</button></div>
+  ${body}`;
+}
+function apProgressHTML(){
+ const d=apData(),rows=AP_TOPICS.map(t=>({t,m:apMastery(t.id),tt:d.topics[t.id]})).sort((a,b)=>(a.m==null?101:a.m)-(b.m==null?101:b.m));
+ const mocks=d.mocks.slice(-8).reverse().map(x=>`<div class="ap-row"><span>${new Date(x.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${x.score} of ${x.total}</span><b>${Math.round(x.score/x.total*100)}%</b></div>`).join('');
+ return `<div class="ap-back"><button type="button" class="sk-chip" data-a="apback">← Aptitude</button></div>
+  <section class="ap-hero"><div><small>PROGRESS</small><h2>Your results</h2><p>Sorted by weakest topic first, so you know exactly where to spend your time.</p></div></section>
+  <div class="ap-sec">Topic mastery</div><div class="ap-card">${rows.map(({t,m,tt})=>`<div class="ap-row" style="cursor:pointer" data-a="apopen" data-id="${t.id}"><span>${esc(t.name)}<div class="ap-bar" style="width:160px"><i style="width:${m==null?0:m}%"></i></div></span><b>${m==null?'–':m+'%'}</b></div>`).join('')}</div>
+  <div class="ap-sec">Mock tests</div><div class="ap-card">${mocks||'<p>No mock tests yet. Take one from the Aptitude home page.</p>'}</div>`;
+}
+/* ---------- Practice and mock sessions ---------- */
+function apStart(ids,isMock){
+ const pool=[];
+ ids.forEach(id=>{const t=apTopic(id);if(t)pool.push(t)});
+ const qs=[];
+ const n=isMock?25:10;
+ for(let i=0;i<n;i++){const t=pool[i%pool.length];const q=t.gen();q.topic=t.id;qs.push(q)}
+ if(isMock)AP_SH(qs);
+ window._ap={mode:isMock?'mock':'practice',qs,i:0,correct:0,answers:[],t0:Date.now(),qt:Date.now(),secs:isMock?20*60:0,topic:ids[0],done:false,log:[]};
+ if(isMock){clearInterval(window._apTick);window._apTick=setInterval(apTick,1000)}
+ apRenderSession();
+}
+function apTick(){
+ const w=window._ap;if(!w||w.mode!=='mock'||w.done)return;
+ const left=Math.max(0,w.secs-Math.floor((Date.now()-w.t0)/1000));
+ const el=document.getElementById('ap-timer');if(el)el.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+ if(left<=0)apFinish();
+}
+function apRenderSession(){
+ const w=window._ap;if(!w)return;
+ const body=document.getElementById('ap-body');if(!body)return;
+ if(w.done)return apRenderResult();
+ if(w.i>=w.qs.length)return apFinish();
+ const q=w.qs[w.i],t=apTopic(q.topic);
+ const head=w.mode==='mock'?`<div class="ap-qhead"><small>Question ${w.i+1} of ${w.qs.length}</small><span class="ap-timer" id="ap-timer">${Math.floor(Math.max(0,w.secs-Math.floor((Date.now()-w.t0)/1000))/60)}:${String(Math.max(0,w.secs-Math.floor((Date.now()-w.t0)/1000))%60).padStart(2,'0')}</span></div>`:`<div class="ap-qhead"><small>${esc(t.name)} · ${w.i+1} of ${w.qs.length}</small></div>`;
+ body.innerHTML=`${head}<div class="ap-bar"><i style="width:${Math.round(w.i/w.qs.length*100)}%"></i></div><div class="ap-qtext">${esc(q.q)}</div>
+  <div class="ap-opts">${q.opts.map((o,k)=>`<button type="button" class="ap-opt" data-a="apq" data-k="${k}" ${w.fb?'disabled':''}>${esc(o)}</button>`).join('')}</div><div id="ap-fbx"></div>`;
+ if(w.fb&&w.mode==='practice')apShowFb();
+}
+function apShowFb(){
+ const w=window._ap,a=w.fb,q=w.qs[w.i],box=document.getElementById('ap-fbx');if(!box||!a)return;
+ const opts=document.querySelectorAll('#ap-body .ap-opt');
+ opts.forEach((b,k)=>{if(k===q.a)b.classList.add('good');if(k===a.picked&&!a.ok)b.classList.add('bad');b.disabled=true});
+ box.innerHTML=`<div class="ap-fb ${a.ok?'ok':'no'}"><b>${a.ok?'Correct':'Not quite'}</b><p>${esc(q.ex)}</p><button type="button" class="ap-cta" data-a="apnext">${w.i+1>=w.qs.length?'See results':'Next question'}</button></div>`;
+}
+H.apq=t=>{
+ const w=window._ap;if(!w||w.done||w.fb&&w.mode==='practice')return;
+ const k=+t.dataset.k,q=w.qs[w.i],ok=k===q.a,secs=Math.round((Date.now()-w.qt)/1000);
+ apRecordAnswer(q.topic,ok,secs);
+ w.log.push({topic:q.topic,q:q.q,picked:q.opts[k],right:q.opts[q.a],ok,ex:q.ex});
+ if(ok)w.correct++;
+ if(w.mode==='practice'){w.fb={ok,picked:k};save();apShowFb();return}
+ w.i++;w.fb=null;w.qt=Date.now();save();apRenderSession();
+};
+H.apnext=()=>{
+ const w=window._ap;if(!w)return;
+ w.i++;w.fb=null;w.qt=Date.now();
+ if(w.i>=w.qs.length)return apFinish();
+ apRenderSession();
+};
+function apFinish(){
+ const w=window._ap;if(!w||w.done)return;
+ w.done=true;clearInterval(window._apTick);
+ const d=apData(),total=w.qs.length,secs=Math.round((Date.now()-w.t0)/1000);
+ if(w.mode==='mock')d.mocks.push({ts:Date.now(),score:w.correct,total,secs});
+ else d.sessions.push({ts:Date.now(),topic:w.topic,correct:w.correct,total,secs});
+ d.sessions=d.sessions.slice(-40);d.mocks=d.mocks.slice(-20);
+ save();
+ const sk=skData();if(w.correct>=Math.ceil(total*0.9)){sk.best=sk.best||{};}
+ apRenderResult();
+};
+function apRenderResult(){
+ const w=window._ap,body=document.getElementById('ap-body');if(!w||!body)return;
+ const total=w.qs.length,pct=Math.round(w.correct/total*100);
+ const bySec={};w.log.forEach(x=>{const t=apTopic(x.topic),sec=t.sec;bySec[sec]=bySec[sec]||{c:0,n:0};bySec[sec].n++;if(x.ok)bySec[sec].c++});
+ const secRows=Object.keys(bySec).map(k=>`<div class="ap-row"><span>${esc(AP_SECTIONS.find(x=>x.id===k).name)}</span><b>${bySec[k].c} of ${bySec[k].n}</b></div>`).join('');
+ const wrong=w.log.filter(x=>!x.ok).slice(0,6).map(x=>`<div class="ap-card" style="margin-bottom:8px"><b style="font-size:13px">${esc(x.q)}</b><div class="ap-trap">Your answer: ${esc(x.picked)} · Correct: ${esc(x.right)}</div><p style="font-size:12px;color:var(--mu)">${esc(x.ex)}</p></div>`).join('');
+ const weak=[...new Set(w.log.filter(x=>!x.ok).map(x=>apTopic(x.topic).name))];
+ const adv=pct>=80?'Excellent. Move to a harder mix or take a full mock test.':pct>=50?'Good progress. Review the topics below, then practise them again.':'Revisit the Learn tab for these topics, then practise slowly before timing yourself.';
+ body.innerHTML=`<div class="ap-res"><div class="ap-big">${pct}%</div><b>${w.correct} of ${total} correct</b><p style="margin:0;color:var(--mu);font-size:13px;max-width:320px;line-height:1.5">${esc(adv)}</p></div>
+  <div class="ap-card"><h3>Section breakdown</h3>${secRows}</div>
+  ${weak.length?`<div class="ap-card"><h3>Focus next</h3><p>${esc(weak.join(', '))}</p></div>`:''}
+  ${wrong?`<div class="ap-sec">Review your mistakes</div>${wrong}`:''}
+  <div class="ap-row" style="justify-content:center;gap:10px;border:0"><button type="button" class="ap-cta" data-a="apback">Back to Aptitude</button></div>`;
+}
+H.apopen=t=>{U.apV='topic';U.apT=t.dataset.id;U.apTab='learn';window._ap=null;render()};
+H.aptab=t=>{U.apTab=t.dataset.t;render()};
+H.apback=()=>{U.apV='home';U.apT=null;window._ap=null;clearInterval(window._apTick);render()};
+H.approg=()=>{U.apV='progress';render()};
+H.apmock=()=>{U.apV='session';apStart(AP_TOPICS.map(t=>t.id),true);render()};
+H.apstart=t=>{U.apV='session';apStart([t.dataset.id],false);render()};
+H.apnav=()=>{};
+/* ---------- Route the Aptitude skill to this module ---------- */
+(function(){
+ const base=skillsV;
+ skillsV=function(){
+  const d=skData();
+  if(d.sel==='aptitude'){
+   if(U.apV==='topic'&&U.apT)return apTopicHTML(U.apT);
+   if(U.apV==='progress')return apProgressHTML();
+   if(U.apV==='session'&&window._ap)return `<div class="ap-back"><button type="button" class="sk-chip" data-a="apback">← Exit</button></div><div id="ap-body"></div>`+'';
+   return apHomeHTML();
+  }
+  return base.apply(this,arguments);
+ };
+})();
+(function(){
+ const base=skMount;
+ skMount=function(){
+  base.apply(this,arguments);
+  if(U.view==='skills'&&skData().sel==='aptitude'){
+   const w=document.querySelector('.wrap');
+   if(w&&U.apV==='session'&&window._ap){
+    const bd=document.getElementById('ap-body');
+    if(!bd){w.innerHTML=`<div class="ap-back"><button type="button" class="sk-chip" data-a="apback">← Exit</button></div><div id="ap-body"></div>`}
+    apRenderSession();
+   }
+  }
+ };
+})();
+(function(){
+ const base=H.skback;
+ H.skback=()=>{U.apV=null;U.apT=null;window._ap=null;clearInterval(window._apTick);base()};
+})();
+
+/* ===== 2026-12-31.94 · Aptitude: step-by-step working for every question, AI tutor (Gemini via secure Worker) with answer cross-check, fixed answer keys ===== */
+const APT_AI_URL='';   // paste the Worker URL here after deploying (see the setup notes). Leave empty to use built-in working only.
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .ap-steps{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:st}
+ .ap-steps li{counter-increment:st;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;font-size:13px;line-height:1.5}
+ .ap-steps li::before{content:counter(st);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:850;background:linear-gradient(135deg,#6366f1,#22d3ee);color:#fff;margin-top:1px}
+ .ap-steps code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:rgba(99,102,241,.08);padding:1px 6px;border-radius:8px}
+ .ap-aibar{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+ .ap-aibtn{border:1px solid rgba(99,102,241,.45);background:rgba(99,102,241,.08);color:inherit;border-radius:999px;padding:10px 14px;font-weight:800;font-size:12px;cursor:pointer;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+ .ap-aibtn:active{transform:scale(.96)}
+ .ap-note{font-size:12px;color:var(--mu);line-height:1.5}
+ .ap-ai{display:grid;gap:10px;margin-top:6px}
+ .ap-concept{white-space:pre-wrap;font-size:14px;line-height:1.65}
+ `;
+ document.head.appendChild(st);
+})();
+/* ---------- Step-by-step generators (correct answer keys) ---------- */
+const AP_GEN2={
+ percent:()=>{const N=AP_R([50,80,120,150,200,240,300,360,400,480,600]),x=AP_R([5,10,12,15,20,25,30,35,40,45,60,75]);const ans=N*x/100;
+  return {q:`What is ${x}% of ${N}?`,...apOpts(ans,apNear(ans,1)),steps:[`Rule: x% of N = N × x ÷ 100`,`Substitute: ${x}% of ${N} = ${N} × ${x} ÷ 100`,`Multiply: ${N} × ${x} = ${N*x}`,`Divide by 100: ${N*x} ÷ 100 = ${ans}`]}},
+ profit:()=>{const CP=AP_R([200,400,500,600,800,1000,1200,1500]),p=AP_R([10,20,25,40,50]);const ans=CP*(100+p)/100;
+  return {q:`An item costing ₹${CP} is sold at a profit of ${p}%. What is the selling price?`,...apOpts(ans,apNear(ans,10)),steps:[`Selling price = CP × (100 + profit %) ÷ 100`,`= ${CP} × ${100+p} ÷ 100`,`= ${CP*(100+p)} ÷ 100`,`= ₹${ans}`]}},
+ si:()=>{const P=AP_R([1000,2000,2500,4000,5000,8000]),R=AP_R([4,5,6,8,10,12]),T=AP_R([2,3,4,5]);const ans=P*R*T/100;
+  return {q:`Find the simple interest on ₹${P} at ${R}% per year for ${T} years.`,...apOpts(ans,apNear(ans,25)),steps:[`Formula: SI = P × R × T ÷ 100`,`= ${P} × ${R} × ${T} ÷ 100`,`= ${P*R*T} ÷ 100`,`= ₹${ans}`]}},
+ ci:()=>{const P=AP_R([1000,2000,3000,4000,5000]),R=AP_R([10,20]);const y1=P*(100+R)/100,y2=y1*(100+R)/100,ans=y2-P;
+  return {q:`Find the compound interest on ₹${P} at ${R}% per annum for 2 years, compounded yearly.`,...apOpts(ans,apNear(ans,50)),steps:[`Year 1 amount = ${P} × ${100+R}% = ${y1}`,`Year 2 amount = ${y1} × ${100+R}% = ${y2}`,`CI = ${y2} − ${P} = ${ans}`]}},
+ ratio:()=>{const a=AP_R([2,3,4,5,7]),b=AP_R([3,5,6,8,9]),T=(a+b)*AP_R([10,12,15,20]);const one=T/(a+b),ans=one*a;
+  return {q:`Divide ${T} in the ratio ${a}:${b}. What is the first share?`,...apOpts(ans,apNear(ans,3)),steps:[`Total parts = ${a} + ${b} = ${a+b}`,`One part = ${T} ÷ ${a+b} = ${one}`,`First share = ${one} × ${a} = ${ans}`]}},
+ speed:()=>{const pr=AP_R([[30,60],[40,60],[20,60],[50,75],[60,40],[60,120]]);const a=pr[0],b=pr[1],ans=2*a*b/(a+b);
+  return {q:`A car covers equal distances at ${a} km/h and ${b} km/h. What is its average speed?`,...apOpts(ans,apNear(ans,4)),steps:[`Equal distances: average speed = 2ab ÷ (a + b)`,`2 × ${a} × ${b} = ${2*a*b}`,`${a} + ${b} = ${a+b}`,`${2*a*b} ÷ ${a+b} = ${ans} km/h`]}},
+ timework:()=>{const pr=AP_R([[10,15],[12,12],[20,30],[6,12],[8,24],[12,4]]);const a=pr[0],b=pr[1],ans=a*b/(a+b);
+  return {q:`A can finish a job in ${a} days and B in ${b} days. How many days together?`,...apOpts(ans,apNear(ans,1)),steps:[`A does 1/${a} of the job per day; B does 1/${b}`,`Together per day = 1/${a} + 1/${b} = ${a+b}/${a*b}`,`Days together = ${a*b} ÷ ${a+b} = ${ans}`]}},
+ average:()=>{const base=AP_R([40,50,60,70]);const xs=[0,1,2,3,4].map(()=>base+AP_RI(-8,12));const r=xs.reduce((a,b)=>a+b,0)%5;if(r)xs[4]+=(5-r);const sum=xs.reduce((a,b)=>a+b,0),ans=sum/5;
+  return {q:`Find the average of ${xs.join(', ')}.`,...apOpts(ans,apNear(ans,2)),steps:[`Add the values: ${xs.join(' + ')}`,`Sum = ${sum}`,`Count = 5`,`Average = ${sum} ÷ 5 = ${ans}`]}},
+ lcm:()=>{const pr=AP_R([[4,6],[8,12],[9,15],[12,18],[10,25],[6,8]]);const a=pr[0],b=pr[1];let x=a,y=b;while(y){[x,y]=[y,x%y]}const ans=a*b/x;
+  return {q:`Find the LCM of ${a} and ${b}.`,...apOpts(ans,apNear(ans,2)),steps:[`HCF of ${a} and ${b} = ${x}`,`LCM × HCF = ${a} × ${b} = ${a*b}`,`LCM = ${a*b} ÷ ${x} = ${ans}`]}},
+ series:()=>{const kind=AP_R(['add','mul','sq']),a0=AP_RI(1,9);let t=[a0],ans,steps;
+  if(kind==='add'){const d=AP_RI(1,4);const diffs=[];for(let i=1;i<=4;i++){const df=d+i-1;diffs.push(df);t.push(t[i-1]+df)}ans=t[4];
+   steps=[`Differences between the terms: ${diffs.slice(0,3).join(', ')}, going up by 1 each time`,`Next difference = ${diffs[3]}`,`Next term = ${t[3]} + ${diffs[3]} = ${ans}`]}
+  else if(kind==='mul'){const m=AP_R([2,3]);for(let i=1;i<=4;i++)t.push(t[i-1]*m);ans=t[4];
+   steps=[`Each term is the previous term × ${m}`,`${t[3]} × ${m} = ${ans}`]}
+  else{for(let i=1;i<=4;i++)t.push(a0+i*i);ans=a0+16;
+   steps=[`Added to the first term: 0, 1, 4, 9 (squares of 0, 1, 2, 3)`,`Next added amount = 4² = 16`,`Next term = ${a0} + 16 = ${ans}`]}
+  return {q:t.slice(0,4).join(', ')+', ?',...apOpts(ans,apNear(ans,2)),steps}},
+ direction:()=>{const dirs={N:[0,1],E:[1,0],S:[0,-1],W:[-1,0]},nm={N:'north',E:'east',S:'south',W:'west'};let x=0,y=0;const moves=[],steps=[];
+  for(let i=0;i<3;i++){const d=AP_R(['N','E','S','W']),n=AP_RI(1,6);moves.push(n+' km '+nm[d]);x+=dirs[d][0]*n;y+=dirs[d][1]*n;steps.push(`${n} km ${nm[d]}: position becomes (${x}, ${y})`)}
+  const name=(x===0&&y===0)?'Back at the start':[y>0?'North':y<0?'South':'',x>0?'East':x<0?'West':''].filter(Boolean).join('-');
+  steps.push(`Final position (${x}, ${y}) with North = +y, East = +x`,`Answer: ${name}`);
+  return {q:'A person walks: '+moves.join(', then ')+'. Where is he from the start?',...apOpts(name,()=>AP_R(['North','South','East','West','North-East','North-West','South-East','South-West'])),steps}},
+ coding:()=>{const words=['CAT','DOG','SUN','MAP','BAT','TEA','RUN','BIG'],k=AP_RI(1,3),w=AP_R(words),target=AP_R(['TOP','BIN','GAS','NET','FOX']);
+  const enc=x=>[...x].map(c=>String.fromCharCode((c.charCodeAt(0)-65+k)%26+65)).join('');const ans=enc(target);
+  return {q:`If ${w} is coded as ${enc(w)} with a shift of ${k} letters forward, how is ${target} coded?`,...apOpts(ans,()=>enc(AP_R(words))),steps:[`Shift each letter ${k} places forward (wrap after Z)`,`${target}: ${[...target].map(c=>c+'='+(c.charCodeAt(0)-64)).join(', ')}`,`Add ${k} to each position, then convert back`,`Coded: ${ans}`]}},
+ synonyms:()=>{const pairs=[['Abundant','plentiful'],['Brief','short'],['Candid','frank'],['Diligent','hard-working'],['Eager','keen'],['Frugal','thrifty'],['Genuine','authentic'],['Hostile','unfriendly'],['Lucid','clear'],['Meticulous','careful']];const p=AP_R(pairs);
+  return {q:`Choose the synonym of "${p[0]}".`,...apOpts(p[1],()=>AP_R(pairs)[1]),steps:[`Word: ${p[0]}`,`Meaning: ${p[0]} means ${p[1]}`,`Only "${p[1]}" has the same meaning; the others differ in sense`]}},
+ di:()=>{const y1=AP_RI(100,400),y2=y1+AP_R([-60,-40,40,60,80,100]),ch=y2-y1,ans=Math.round(ch/y1*100);
+  return {q:`Sales rose from ${y1} to ${y2} units. What is the percentage change (nearest whole number)?`,...apOpts(ans,apNear(ans,2)),steps:[`Change = ${y2} − ${y1} = ${ch}`,`% change = ${ch} ÷ ${y1} × 100`,`= ${(ch/y1*100).toFixed(2)}%`,`Nearest whole number = ${ans}%`]}}
+};
+AP_TOPICS.forEach(t=>{if(AP_GEN2[t.id])t.gen=AP_GEN2[t.id]});
+/* ---------- Step display in practice feedback, plus AI tutor ---------- */
+function apStepsHTML(steps){return `<ol class="ap-steps">${(steps||[]).map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>`}
+async function apAiToken(){try{const u=CL.fb&&CL.fb.auth&&CL.fb.auth.currentUser;return u?await u.getIdToken():''}catch(e){return ''}}
+async function apAi(task,payload){
+ if(!APT_AI_URL)throw new Error('The AI tutor is not connected yet. The built-in working above is always available.');
+ const tok=await apAiToken();
+ const r=await fetch(APT_AI_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(Object.assign({task},payload))});
+ if(!r.ok)throw new Error('The AI tutor is unavailable right now ('+r.status+').');
+ return await r.json();
+}
+apShowFb=function(){
+ const w=window._ap,a=w.fb,q=w.qs[w.i],box=document.getElementById('ap-fbx');if(!box||!a)return;
+ const opts=document.querySelectorAll('#ap-body .ap-opt');
+ opts.forEach((b,k)=>{if(k===q.a)b.classList.add('good');if(k===a.picked&&!a.ok)b.classList.add('bad');b.disabled=true});
+ box.innerHTML=`<div class="ap-fb ${a.ok?'ok':'no'}"><b>${a.ok?'Correct':'Not quite'}</b>
+  <div class="ap-card" style="margin:6px 0 0;padding:14px"><h3 style="font-size:14px">Step-by-step solution</h3>${apStepsHTML(q.steps||[q.ex])}</div>
+  <div class="ap-aibar"><button type="button" class="ap-aibtn" data-a="apai">✨ Ask the AI tutor</button></div>
+  <div id="ap-ai"></div>
+  <button type="button" class="ap-cta" data-a="apnext">${w.i+1>=w.qs.length?'See results':'Next question'}</button></div>`;
+};
+H.apai=async()=>{
+ const w=window._ap;if(!w||!w.fb)return;const q=w.qs[w.i],box=document.getElementById('ap-ai');if(!box)return;
+ box.innerHTML='<div class="ap-note">Checking the working with the tutor…</div>';
+ try{
+  const res=await apAi('solve',{question:q.q,options:q.opts,topic:q.topic});
+  const agree=+res.answerIndex===q.a;
+  box.innerHTML=`<div class="ap-ai"><div class="ap-card" style="margin:0;padding:14px"><h3 style="font-size:14px">Tutor explanation</h3>${apStepsHTML(res.steps||[])}${res.explanation?`<p style="font-size:13px">${esc(res.explanation)}</p>`:''}</div>
+   ${agree?'<div class="ap-ok">The tutor agrees with the verified answer.</div>':'<div class="ap-trap">The tutor disagreed with the verified answer. Trust the verified working above, and report this question.</div>'}</div>`;
+ }catch(e){box.innerHTML=`<div class="ap-note">${esc(e.message)}</div>`}
+};
+/* ---------- Concept explanations on the Learn tab ---------- */
+(function(){
+ const base=apTopicHTML;
+ apTopicHTML=function(id){
+  let h=base.apply(this,arguments);
+  if((U.apTab||'learn')!=='learn')return h;
+  const cached=(apData().ai||{})[id];
+  const box=cached?`<div class="ap-card"><h3>AI explanation</h3><div class="ap-concept">${esc(cached.explanation||'')}</div>${cached.steps&&cached.steps.length?apStepsHTML(cached.steps):''}<div class="ap-note">Generated by the AI tutor. Check it against the formulas above.</div></div>`:'';
+  return h+`<div class="ap-card"><h3>Ask the AI tutor</h3><p class="ap-note">Get a plain-language explanation of this topic with a fresh worked example.</p><div class="ap-aibar"><button type="button" class="ap-aibtn" data-a="apconcept" data-id="${id}">✨ Explain this topic</button></div></div>`+box;
+ };
+})();
+H.apconcept=async t=>{
+ const id=t.dataset.id,topic=apTopic(id);if(!topic)return;
+ toast('Asking the AI tutor…');
+ try{
+  const res=await apAi('concept',{topic:topic.name,theory:topic.theory,formulas:topic.formulas});
+  const d=apData();d.ai=d.ai||{};d.ai[id]={explanation:res.explanation||'',steps:res.steps||[],ts:Date.now()};save();render();
+ }catch(e){toast(e.message)}
+};
+
+/* ===== 2026-12-31.95 · Aptitude: more topics (clock, boats, blood relations, syllogisms), smart practice, sharper results ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .ap-smart{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,#10b981,#06b6d4);color:#fff;border:0;cursor:pointer;font:inherit;text-align:left;margin-top:10px;box-shadow:0 18px 34px -22px rgba(6,182,212,.8);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+ .ap-smart:active{transform:scale(.98)}
+ .ap-smart b{display:block;font-size:16px;font-weight:850}.ap-smart small{font-size:12px;opacity:.92}
+ .ap-smart .ap-go{background:#fff;color:#0f766e}
+ .ap-weak{display:grid;gap:8px;margin-top:4px}
+ .ap-weak div{display:flex;justify-content:space-between;font-size:13px;padding:10px 12px;border-radius:14px;background:rgba(244,63,94,.07)}
+ `;
+ document.head.appendChild(st);
+})();
+/* ---------- New topics ---------- */
+const AP_NEW_TOPICS=[
+ {id:'clock',sec:'quant',name:'Clock angles',ic:'🕒',
+  theory:'The hour hand moves 30° per hour and 0.5° per minute. The minute hand moves 6° per minute. The angle between them is the difference of their positions.',
+  formulas:['Hour hand angle = 30 × H + 0.5 × M','Minute hand angle = 6 × M','Angle = |hour − minute|, and use 360 − angle if it is over 180'],
+  fast:{t:'Subtract the two positions',steps:['Find the hour hand position','Find the minute hand position','Take the difference and keep it under 180°'],ex:'3:30 → hour 105°, minute 180°, angle 75°'},
+  traps:['Always check the smaller angle: the question usually asks for the acute or smaller angle','Do not use only 30° per hour for the hour hand: minutes move it too'],
+  gen:()=>{const H=AP_RI(1,12),M=AP_R([0,10,15,20,30,40,45,50]);const hp=30*H+0.5*M,mp=6*M;let d=Math.abs(hp-mp);if(d>180)d=360-d;
+   return {q:`What is the smaller angle between the hour and minute hands at ${H}:${String(M).padStart(2,'0')}?`,...apOpts(d,()=>AP_R([0,15,30,45,60,75,90,105,120,135,150])),steps:[`Hour hand = 30 × ${H} + 0.5 × ${M} = ${hp}°`,`Minute hand = 6 × ${M} = ${mp}°`,`Difference = |${hp} − ${mp}| = ${Math.abs(hp-mp)}°`,`Smaller angle = ${d}°`]}}
+ },
+ {id:'boats',sec:'quant',name:'Boats and streams',ic:'🛶',
+  theory:'A boat moves in still water at its own speed. Downstream it gains the stream speed, upstream it loses it.',
+  formulas:['Downstream speed = boat + stream','Upstream speed = boat − stream','Boat speed = (downstream + upstream) ÷ 2'],
+  fast:{t:'Add or subtract, then halve',steps:['Downstream: add the stream speed','Upstream: subtract the stream speed','To find still-water speed, average the two'],ex:'Downstream 12, upstream 8 → boat speed 10'},
+  traps:['Do not swap the upstream and downstream speeds','The stream speed is half the difference of downstream and upstream'],
+  gen:()=>{const b=AP_R([8,10,12,15,18]),st=AP_R([2,3,4,5]);const ans=b+st;
+   return {q:`A boat moves at ${b} km/h in still water. The stream flows at ${st} km/h. What is the downstream speed?`,...apOpts(ans,apNear(ans,1)),steps:[`Downstream speed = boat speed + stream speed`,`= ${b} + ${st}`,`= ${ans} km/h`]}}
+ },
+ {id:'blood',sec:'reason',name:'Blood relations',ic:'👪',
+  theory:'Draw the family tree as you read. Write male and female symbols, then follow the chain from one person to the other one step at a time.',
+  formulas:['Father’s brother = uncle','Mother’s sister = aunt','Sister of your father = aunt, brother of your mother = uncle'],
+  fast:{t:'Draw, then walk the chain',steps:['Mark the first relation on paper','Add each relation to the chain','Read the final relation from the top person to the bottom'],ex:'D is E’s daughter; E’s brother is F → F is D’s uncle'},
+  traps:['Sister of a mother is an aunt, not a grandmother','Check gender for each person in the chain'],
+  gen:()=>{const cases=[
+    ['P is the father of Q. Q is the sister of R.','How is P related to R?','Father','Father'],
+    ['M is the mother of N. N is the brother of K.','How is M related to K?','Mother','Mother'],
+    ['X is the son of Y. Y is the wife of Z.','How is Z related to X?','Father','Father'],
+    ['A is the brother of B. B is the father of C.','How is A related to C?','Uncle','Uncle'],
+    ['D is the daughter of E. E is the sister of F.','How is F related to D?','Uncle','Uncle'],
+    ['G is the husband of H. H is the mother of J.','How is G related to J?','Father','Father']];
+   const c=AP_R(cases);const pool=['Father','Mother','Brother','Uncle','Son','Daughter','Grandfather','Aunt'];
+   return {q:c[0]+' '+c[1],...apOpts(c[3],()=>AP_R(pool)),steps:[c[0],'Build the chain step by step, one relation at a time',`Final relation: ${c[3]}`]}}
+ },
+ {id:'syllogism',sec:'reason',name:'Syllogisms',ic:'⚖️',
+  theory:'Two statements give a conclusion only if the conclusion must be true whenever both statements are true. Test with an example before you decide.',
+  formulas:['All A are B; All B are C → All A are C (follows)','Some A are B; All B are C → Some A are C (follows)','Some A are B; All A are C → Some C are B cannot be sure'],
+  fast:{t:'Make a diagram',steps:['Draw circles for each group','Place the groups as the statements say','Check whether the conclusion is always true in the diagram'],ex:'All cats are animals; all animals breathe → cats breathe (follows)'},
+  traps:['Some does not mean all, and not all does not mean none','A conclusion that is possibly true is not the same as one that must be true'],
+  gen:()=>{const cases=[
+    ['All cats are animals.','All animals breathe.','All cats breathe.',true],
+    ['Some pens are books.','All books are paper.','Some pens are paper.',true],
+    ['All roses are flowers.','Some flowers are red.','Some roses are red.',false],
+    ['No dogs are cats.','All cats are animals.','No dogs are animals.',false]];
+   const c=AP_R(cases);const opts=['Follows','Does not follow','Cannot say','Partly follows'];
+   const ans=c[3]?'Follows':'Does not follow';
+   return {q:c[0]+' '+c[1]+' Conclusion: '+c[2]+' Does the conclusion follow?',...apOpts(ans,()=>AP_R(opts)),steps:[`Statement 1: ${c[0]}`,`Statement 2: ${c[1]}`,c[3]?'Every case of the premises is covered by the conclusion':'The premises do not force the conclusion in every case',`Answer: ${ans}`]}}
+ }
+];
+AP_NEW_TOPICS.forEach(t=>{if(!AP_TOPICS.find(x=>x.id===t.id))AP_TOPICS.push(t)});
+/* ---------- Smart practice: the three weakest topics ---------- */
+H.apsmart=()=>{const weak=apFocus().map(x=>x.t.id);U.apV='session';apStart(weak,false);render()};
+(function(){
+ const base=apHomeHTML;
+ apHomeHTML=function(){
+  const html=base.apply(this,arguments);
+  const card=`<button type="button" class="ap-smart" data-a="apsmart"><span><b>Smart practice</b><small>10 questions from your three weakest topics</small></span><span class="ap-go">Start</span></button>`;
+  return html.replace('<div class="ap-sec">Focus this week</div>',card+'<div class="ap-sec">Focus this week</div>');
+ };
+})();
+/* ---------- Results: weak spots and time per question ---------- */
+(function(){
+ const base=apRenderResult;
+ apRenderResult=function(){
+  base.apply(this,arguments);
+  const w=window._ap,body=document.getElementById('ap-body');if(!w||!body)return;
+  const tm={};w.log.forEach(x=>{tm[x.topic]=tm[x.topic]||{n:0,c:0};tm[x.topic].n++;if(x.ok)tm[x.topic].c++});
+  const rows=Object.keys(tm).map(id=>({t:apTopic(id),c:tm[id].c,n:tm[id].n})).filter(r=>r.c<r.n).sort((a,b)=>a.c/a.n-b.c/b.n);
+  if(rows.length){
+   const html=`<div class="ap-card"><h3>Weak spots from this set</h3><div class="ap-weak">${rows.map(r=>`<div><span>${esc(r.t.name)}</span><b>${r.c} of ${r.n}</b></div>`).join('')}</div><p style="font-size:12px;color:var(--mu)">Open each topic’s Learn tab, then use Smart practice to revisit them.</p></div>`;
+   body.insertAdjacentHTML('afterbegin',html);
+  }
+ };
+})();
+
+/* ===== 2026-12-31.96 · Aptitude: questionnaires with answers, approach tips and thinking tips per topic ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .aq-tip{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:14px;border-radius:18px;font-size:13px;line-height:1.55}
+ .aq-tip b{font-size:11px;letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:3px}
+ .aq-approach{background:rgba(99,102,241,.08)}.aq-think{background:rgba(245,158,11,.1)}
+ .aq-ic{font-size:20px;line-height:1;margin-top:2px}
+ .aq-q{display:grid;gap:12px;padding:16px;border-radius:22px;background:var(--cd);border:1px solid var(--bd);margin-bottom:12px}
+ .aq-num{font-size:11px;font-weight:850;letter-spacing:.12em;color:var(--mu)}
+ .aq-text{font-size:16px;font-weight:800;line-height:1.45}
+ .aq-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .aq-opt{padding:12px;border-radius:14px;border:1px solid var(--bd);background:transparent;color:inherit;font:inherit;font-weight:700;font-size:14px;text-align:center;cursor:default}
+ .aq-opt.ans{border-color:#10b981;background:rgba(16,185,129,.12)}
+ .aq-reveal{justify-self:start;border:1px solid rgba(99,102,241,.45);background:rgba(99,102,241,.08);color:inherit;border-radius:999px;padding:9px 14px;font-weight:800;font-size:12px;cursor:pointer}
+ .aq-sol{display:grid;gap:8px;padding:12px;border-radius:16px;background:rgba(16,185,129,.06)}
+ `;
+ document.head.appendChild(st);
+})();
+const APT_TIPS={
+ percent:{a:'Turn the percentage into a fraction or use the 10% anchor first.',t:'Ask: what fraction of the whole is this, and can I build it from 10%?'},
+ profit:{a:'Find CP and SP, then write the profit as a multiplier.',t:'Ask: profit on what? Profit % always uses the cost price.'},
+ si:{a:'Write P, R and T, then compute P × R × T ÷ 100.',t:'Check the time unit first. Years, not months.'},
+ ci:{a:'Multiply year by year. For 2 years the gap is P × (R/100)².',t:'Interest now earns interest, so growth accelerates each year.'},
+ ratio:{a:'Add the parts, find one part, then multiply by each ratio number.',t:'Ask: how many equal pieces make up the whole?'},
+ speed:{a:'For equal distances use the harmonic mean, 2ab ÷ (a + b).',t:'Equal distances mean you cannot average the speeds simply.'},
+ timework:{a:'Use 1/days as the daily rate, then add the rates.',t:'Ask: what fraction of the job gets done in one day?'},
+ average:{a:'Use a guess and the offsets from it, or sum ÷ count.',t:'Ask: what changed when a value was added or removed?'},
+ lcm:{a:'Prime-factorise both numbers, then take the highest powers.',t:'Ask: am I looking for a common multiple (LCM) or a common factor (HCF)?'},
+ series:{a:'Find the differences first, then the ratios if the differences do not work.',t:'Test your rule on every given term before you trust it.'},
+ direction:{a:'Draw coordinates: north is up, east is right, and track each move.',t:'Track which way you are facing. A right turn rotates clockwise.'},
+ coding:{a:'Convert letters to positions, apply the shift, then convert back.',t:'Check whether the shift wraps past Z.'},
+ synonyms:{a:'Eliminate options that change the meaning, and check intensity.',t:'Ask: which word means exactly the same, not just something similar?'},
+ di:{a:'Read the header and units first, then compute totals before percentages.',t:'Check the base year for every change you calculate.'},
+ clock:{a:'Hour hand = 30H + 0.5M, minute hand = 6M, then take the difference.',t:'Ask: is the question asking for the smaller angle, under 180°?'},
+ boats:{a:'Downstream = boat + stream, upstream = boat − stream.',t:'Ask: is the boat moving with the stream or against it?'},
+ blood:{a:'Draw the family tree while you read, one link at a time.',t:'Walk the chain from one person to the other, and track gender at every step.'},
+ syllogism:{a:'Draw circles for each statement and place them as the statements say.',t:'Ask: must the conclusion be true, or could it only be possible?'}
+};
+function apQuestionnaire(id){
+ const w=window._apq;if(w&&w.id===id)return w.qs;
+ const t=apTopic(id);const qs=[];for(let i=0;i<5;i++)qs.push(t.gen());
+ window._apq={id,qs};window._apqOpen={};return qs;
+}
+H.apreveal=t=>{const i=+t.dataset.i;window._apqOpen=window._apqOpen||{};window._apqOpen[i]=!window._apqOpen[i];render()};
+H.apnewset=()=>{window._apq=null;render()};
+function apSetsHTML(id){
+ const t=apTopic(id),qs=apQuestionnaire(id),open=window._apqOpen||{},tip=APT_TIPS[id]||{a:'',t:''};
+ const cards=qs.map((q,i)=>{const sh=!!open[i];
+  return `<div class="aq-q"><div class="aq-num">QUESTION ${i+1} OF ${qs.length}</div><div class="aq-text">${esc(q.q)}</div>
+   <div class="aq-opts">${q.opts.map((o,k)=>`<div class="aq-opt${sh&&k===q.a?' ans':''}">${esc(o)}</div>`).join('')}</div>
+   ${sh?`<div class="aq-sol"><b style="font-size:13px">Answer: ${esc(q.opts[q.a])}</b>${apStepsHTML(q.steps)}</div>`:''}
+   <button type="button" class="aq-reveal" data-a="apreveal" data-i="${i}">${sh?'Hide working':'Show answer and working'}</button></div>`}).join('');
+ return `<div class="ap-back"><button type="button" class="sk-chip" data-a="apback">← Aptitude</button></div>
+  <section class="ap-hero" style="background:linear-gradient(135deg,#312e81,#0e7490)"><div><small>QUESTIONNAIRE</small><h2>${esc(t.name)}</h2><p>Try each question first, then reveal the answer and working.</p></div><div style="font-size:44px">${t.ic}</div></section>
+  <div class="ap-tabs"><button type="button" data-a="aptab" data-t="learn">Learn</button><button type="button" data-a="aptab" data-t="practice">Practice</button><button type="button" data-a="aptab" data-t="stats">Results</button><button type="button" class="on" data-a="aptab" data-t="sets">Questionnaire</button></div>
+  <div class="aq-tip aq-approach"><span class="aq-ic">🧭</span><div><b>How to approach</b>${esc(tip.a)}</div></div>
+  <div class="aq-tip aq-think" style="margin-top:10px"><span class="aq-ic">💡</span><div><b>How to think</b>${esc(tip.t)}</div></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 2px 10px"><span class="ap-sec" style="margin:0">Questions</span><button type="button" class="aq-reveal" data-a="apnewset">New set</button></div>
+  ${cards}`;
+}
+(function(){
+ const base=apTopicHTML;
+ apTopicHTML=function(id){
+  const tab=U.apTab||'learn';
+  if(tab==='sets')return apSetsHTML(id);
+  let h=base.apply(this,arguments);
+  return h.replace('data-t="stats">Results</button></div>','data-t="stats">Results</button><button type="button" class="${tab===\'sets\'?\'on\':\'\'}" data-a="aptab" data-t="sets">Questionnaire</button></div>');
+ };
+})();
+
+/* ===== 2026-12-31.97 · Concepts and equations: pure concept, equations, approach and figures for every basic used in aptitude ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .cc-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;margin-bottom:6px}
+ .cc-chips::-webkit-scrollbar{display:none}
+ .cc-chip{flex:0 0 auto;border:1px solid var(--bd);background:var(--cd);border-radius:999px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer;color:inherit;transition:background .3s,color .3s}
+ .cc-chip.on{background:linear-gradient(135deg,#6366f1,#22d3ee);color:#fff;border-color:transparent}
+ .cc-card{display:grid;gap:12px;padding:18px;border-radius:24px;background:var(--cd);border:1px solid var(--bd);margin-bottom:14px}
+ .cc-subj{font-size:10px;font-weight:850;letter-spacing:.16em;text-transform:uppercase;color:#6366f1}
+ .cc-card h3{margin:0;font-size:18px;font-weight:850;letter-spacing:-.01em}
+ .cc-card p{margin:0;font-size:14px;line-height:1.6}
+ .cc-fig{display:grid;place-items:center;padding:10px;border-radius:18px;background:rgba(99,102,241,.05)}
+ .cc-fig svg{width:100%;max-width:340px;height:auto;color:inherit}
+ .cc-eq{display:grid;gap:6px}
+ .cc-eq div{font-family:ui-monospace,Menlo,monospace;font-size:13px;padding:9px 12px;border-radius:12px;background:rgba(99,102,241,.08);line-height:1.5}
+ .cc-h{font-size:11px;font-weight:850;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin-top:2px}
+ .cc-appr{display:grid;gap:6px;font-size:13px;line-height:1.55}
+ .cc-appr div{display:grid;grid-template-columns:22px 1fr;gap:8px}
+ .cc-appr span{font-weight:850;color:#6366f1}
+ `;
+ document.head.appendChild(st);
+})();
+const CC_SUBJECTS=[
+ {id:'all',n:'All'},{id:'arith',n:'Arithmetic'},{id:'alg',n:'Algebra'},{id:'geo',n:'Geometry'},{id:'prob',n:'Probability'},{id:'reas',n:'Reasoning'},{id:'di',n:'Data'},{id:'verb',n:'Verbal'}
+];
+/* ---------- Figures (inline SVG, colours follow the text colour) ---------- */
+const CC_FIG={
+ frac:()=>{let r='';for(let i=0;i<8;i++){r+=`<rect x="${10+i*38}" y="30" width="34" height="34" rx="6" fill="${i<3?'#6366f1':'none'}" stroke="#6366f1" stroke-width="2"/>`}return `<svg viewBox="0 0 320 110">${r}<text x="160" y="92" text-anchor="middle" font-size="14" fill="currentColor">3 of 8 shaded = 3/8 = 37.5%</text></svg>`},
+ venn:()=>`<svg viewBox="0 0 320 170"><circle cx="120" cy="85" r="62" fill="rgba(99,102,241,.18)" stroke="#6366f1" stroke-width="2"/><circle cx="200" cy="85" r="62" fill="rgba(34,211,238,.18)" stroke="#22d3ee" stroke-width="2"/><text x="78" y="88" text-anchor="middle" font-size="13" fill="currentColor">only A</text><text x="160" y="88" text-anchor="middle" font-size="13" fill="currentColor">A∩B</text><text x="240" y="88" text-anchor="middle" font-size="13" fill="currentColor">only B</text><text x="120" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#6366f1">A</text><text x="200" y="20" text-anchor="middle" font-size="14" font-weight="700" fill="#22d3ee">B</text></svg>`,
+ pyth:()=>`<svg viewBox="0 0 320 170"><polygon points="40,140 280,140 40,30" fill="rgba(99,102,241,.12)" stroke="#6366f1" stroke-width="2.5"/><rect x="40" y="122" width="14" height="14" fill="none" stroke="currentColor"/><text x="20" y="90" font-size="14" fill="currentColor">a</text><text x="160" y="160" font-size="14" fill="currentColor">b</text><text x="170" y="75" font-size="14" fill="currentColor">c</text><text x="95" y="22" font-size="12" fill="currentColor">a² + b² = c²</text></svg>`,
+ circle:()=>`<svg viewBox="0 0 320 170"><circle cx="160" cy="85" r="66" fill="rgba(99,102,241,.12)" stroke="#6366f1" stroke-width="2.5"/><line x1="160" y1="85" x2="226" y2="85" stroke="#22d3ee" stroke-width="2.5"/><circle cx="160" cy="85" r="3" fill="currentColor"/><text x="193" y="78" font-size="14" fill="currentColor">r</text><text x="160" y="164" text-anchor="middle" font-size="13" fill="currentColor">Area = πr²   Circumference = 2πr</text></svg>`,
+ cube:()=>`<svg viewBox="0 0 320 170"><rect x="60" y="60" width="130" height="90" fill="rgba(99,102,241,.14)" stroke="#6366f1" stroke-width="2"/><polygon points="60,60 110,25 240,25 190,60" fill="rgba(34,211,238,.18)" stroke="#22d3ee" stroke-width="2"/><polygon points="190,60 240,25 240,115 190,150" fill="rgba(99,102,241,.08)" stroke="#6366f1" stroke-width="2"/><text x="120" y="170" font-size="13" fill="currentColor">length l × breadth b × height h</text></svg>`,
+ pie:()=>{const cx=160,cy=85,r=68;let a=-Math.PI/2;const sl=[[120,'#6366f1','A'],[90,'#22d3ee','B'],[150,'#f59e0b','C']];let out='';
+  sl.forEach(([deg,col,lab])=>{const b=a+deg*Math.PI/180;const x0=cx+r*Math.cos(a),y0=cy+r*Math.sin(a),x1=cx+r*Math.cos(b),y1=cy+r*Math.sin(b);const large=deg>180?1:0;out+=`<path d="M${cx} ${cy} L${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${col}" opacity=".85"/>`;const m=(a+b)/2;out+=`<text x="${(cx+r*0.6*Math.cos(m)).toFixed(1)}" y="${(cy+r*0.6*Math.sin(m)+4).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${lab} ${deg}°</text>`;a=b});
+  return `<svg viewBox="0 0 320 170">${out}</svg>`},
+ bars:()=>{const y1=[40,70,55,30],y2=[60,50,65,45];let r='';y1.forEach((v,i)=>{r+=`<rect x="${30+i*70}" y="${130-v*1.4}" width="22" height="${v*1.4}" fill="#6366f1" rx="4"/>`;r+=`<rect x="${54+i*70}" y="${130-y2[i]*1.4}" width="22" height="${y2[i]*1.4}" fill="#22d3ee" rx="4"/>`});return `<svg viewBox="0 0 320 160">${r}<line x1="20" y1="130" x2="300" y2="130" stroke="currentColor" opacity=".4"/><rect x="20" y="8" width="10" height="10" fill="#6366f1"/><text x="34" y="17" font-size="12" fill="currentColor">Year 1</text><rect x="110" y="8" width="10" height="10" fill="#22d3ee"/><text x="124" y="17" font-size="12" fill="currentColor">Year 2</text></svg>`},
+ graph:()=>`<svg viewBox="0 0 320 170"><line x1="40" y1="140" x2="300" y2="140" stroke="currentColor" opacity=".5"/><line x1="40" y1="140" x2="40" y2="20" stroke="currentColor" opacity=".5"/><polyline points="40,140 110,40 210,40 280,140" fill="rgba(99,102,241,.18)" stroke="#6366f1" stroke-width="3"/><text x="160" y="28" text-anchor="middle" font-size="12" fill="currentColor">constant speed</text><text x="160" y="160" text-anchor="middle" font-size="12" fill="currentColor">time →   (area = distance)</text><text x="20" y="22" font-size="12" fill="currentColor">speed</text></svg>`,
+ mean:()=>`<svg viewBox="0 0 320 110"><line x1="20" y1="60" x2="300" y2="60" stroke="currentColor" opacity=".5"/><circle cx="60" cy="60" r="6" fill="#22d3ee"/><text x="60" y="88" text-anchor="middle" font-size="12" fill="currentColor">A = 40</text><circle cx="240" cy="60" r="6" fill="#6366f1"/><text x="240" y="88" text-anchor="middle" font-size="12" fill="currentColor">B = 80</text><circle cx="150" cy="60" r="6" fill="#f59e0b"/><text x="150" y="30" text-anchor="middle" font-size="12" fill="currentColor">mean 60</text><text x="160" y="106" text-anchor="middle" font-size="11" fill="currentColor">equal groups: the mean is midway, 60</text></svg>`,
+ alpha:()=>{const L='ABCDEFGHIJ';let r='';for(let i=0;i<10;i++){r+=`<rect x="${12+i*30}" y="30" width="26" height="26" rx="6" fill="rgba(99,102,241,.14)" stroke="#6366f1"/><text x="${25+i*30}" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${L[i]}</text><text x="${25+i*30}" y="78" text-anchor="middle" font-size="11" fill="currentColor">${i+1}</text>`}return `<svg viewBox="0 0 320 95">${r}</svg>`}
+};
+/* ---------- Concept library ---------- */
+const CC_LIB=[
+ {s:'arith',t:'Fractions and percentages',c:'A fraction and a percentage describe the same share of a whole. Knowing the common pairs by heart answers many questions in seconds.',eq:['1/2 = 50%','1/4 = 25%   3/4 = 75%','1/5 = 20%   1/8 = 12.5%','1/3 ≈ 33.3%   2/3 ≈ 66.7%','Part % = part ÷ whole × 100'],ap:['Memorise the common pairs first','Turn the question into a fraction before calculating','Reverse a percentage: if 25% of N is 30, then N = 30 ÷ 1/4 = 120'],f:'frac'},
+ {s:'arith',t:'Squares, cubes and roots',c:'Squares and cubes of small numbers are used constantly. Roots tell you the size of a number before you calculate.',eq:['11² = 121, 12² = 144, 13² = 169, 14² = 196, 15² = 225','16² = 256, 17² = 289, 18² = 324, 19² = 361, 20² = 400','2³ = 8, 3³ = 27, 4³ = 64, 5³ = 125','√2 ≈ 1.414, √3 ≈ 1.732, √5 ≈ 2.236','n² − (n − 1)² = 2n − 1'],ap:['Check the last digit first to rule out wrong options','Estimate a root between the two nearest squares','Use the difference rule to find squares quickly'],f:null},
+ {s:'arith',t:'Divisibility rules',c:'A rule lets you test whether a number divides evenly without doing the division. Use them to reject options fast.',eq:['÷2: last digit is even','÷3: digit sum divisible by 3','÷4: last two digits divisible by 4','÷5: last digit is 0 or 5','÷8: last three digits divisible by 8','÷9: digit sum divisible by 9','÷11: (sum of odd-place digits) − (sum of even-place digits) divisible by 11'],ap:['Apply the rule before dividing','Use digit sums to reduce big numbers when you need the remainder'],f:null},
+ {s:'alg',t:'Linear equations',c:'A linear equation has the unknown to the first power. Isolate the unknown by undoing each operation in reverse order.',eq:['ax + b = c   ⇒   x = (c − b) ÷ a','Two unknowns: solve one in terms of the other, then substitute','Ratio: x : y = 3 : 5   ⇒   x = 3k, y = 5k'],ap:['Undo the additions and subtractions first, then the multiplications','Write each given relation as an equation before solving','Check by substituting the answer back'],f:null},
+ {s:'alg',t:'Algebraic identities',c:'Identities are true for every value. They turn long multiplications into short sums, and factoring into a quick recognition.',eq:['(a + b)² = a² + 2ab + b²','(a − b)² = a² − 2ab + b²','a² − b² = (a + b)(a − b)','(a + b)³ = a³ + 3a²b + 3ab² + b³','a³ + b³ = (a + b)(a² − ab + b²)','(a + b)² − (a − b)² = 4ab'],ap:['Spot a difference of squares before expanding anything','Use (a + b)² = a² + b² + 2ab to find a² + b² from a + b and ab'],f:null},
+ {s:'alg',t:'Weighted average and mean',c:'The average of groups depends on both the averages and the group sizes. The mean always lies between the two values, and closer to the bigger group.',eq:['Average = Σ(value × count) ÷ Σ count','Two groups: (A·n₁ + B·n₂) ÷ (n₁ + n₂)','Alligation: n₁ : n₂ = (B − mean) : (mean − A)'],ap:['Draw the two values on a number line and mark the mean','The distance ratio gives the group ratio, in reverse'],f:'mean'},
+ {s:'geo',t:'Triangles and Pythagoras',c:'A triangle’s area needs a base and a perpendicular height. In a right triangle the squares of the two short sides add up to the square of the long side.',eq:['Area = ½ × base × height','a² + b² = c²  (right triangle, c is the hypotenuse)','Angles of a triangle sum to 180°','Equilateral side s: area = (√3 ÷ 4) × s²'],ap:['Look for a right angle before using heavy formulas','Know the triples: 3-4-5, 5-12-13, 8-15-17, and their multiples','Use a triple to avoid calculating the hypotenuse'],f:'pyth'},
+ {s:'geo',t:'Circles',c:'The circle is defined by its radius. Arc and sector questions are simply fractions of the full circle.',eq:['Circumference = 2πr','Area = πr²','Arc length = (θ ÷ 360) × 2πr','Sector area = (θ ÷ 360) × πr²'],ap:['Use π = 22/7 when the radius is a multiple of 7','Convert the angle to a fraction θ/360 first'],f:'circle'},
+ {s:'geo',t:'Cube, cuboid and cylinder',c:'Volume measures how much space a solid fills. Surface area counts every outside face. Keep the units the same before combining them.',eq:['Cuboid volume = l × b × h','Cube volume = a³, surface area = 6a²','Cylinder volume = πr²h, curved surface = 2πrh','Cuboid total surface area = 2(lb + bh + hl)'],ap:['Ask whether the question wants filling (volume) or covering (surface area)','When a solid is melted or recast, the volume stays the same'],f:'cube'},
+ {s:'prob',t:'Probability',c:'Probability is the share of favourable outcomes among all equally likely outcomes. It always lies between 0 and 1.',eq:['P(event) = favourable outcomes ÷ total outcomes','0 ≤ P ≤ 1','P(not A) = 1 − P(A)','Independent events: P(A and B) = P(A) × P(B)','P(A or B) = P(A) + P(B) − P(A and B)'],ap:['Count the total outcomes first','For "at least one", find the complement: 1 − P(none)','Multiply for "and", add for "or"'],f:null},
+ {s:'prob',t:'Permutations and combinations',c:'A permutation counts ordered arrangements. A combination counts selections where order does not matter.',eq:['n! = n × (n − 1) × … × 1','nPr = n! ÷ (n − r)!','nCr = n! ÷ (r! × (n − r)!)','Circular arrangement of n people: (n − 1)!'],ap:['Ask first: does order matter? Yes means permutation, no means combination','For "at least" questions, subtract the case where none qualify from the total'],f:null},
+ {s:'reas',t:'Sets and Venn diagrams',c:'A Venn diagram shows how groups overlap. Start from the overlap, then work outwards to each region.',eq:['n(A ∪ B) = n(A) + n(B) − n(A ∩ B)','only A = n(A) − n(A ∩ B)','Three sets: add the single sets, subtract the pairwise overlaps, add the triple overlap'],ap:['Fill the centre (the overlap) first','Check that all regions add up to the total'],f:'venn'},
+ {s:'reas',t:'Letter positions and coding',c:'Letters have fixed positions. Most coding questions become simple arithmetic once you convert the letters to numbers.',eq:['A = 1, B = 2, … Z = 26','Reverse position: 27 − n (A ↔ Z, B ↔ Y)','Shift by k: (position + k) mod 26'],ap:['Convert letters to numbers, calculate, then convert back','Watch for wrap-around past Z'],f:'alpha'},
+ {s:'di',t:'Pie charts',c:'A pie chart shows parts of a whole as angles. The whole is always 360°.',eq:['Angle of a sector = (value ÷ total) × 360°','Percentage of a sector = angle ÷ 360 × 100','Value from angle = (angle ÷ 360) × total'],ap:['Convert each value to degrees before comparing','Check that the angles add up to 360°'],f:'pie'},
+ {s:'di',t:'Bar charts and percentage change',c:'Bars compare sizes directly. Percentage change compares a new value with the original value.',eq:['% change = (new − old) ÷ old × 100','Ratio of two bars = bar A ÷ bar B','Share = part ÷ total × 100'],ap:['Read the axis scale and the units first','Compare relative heights, and calculate exact values only when needed'],f:'bars'},
+ {s:'di',t:'Distance-time and speed-time graphs',c:'On a distance-time graph the slope is speed. On a speed-time graph the area under the line is distance.',eq:['Distance-time: slope = speed','Speed-time: area under the graph = distance','Average speed = total distance ÷ total time'],ap:['Read the slope to find speed','Split the area into rectangles and triangles to find distance'],f:'graph'},
+ {s:'verb',t:'Word roots and prefixes',c:'Many words are built from parts with fixed meanings. Knowing the parts lets you guess a word you have never seen.',eq:['un-, in-, dis- = not (unkind, impolite, disloyal)','pre- = before (predict)','bene- = good (benevolent)','mal- = bad (malfunction)'],ap:['Break the word into prefix, root and suffix','Guess the meaning from the parts, then check against the options'],f:null}
+];
+let _ccSub='all';
+H.ccsub=t=>{_ccSub=t.dataset.id;render()};
+function apConceptsHTML(){
+ const list=CC_LIB.filter(c=>_ccSub==='all'||c.s===_ccSub);
+ const chips=CC_SUBJECTS.map(x=>`<button type="button" class="cc-chip${x.id===_ccSub?' on':''}" data-a="ccsub" data-id="${x.id}">${x.n}</button>`).join('');
+ const cards=list.map(c=>{const sub=CC_SUBJECTS.find(x=>x.id===c.s).n;
+  return `<article class="cc-card"><span class="cc-subj">${esc(sub)}</span><h3>${esc(c.t)}</h3><p>${esc(c.c)}</p>
+   ${c.f&&CC_FIG[c.f]?`<div class="cc-fig">${CC_FIG[c.f]()}</div>`:''}
+   <div class="cc-h">Equations</div><div class="cc-eq">${c.eq.map(e=>`<div>${esc(e)}</div>`).join('')}</div>
+   <div class="cc-h">Approach</div><div class="cc-appr">${c.ap.map((a,i)=>`<div><span>${i+1}</span><span>${esc(a)}</span></div>`).join('')}</div></article>`}).join('');
+ return `<div class="ap-back"><button type="button" class="sk-chip" data-a="apback">← Aptitude</button></div>
+  <section class="ap-hero"><div><small>CONCEPTS</small><h2>Concepts and equations</h2><p>The ideas behind every topic: what each concept means, the equations, how to approach it, and a figure to see it.</p></div></section>
+  <div class="cc-chips" style="margin-top:14px">${chips}</div>${cards}`;
+}
+H.apconcepts=()=>{U.apV='concepts';render()};
+(function(){
+ const base=apHomeHTML;
+ apHomeHTML=function(){
+  const html=base.apply(this,arguments);
+  const card=`<button type="button" class="ap-mock" data-a="apconcepts"><span class="ap-mockico" style="background:linear-gradient(135deg,#f59e0b,#f97316)">📐</span><span style="flex:1"><b>Concepts and equations</b><small>Basics of every subject, with figures and approach</small></span><span class="ap-go">Open</span></button>`;
+  return html.replace('<div class="ap-sec">Focus this week</div>',card+'<div class="ap-sec">Focus this week</div>');
+ };
+})();
+(function(){
+ const base=skillsV;
+ skillsV=function(){
+  const d=skData();
+  if(d.sel==='aptitude'&&U.apV==='concepts')return apConceptsHTML();
+  return base.apply(this,arguments);
+ };
+})();
+
+/* ===== 2026-12-31.98 · Aptitude UI/UX polish: design system, option letters, keyboard, feedback, results ring, accessibility ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ /* focus and accessibility */
+ .ap-opt:focus-visible,.ap-topic:focus-visible,.ap-mock:focus-visible,.ap-cta:focus-visible,.ap-focusrow:focus-visible,.ap-smart:focus-visible,.cc-chip:focus-visible,.aq-reveal:focus-visible,.ap-tabs button:focus-visible,.ap-aibtn:focus-visible{outline:3px solid #22d3ee;outline-offset:3px}
+ /* option letters A-D */
+ .ap-opts{counter-reset:opt}
+ .ap-opt{display:flex;align-items:center;gap:12px;justify-content:flex-start;text-align:left;padding:14px 14px;min-height:66px;counter-increment:opt}
+ .ap-opt::before{content:counter(opt,upper-alpha);flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:850;background:rgba(99,102,241,.12);color:#6366f1;transition:background .3s,color .3s}
+ .ap-opt:not([disabled]):hover::before{background:#6366f1;color:#fff}
+ .ap-opt.good::before{background:#10b981;color:#fff}
+ .ap-opt.bad::before{background:#f43f5e;color:#fff}
+ .ap-opt.good{box-shadow:0 0 0 4px rgba(16,185,129,.12)}
+ .ap-opt.bad{animation:apShake .42s cubic-bezier(.36,.07,.19,.97) both}
+ @keyframes apShake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-3px)}40%,60%{transform:translateX(3px)}}
+ .ap-opt.good{animation:apPop .5s cubic-bezier(.34,1.56,.64,1) both}
+ @keyframes apPop{0%{transform:scale(.96)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+ /* keyboard hint */
+ .ap-kbd{font-size:11px;color:var(--mu);display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px}
+ .ap-kbd kbd{font:inherit;font-weight:800;font-size:11px;padding:3px 7px;border-radius:7px;border:1px solid var(--bd);background:var(--cd)}
+ /* session progress rail */
+ .ap-rail{position:sticky;top:0;z-index:5;margin:0 -2px 10px;padding:10px 2px 8px;background:linear-gradient(var(--bg,#f5f7fb) 70%,transparent)}
+ .ap-rail .ap-bar{height:8px;margin-top:0}
+ /* results ring */
+ .ap-ring{position:relative;width:170px;height:170px;display:grid;place-items:center}
+ .ap-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+ .ap-ring .trk{fill:none;stroke:rgba(127,127,127,.18);stroke-width:12}
+ .ap-ring .val{fill:none;stroke:url(#apGrad);stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+ .ap-ring b{font-size:40px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+ .ap-ring small{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--mu);margin-top:-4px}
+ /* empty states */
+ .ap-empty{display:grid;justify-items:center;gap:8px;text-align:center;padding:26px 16px;border-radius:22px;border:1px dashed var(--bd);color:var(--mu)}
+ .ap-empty b{color:inherit;font-size:15px}
+ .ap-empty span{font-size:28px}
+ /* home hierarchy */
+ .ap-topic .ap-ti{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+ .ap-topic:hover .ap-ti{transform:scale(1.08) rotate(-4deg)}
+ .ap-sec{display:flex;align-items:center;gap:10px}
+ .ap-sec::after{content:"";flex:1;height:1px;background:var(--bd)}
+ /* concepts */
+ .cc-card{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+ .cc-card:hover{box-shadow:0 18px 34px -24px rgba(15,23,42,.45)}
+ .cc-appr span:first-child{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(99,102,241,.12);font-size:11px}
+ .cc-chips{position:sticky;top:0;z-index:4;background:linear-gradient(var(--bg,#f5f7fb) 75%,transparent);padding-top:6px}
+ /* entrance stagger */
+ .cc-card,.ap-topic,.ap-focusrow{animation:apIn .5s cubic-bezier(.2,.8,.2,1) both}
+ .ap-topic:nth-child(2),.cc-card:nth-child(2){animation-delay:.04s}.ap-topic:nth-child(3),.cc-card:nth-child(3){animation-delay:.08s}.ap-topic:nth-child(4),.cc-card:nth-child(4){animation-delay:.12s}.ap-topic:nth-child(5){animation-delay:.16s}
+ @keyframes apIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+ @media (prefers-reduced-motion:reduce){.ap-opt,.ap-opt::before,.ap-topic,.cc-card,.ap-ring .val,.ap-ti{animation:none!important;transition:none!important}}
+ `;
+ document.head.appendChild(st);
+ // SVG gradient used by the results ring
+ const hid=document.createElement('div');hid.innerHTML='<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="apGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg>';document.body.appendChild(hid.firstChild);
+})();
+/* Option letters need the .ap-opts container and a visible label for screen readers */
+(function(){
+ const base=apRenderSession;
+ apRenderSession=function(){
+  base.apply(this,arguments);
+  const w=window._ap,body=document.getElementById('ap-body');if(!w||!body||w.done)return;
+  const opts=body.querySelectorAll('.ap-opt');
+  opts.forEach((b,k)=>b.setAttribute('aria-label','Option '+String.fromCharCode(65+k)+': '+b.textContent));
+  if(!body.querySelector('.ap-kbd')&&!w.fb){body.insertAdjacentHTML('beforeend','<div class="ap-kbd"><span>Press</span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><span>to answer</span></div>')}
+  if(w.fb&&!body.querySelector('.ap-kbd')){body.insertAdjacentHTML('beforeend','<div class="ap-kbd"><span>Press</span><kbd>Enter</kbd><span>for the next question</span></div>')}
+ };
+})();
+/* Keyboard: 1-4 answer, Enter continues, Escape exits */
+document.addEventListener('keydown',e=>{
+ const w=window._ap;if(!w||w.done||U.view!=='skills'||U.apV!=='session')return;
+ if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ if(/^[1-4]$/.test(e.key)){const b=document.querySelectorAll('#ap-body .ap-opt')[+e.key-1];if(b&&!b.disabled)b.click();return}
+ if(e.key==='Enter'&&w.fb){const n=document.querySelector('#ap-fbx [data-a="apnext"]');if(n){n.click();e.preventDefault()}return}
+ if(e.key==='Escape'){const x=document.querySelector('[data-a="apback"]');if(x)x.click()}
+});
+/* Results: a score ring that counts up */
+(function(){
+ const base=apRenderResult;
+ apRenderResult=function(){
+  base.apply(this,arguments);
+  const w=window._ap,body=document.getElementById('ap-body');if(!w||!body)return;
+  const pct=Math.round(w.correct/w.qs.length*100),C=2*Math.PI*72;
+  const big=body.querySelector('.ap-big');
+  if(big){
+   const wrap=document.createElement('div');wrap.className='ap-ring';
+   wrap.innerHTML=`<svg viewBox="0 0 170 170"><circle class="trk" cx="85" cy="85" r="72"/><circle class="val" cx="85" cy="85" r="72" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}"/></svg><div style="text-align:center"><b data-count="${pct}">0%</b><small>ACCURACY</small></div>`;
+   big.replaceWith(wrap);
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{const v=wrap.querySelector('.val');v.style.strokeDashoffset=(C*(1-pct/100)).toFixed(1)}));
+   const b=wrap.querySelector('b');const t0=performance.now();
+   const tick=now=>{const k=Math.min(1,(now-t0)/1100),e=1-Math.pow(1-k,3);b.textContent=Math.round(pct*e)+'%';if(k<1&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))requestAnimationFrame(tick);else b.textContent=pct+'%'};
+   requestAnimationFrame(tick);
+  }
+ };
+})();
+/* Practice: keep the feedback in view after an answer */
+(function(){
+ const base=apShowFb;
+ apShowFb=function(){
+  base.apply(this,arguments);
+  const fb=document.querySelector('#ap-fbx .ap-fb');
+  if(fb)setTimeout(()=>fb.scrollIntoView({behavior:'smooth',block:'nearest'}),120);
+ };
+})();
+
+/* ===== 2026-12-31.99 · Bug fixes: resilient data cleaning and redraw safety ===== */
+(function(){
+ const base=fixShape;
+ fixShape=function(){
+  try{
+   (S.roles||[]).forEach(r=>{
+    if(!r||typeof r!=='object')return;
+    const a=(r.attn&&typeof r.attn==='object')?r.attn:(r.attn={});
+    if(!a.days||typeof a.days!=='object'||Array.isArray(a.days))a.days={};
+    if(!Array.isArray(a.ben))a.ben=[];
+    if(!Array.isArray(a.ded))a.ded=[];
+    if(!Array.isArray(a.set))a.set=[];
+   });
+  }catch(e){}
+  return base.apply(this,arguments);
+ };
+ const mm=migrateMon;
+ migrateMon=function(){
+  try{mm.apply(this,arguments)}catch(e){console.warn('migrateMon skipped',e)}
+ };
+})();
+
+/* ===== 2026-12-31.100 · Aptitude made more engaging: ranks and XP, daily challenge, speed round, themed tags, badges ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .apg-rank{display:grid;gap:10px;padding:16px 18px;border-radius:22px;background:var(--cd);border:1px solid var(--bd);margin-top:12px}
+ .apg-rank .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+ .apg-rank b{font-size:16px;font-weight:850}.apg-rank small{font-size:12px;color:var(--mu)}
+ .apg-rank .ap-bar{height:8px;margin:0}.apg-rank .ap-bar i{background:linear-gradient(90deg,#f59e0b,#f97316,#ec4899)}
+ .apg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+ .apg-card{display:grid;gap:8px;padding:16px;border-radius:22px;border:0;color:#fff;text-align:left;cursor:pointer;font:inherit;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s;box-shadow:0 16px 30px -20px rgba(15,23,42,.6)}
+ .apg-card:active{transform:scale(.97)}
+ .apg-card.daily{background:linear-gradient(135deg,#f97316,#ec4899)}
+ .apg-card.speed{background:linear-gradient(135deg,#0ea5e9,#6366f1)}
+ .apg-card b{font-size:15px;font-weight:850}.apg-card small{font-size:12px;opacity:.92;line-height:1.35}
+ .apg-card .ic{font-size:24px}
+ .apg-card.done{opacity:.75;filter:saturate(.7)}
+ .apg-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+ .apg-badges span{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-size:20px;background:rgba(127,127,127,.12);filter:grayscale(1);opacity:.45;transition:all .4s}
+ .apg-badges span.on{filter:none;opacity:1;background:linear-gradient(135deg,#fde68a,#fbbf24);box-shadow:0 8px 18px -8px rgba(251,191,36,.6)}
+ .ap-theme{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:850;letter-spacing:.06em;padding:6px 10px;border-radius:999px;background:rgba(99,102,241,.1);color:#6366f1;margin-bottom:6px}
+ .apg-timer{font-variant-numeric:tabular-nums}
+ `;
+ document.head.appendChild(st);
+})();
+const APG_RANKS=[[0,'Rookie','🌱'],[100,'Analyst','🔎'],[300,'Strategist','♟️'],[700,'Ace','🎯'],[1500,'Legend','🏆']];
+const APG_THEMES=['🚀 Mission','🧪 Lab test','🛒 Market day','🏗️ Site check','🎯 Quick shot','🧭 Expedition'];
+function apgDay(){return new Date().toDateString()}
+function apgRank(xp){let r=APG_RANKS[0],next=null;APG_RANKS.forEach((x,i)=>{if(xp>=x[0]){r=x;next=APG_RANKS[i+1]||null}});return {r,next}}
+function apgBadges(){
+ const d=apData(),xp=d.xp||0,streak=apStreak(),bests=(d.speed&&d.speed.best)||0,sharp=(d.perfect||0)>0,dailies=(d.dailyDone||0);
+ return [
+  {ic:'✨',n:'First win',on:Object.values(d.topics).some(t=>t.correct>0)},
+  {ic:'🎯',n:'Sharp shooter',on:sharp,t:'Score 10 of 10 in a set'},
+  {ic:'🔥',n:'3-day streak',on:streak>=3,t:'Practise 3 days in a row'},
+  {ic:'⚡',n:'Speedster',on:bests>=10,t:'Score 10+ in the speed round'},
+  {ic:'📅',n:'Daily regular',on:dailies>=3,t:'Finish 3 daily challenges'},
+  {ic:'💯',n:'Century',on:xp>=100,t:'Earn 100 XP'}
+ ];
+}
+function apgHomeBlock(){
+ const d=apData(),xp=d.xp||0,{r,next}=apgRank(xp);
+ const pct=next?Math.round((xp-r[0])/(next[0]-r[0])*100):100;
+ const dailyDone=d.daily&&d.daily.day===apgDay();
+ const sp=d.speed||{best:0,tries:0};
+ const badges=apgBadges().map(b=>`<span class="${b.on?'on':''}" title="${esc(b.n)}">${b.ic}</span>`).join('');
+ return `<div class="apg-rank"><div class="row"><div><small>YOUR RANK</small><br><b>${r[2]} ${esc(r[1])}</b></div><div style="text-align:right"><b>${xp} XP</b><br><small>${next?(next[0]-xp)+' XP to '+esc(next[1]):'Top rank reached'}</small></div></div><div class="ap-bar"><i style="width:${pct}%"></i></div></div>
+  <div class="apg-grid">
+   <button type="button" class="apg-card daily${dailyDone?' done':''}" data-a="apdaily"><span class="ic">🗓️</span><b>${dailyDone?'Daily done':'Daily challenge'}</b><small>${dailyDone?'Come back tomorrow for a new one':'5 mixed questions · bonus 25 XP'}</small></button>
+   <button type="button" class="apg-card speed" data-a="apspeed"><span class="ic">⚡</span><b>Speed round</b><small>60 seconds · best ${sp.best} correct</small></button>
+  </div>
+  <div class="ap-sec" style="margin-top:18px">Badges</div><div class="apg-badges">${badges}</div>`;
+}
+(function(){
+ const base=apHomeHTML;
+ apHomeHTML=function(){
+  const html=base.apply(this,arguments);
+  return html.replace('<div class="ap-sec">Focus this week</div>',apgHomeBlock()+'<div class="ap-sec">Focus this week</div>');
+ };
+})();
+/* Daily challenge: five mixed questions, once a day, with a bonus */
+H.apdaily=()=>{
+ const d=apData();
+ if(d.daily&&d.daily.day===apgDay())return toast('Today’s challenge is done. See you tomorrow.');
+ U.apV='session';apStart(AP_TOPICS.map(t=>t.id),false);
+ const w=window._ap;w.qs=w.qs.slice(0,5);w.daily=true;render();
+};
+/* Speed round: 60 seconds, as many as you can */
+H.apspeed=()=>{
+ U.apV='session';apStart(AP_TOPICS.map(t=>t.id),true);
+ const w=window._ap;w.qs=Array.from({length:40},()=>{const t=AP_R(AP_TOPICS);const q=t.gen();q.topic=t.id;return q});
+ w.speed=true;w.secs=60;w.t0=Date.now();w.mode='mock';
+ render();
+};
+/* Themed tags on questions */
+(function(){
+ const base=apRenderSession;
+ apRenderSession=function(){
+  base.apply(this,arguments);
+  const w=window._ap,body=document.getElementById('ap-body');if(!w||!body||w.done||w.i>=w.qs.length)return;
+  const q=w.qs[w.i];if(!q.theme)q.theme=AP_R(APG_THEMES);
+  const qt=body.querySelector('.ap-qtext');
+  if(qt&&!body.querySelector('.ap-theme'))qt.insertAdjacentHTML('beforebegin','<div class="ap-theme">'+esc(q.theme)+'</div>');
+ };
+})();
+/* Finishing: XP, daily and speed records, one clean path for every mode */
+apFinish=function(){
+ const w=window._ap;if(!w||w.done)return;
+ w.done=true;clearInterval(window._apTick);
+ const d=apData(),total=w.qs.length,secs=Math.round((Date.now()-w.t0)/1000);
+ if(w.speed){d.speed=d.speed||{best:0,tries:0};d.speed.tries++;if(w.correct>d.speed.best)d.speed.best=w.correct}
+ else if(w.mode==='mock')d.mocks.push({ts:Date.now(),score:w.correct,total,secs});
+ else d.sessions.push({ts:Date.now(),topic:w.topic,correct:w.correct,total,secs});
+ if(w.correct===total&&total>=10)d.perfect=(d.perfect||0)+1;
+ let gain=w.correct*5;
+ if(w.daily){d.daily={day:apgDay(),score:w.correct};d.dailyDone=(d.dailyDone||0)+1;gain+=25;toast('Daily challenge complete · +25 bonus XP')}
+ if(w.speed&&w.correct>=10)gain+=10;
+ d.xp=(d.xp||0)+gain;
+ d.sessions=d.sessions.slice(-40);d.mocks=d.mocks.slice(-20);
+ save();
+ apRenderResult();
+};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
