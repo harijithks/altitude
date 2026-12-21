@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.100';
+const APP_VER='2026-12-31.102';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -9428,7 +9428,7 @@ H.apnav=()=>{};
 })();
 
 /* ===== 2026-12-31.94 · Aptitude: step-by-step working for every question, AI tutor (Gemini via secure Worker) with answer cross-check, fixed answer keys ===== */
-const APT_AI_URL='';   // paste the Worker URL here after deploying (see the setup notes). Leave empty to use built-in working only.
+const APT_AI_URL='https://altitude-tutor.harijith004.workers.dev';   // paste the Worker URL here after deploying (see the setup notes). Leave empty to use built-in working only.
 (function(){
  const st=document.createElement('style');
  st.textContent=`
@@ -10015,6 +10015,84 @@ apFinish=function(){
  save();
  apRenderResult();
 };
+
+/* ===== 2026-12-31.101 · AI tutor connection inside the app (no code edit needed) + sidebar alignment fix ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .ai-conn{display:grid;gap:10px;padding:16px 18px;border-radius:22px;background:var(--cd);border:1px solid var(--bd);margin-top:12px}
+ .ai-conn h3{margin:0;font-size:15px;font-weight:850;display:flex;align-items:center;gap:8px}
+ .ai-conn p{margin:0;font-size:12px;color:var(--mu);line-height:1.5}
+ .ai-row{display:flex;gap:8px;flex-wrap:wrap}
+ .ai-row input{flex:1;min-width:200px}
+ .ai-st{font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;justify-self:start}
+ .ai-st.on{background:rgba(16,185,129,.14);color:#059669}
+ .ai-st.off{background:rgba(245,158,11,.14);color:#b45309}
+ /* sidebar: one consistent icon + label layout */
+ .sb .nv{display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px;text-align:left}
+ .sb .nv svg{flex:none}
+ .sb .nv span:last-child{text-align:left}
+ `;
+ document.head.appendChild(st);
+})();
+/* ---------- Connection: the URL is saved on this device ---------- */
+function aiUrl(){return (APT_AI_URL||'').trim()||(function(){try{return (localStorage.getItem('alt_ai_url')||'').trim()}catch(e){return ''}})()}
+apAi=async function(task,payload){
+ const url=aiUrl();
+ if(!url)throw new Error('The AI tutor is not connected yet. Connect it on the Aptitude home page, in the AI tutor card.');
+ const tok=await apAiToken();
+ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(Object.assign({task},payload))});
+ if(!r.ok){let msg='';try{msg=(await r.json()).error||''}catch(e){}throw new Error('The AI tutor replied with an error ('+r.status+')'+(msg?': '+msg:'.'))}
+ return await r.json();
+};
+H.aisave=()=>{
+ const v=(document.getElementById('ai-url')||{}).value||'';const u=v.trim().replace(/\/+$/,'');
+ if(!/^https:\/\/[^\s]+$/.test(u))return toast('Paste the full https:// address of your Worker');
+ try{localStorage.setItem('alt_ai_url',u)}catch(e){}
+ toast('Saved. Now tap Test connection.');render();
+};
+H.aiclear=()=>{try{localStorage.removeItem('alt_ai_url')}catch(e){}toast('AI tutor disconnected');render()};
+H.aitest=async()=>{
+ const box=document.getElementById('ai-test');if(box)box.innerHTML='<span class="ai-st off">Testing…</span>';
+ try{
+  const r=await apAi('concept',{topic:'Percentages',theory:'A percentage is a fraction of 100.',formulas:['x% of N = N × x ÷ 100']});
+  if(box)box.innerHTML='<span class="ai-st on">Connected. The tutor replied.</span>';
+  toast('AI tutor is connected');
+ }catch(e){if(box)box.innerHTML=`<span class="ai-st off">${esc(e.message)}</span>`}
+};
+function aiCardHTML(){
+ const url=aiUrl(),on=!!url;
+ return `<section class="ai-conn"><h3>✨ AI tutor connection</h3>
+  <p>Paste your Cloudflare Worker address once. It is saved on this device only and never shown to other users.</p>
+  <div class="ai-row"><input class="in" id="ai-url" placeholder="https://altitude-tutor.yourname.workers.dev" value="${esc(url)}" autocomplete="off" spellcheck="false" aria-label="AI tutor Worker address"></div>
+  <div class="ai-row"><button type="button" class="ap-cta" data-a="aisave">Save address</button><button type="button" class="ap-aibtn" data-a="aitest">Test connection</button>${on?'<button type="button" class="ap-aibtn" data-a="aiclear">Disconnect</button>':''}</div>
+  <div id="ai-test"><span class="ai-st ${on?'off':'off'}">${on?'Address saved. Tap Test connection.':'Not connected yet.'}</span></div></section>`;
+}
+(function(){
+ const base=apHomeHTML;
+ apHomeHTML=function(){
+  const html=base.apply(this,arguments);
+  return html.replace('<div class="ap-sec">Focus this week</div>',aiCardHTML()+'<div class="ap-sec">Focus this week</div>');
+ };
+})();
+/* ---------- Sidebar: give every item the same icon and label alignment ---------- */
+const SB_ICONS={
+ 'Milestones':'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>',
+ 'Payments':'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12M6 9h12M9 4c4 0 6 2 6 5s-2 5-6 5l7 6"/></svg>'
+};
+function sbFixIcons(){
+ document.querySelectorAll('.sb .nv').forEach(b=>{
+  const label=(b.textContent||'').trim();
+  if(!b.querySelector('svg')&&SB_ICONS[label])b.insertAdjacentHTML('afterbegin',SB_ICONS[label]);
+  if(!b.querySelector('span:last-child')||b.querySelector('span:last-child').textContent.trim()!==label){
+   const txt=b.textContent.trim();if(txt&&!b.querySelector('span')){b.innerHTML=(b.querySelector('svg')?b.querySelector('svg').outerHTML:'')+'<span>'+esc(txt)+'</span>'}
+  }
+ });
+}
+(function(){
+ const base=render;
+ render=function(){const r=base.apply(this,arguments);try{sbFixIcons()}catch(e){}return r};
+})();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
