@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.115';
+const APP_VER='2026-12-31.116';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -10312,7 +10312,7 @@ H.axplanweak=t=>{const ids=(t.dataset.ids||'').split(',').filter(Boolean);U.apV=
 (function(){
  const hub=apHomeHTML;
  apHomeHTML=function(){
-  const seg=`<div class="ax-seg" role="tablist" aria-label="Choose view"><button type="button" class="${U.axTab==='all'?'':'on'}" data-a="axtab" data-id="exam">Exam plan</button><button type="button" class="${U.axTab==='all'?'on':''}" data-a="axtab" data-id="all">All skills</button></div>`;
+  const seg=`<div class="ax-seg" role="tablist" aria-label="Choose view"><button type="button" class="${U.axTab==='all'?'on':''}" data-a="axtab" data-id="all">All skills</button><button type="button" class="${U.axTab==='all'?'':'on'}" data-a="axtab" data-id="exam">Exam plan</button></div>`;
   if(U.axTab==='all')return seg+axAllSkillsHTML();
   return seg+hub.apply(this,arguments);
  };
@@ -10931,6 +10931,52 @@ AP_TOPICS.push({id:'dig',sec:'di',name:'Line graphs and caselets',ic:'📈',
  gen:diGen});
 CC_LIB.push({s:'di',t:'Line graphs and caselets',c:'These questions test whether you can pull the right numbers out of a graph or story and calculate with them.',eq:['% change = (new − old) ÷ old × 100','Average = sum ÷ number of values','Ratio a : b = a ÷ b'],ap:['Write down only the values the question uses','Calculate, then check the units and the year'],f:null});
 AX_COVERAGE.forEach(row=>{if(row[0]==='Line, caselet and mixed DI')row[1]='part'});
+
+/* ===== 2026-12-31.116 · Layout: All skills left / Exam plan right; centred rings; accurate cloud verification ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .ax-ready,.ap-ring{display:grid;place-items:center}
+ .ax-ready>div,.ap-ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1}
+ .ax-ready small,.ap-ring small{margin:6px 0 0;display:block;line-height:1}
+ .sk-ring b{display:flex;align-items:center;justify-content:center;line-height:1}
+ `;
+ document.head.appendChild(st);
+})();
+/* Remember the last timestamp that the cloud confirmed */
+(function(){
+ const push=pushNow;
+ pushNow=async function(){
+  const ts0=S.ts;
+  const r=await push.apply(this,arguments);
+  if(!CL.unsaved&&!CL.dirty&&CL.sync==='saved')CL.pushedTs=ts0;
+  return r;
+ };
+})();
+/* Verify compares with what the cloud confirmed, not with the device clock */
+H.syncverify=async()=>{
+ const manual=!window._svSilent;
+ const say=m=>{if(manual)toast(m)};
+ if(!CL.u||!CL.fb){setHealth('off','Sign in to check sync');return say('Sign in first')}
+ if(CL.unsaved||CL.dirty){setHealth('warn','Changes are waiting to sync');return say('Changes are waiting to sync. Sync now to send them.')}
+ setHealth('busy','Checking sync…');
+ try{
+  const snap=await CL.fb.fs.getDoc(CL.fb.fs.doc(CL.fb.db,'users',CL.u.uid,'data','main'));
+  if(!snap.exists()){setHealth('warn','No cloud copy yet. Press Sync now to create it.');return say('No cloud copy yet. Use Sync now to create it.')}
+  const cloudTs=(snap.data()||{}).ts||0;
+  const known=CL.pushedTs||0;
+  if(known&&cloudTs===known){setHealth('ok','Everything matches the cloud');if(manual)toast('Device and cloud match');return}
+  if(cloudTs>known){
+   setHealth('warn','The cloud has newer changes from another device. They are received automatically when you are online.');
+   return say('The cloud has newer changes from another device. They will be received automatically.');
+  }
+  setHealth('warn','The cloud copy is older than this device. Press Sync now to update it.');
+  return say('The cloud copy is older than this device. Press Sync now to update it.');
+ }catch(e){
+  const m='Could not reach the cloud: '+(e&&e.message||e);
+  setHealth('err',m);return say(m);
+ }
+};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
