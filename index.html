@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.105';
+const APP_VER='2026-12-31.107';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -8034,7 +8034,7 @@ H.syncverify=async()=>{
   const cloudTs=snap.exists()?((snap.data()||{}).ts||0):0;
   const localTs=S.ts||0;
   if(!snap.exists())return toast('No cloud copy yet. Use Sync now to create it.');
-  if(cloudTs===localTs)return toast('Device and cloud match');
+  if(cloudTs===localTs){if(!window._svSilent)toast('Device and cloud match');return}
   if(localTs>cloudTs)return toast('Device has newer changes. Sync now to send them.');
   return toast('Cloud has newer changes. Sign out and in to receive them.');
  }catch(e){toast('Could not reach the cloud: '+(e&&e.message||e))}
@@ -8106,7 +8106,7 @@ H.gdbackup=()=>gdriveBackup(true);
   const r=base.apply(this,arguments);
   if(!done&&CL.u&&CL.fb&&!CL.boot&&CL.last===undefined){
    done=true;
-   setTimeout(()=>{try{H.syncverify()}catch(e){}},2500);
+   setTimeout(()=>{try{window._svSilent=true;H.syncverify()}catch(e){}finally{setTimeout(()=>{window._svSilent=false},1500)}},2500);
   }
   return r;
  };
@@ -10316,6 +10316,64 @@ H.axplanweak=t=>{const ids=(t.dataset.ids||'').split(',').filter(Boolean);U.apV=
   if(U.axTab==='all')return seg+axAllSkillsHTML();
   return seg+hub.apply(this,arguments);
  };
+})();
+
+
+/* ===== 2026-12-31.107 · Sync status lives on the cloud icon (coloured border + tooltip); no pop-up messages at sign-in ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .ib.sync-ok{border:2px solid #10b981!important;box-shadow:0 0 0 3px rgba(16,185,129,.16)}
+ .ib.sync-warn{border:2px solid #f59e0b!important;box-shadow:0 0 0 3px rgba(245,158,11,.18)}
+ .ib.sync-err{border:2px solid #e11d48!important;box-shadow:0 0 0 3px rgba(225,29,72,.2);animation:syncPulse 1.6s ease-in-out infinite}
+ .ib.sync-busy{border:2px solid #94a3b8!important;animation:syncSpin 1.2s linear infinite}
+ .ib.sync-off{border:2px solid rgba(127,127,127,.4)!important}
+ .sync-dot{position:absolute;right:-3px;bottom:-3px;min-width:16px;height:16px;border-radius:999px;font-size:10px;font-weight:900;display:grid;place-items:center;color:#fff;padding:0 4px;box-shadow:0 0 0 2px var(--bg,#fff)}
+ @keyframes syncPulse{0%,100%{box-shadow:0 0 0 3px rgba(225,29,72,.2)}50%{box-shadow:0 0 0 7px rgba(225,29,72,.05)}}
+ @keyframes syncSpin{0%{box-shadow:0 0 0 3px rgba(148,163,184,.2)}50%{box-shadow:0 0 0 6px rgba(148,163,184,.05)}100%{box-shadow:0 0 0 3px rgba(148,163,184,.2)}}
+ @media (prefers-reduced-motion:reduce){.ib.sync-err,.ib.sync-busy{animation:none!important}}
+ `;
+ document.head.appendChild(st);
+})();
+function setHealth(state,msg){CL.health={state,msg,at:Date.now()};paintCloudIcon()}
+function paintCloudIcon(){
+ const b=document.querySelector('.ra button[data-a="cloud"]');if(!b)return;
+ const h=CL.health||{state:CL.u?'busy':'off',msg:CL.u?'Checking sync…':'Sign in to back up to the cloud'};
+ let state=h.state;
+ if(state==='ok'&&(CL.unsaved||CL.dirty)){state='warn';h.msg='Changes are waiting to sync'}
+ if(!navigator.onLine){state='warn';h.msg='Offline. Changes are kept on this device.'}
+ b.classList.remove('sync-ok','sync-warn','sync-err','sync-busy','sync-off');
+ b.classList.add('sync-'+state);
+ b.title=h.msg;b.setAttribute('aria-label','Cloud sync: '+h.msg);
+ b.style.position='relative';
+ const old=b.querySelector('.sync-dot');if(old)old.remove();
+ b.querySelectorAll('b').forEach(x=>{if(x.textContent.trim()==='✓')x.remove()});
+ const mark={ok:['✓','#10b981'],warn:['!','#f59e0b'],err:['!','#e11d48'],busy:['…','#64748b'],off:['','transparent']}[state];
+ if(mark[0])b.insertAdjacentHTML('beforeend',`<span class="sync-dot" style="background:${mark[1]}">${mark[0]}</span>`);
+}
+/* Sync check: records the result; speaks only when you press Verify */
+H.syncverify=async()=>{
+ const manual=!window._svSilent;
+ const say=m=>{if(manual)toast(m)};
+ if(!CL.u||!CL.fb){setHealth('off','Sign in to check sync');return say('Sign in first')}
+ setHealth('busy','Checking sync…');
+ try{
+  const snap=await CL.fb.fs.getDoc(CL.fb.fs.doc(CL.fb.db,'users',CL.u.uid,'data','main'));
+  if(!snap.exists()){setHealth('warn','No cloud copy yet. Press Sync now to create it.');return say('No cloud copy yet. Use Sync now to create it.')}
+  const cloudTs=(snap.data()||{}).ts||0,localTs=S.ts||0;
+  if(cloudTs===localTs){setHealth('ok','Everything matches the cloud');if(manual)toast('Device and cloud match');return}
+  if(localTs>cloudTs){setHealth('warn','This device has newer changes. Sync now to send them.');return say('Device has newer changes. Sync now to send them.')}
+  setHealth('warn','The cloud has newer changes. Sign out and in to receive them.');return say('Cloud has newer changes. Sign out and in to receive them.');
+ }catch(e){
+  const m='Could not reach the cloud: '+(e&&e.message||e);
+  setHealth('err',m);return say(m);
+ }
+};
+(function(){
+ const base=render;
+ render=function(){const r=base.apply(this,arguments);try{paintCloudIcon()}catch(e){}return r};
+ window.addEventListener('online',()=>paintCloudIcon());
+ window.addEventListener('offline',()=>paintCloudIcon());
 })();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
