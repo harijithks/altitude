@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.123';
+const APP_VER='2026-12-31.130';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -11005,7 +11005,7 @@ const VL={
  direction:['<circle cx="160" cy="80" r="56" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/><text x="160" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#6366f1">N</text><text x="160" y="146" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">S</text><text x="222" y="85" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">E</text><text x="98" y="85" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">W</text><line x1="160" y1="80" x2="160" y2="34" stroke="#6366f1" stroke-width="3"/><line x1="160" y1="80" x2="216" y2="80" stroke="#22d3ee" stroke-width="3"/><text x="252" y="50" font-size="12" fill="currentColor">Walk 3 km north</text><text x="252" y="66" font-size="12" fill="currentColor">then 4 km east</text>','Use north as up and east as right. The end point is 4 km east and 3 km north of the start.'],
  coding:['<g font-size="13" fill="currentColor">'+Array.from({length:10},(_,i)=>`<rect x="${12+i*30}" y="24" width="26" height="26" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="${25+i*30}" y="42" text-anchor="middle">${'ABCDEFGHIJ'[i]}</text>`).join('')+'</g><path d="M60 62 Q120 100 180 62" fill="none" stroke="#6366f1" stroke-width="2" marker-end="url(#arr)"/><text x="120" y="98" text-anchor="middle" font-size="12" fill="#6366f1">shift +1</text><text x="160" y="130" text-anchor="middle" font-size="13" fill="currentColor">CAT → DBU: each letter moves 1 step forward</text>','Write each letter as its position in the alphabet (A = 1), shift it, then convert back.'],
  synonyms:['<rect x="20" y="50" width="110" height="46" rx="23" fill="rgba(99,102,241,.15)" stroke="#6366f1"/><text x="75" y="78" text-anchor="middle" font-size="14" fill="currentColor">Brief</text><text x="160" y="80" text-anchor="middle" font-size="22" fill="currentColor">=</text><rect x="190" y="50" width="110" height="46" rx="23" fill="rgba(34,211,238,.15)" stroke="#22d3ee"/><text x="245" y="78" text-anchor="middle" font-size="14" fill="currentColor">Short</text><text x="160" y="130" text-anchor="middle" font-size="13" fill="currentColor">Synonym: same meaning, not just a similar feel</text>','A synonym means exactly the same thing. Check the sentence still reads correctly with it.'],
- clock:['<circle cx="110" cy="80" r="62" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/>'+[12,3,6,9].map((n,i)=>{const a=(n%12)/12*2*Math.PI-Math.PI/2;return `<text x="${110+50*Math.cos(a)}" y="${80+50*Math.sin(a)+5}" text-anchor="middle" font-size="13" fill="currentColor">${n}</text>`}).join('')+'<line x1="110" y1="80" x2="139.0" y2="87.8" stroke="#6366f1" stroke-width="4"/><line x1="110" y1="80" x2="110.0" y2="124.0" stroke="#f59e0b" stroke-width="2.5"/><path d="M127.4 84.7 A18 18 0 0 0 110.0 98.0" fill="none" stroke="#10b981" stroke-width="2.5"/><text x="190" y="66" font-size="13" fill="#10b981">Angle = 75°</text><text x="190" y="84" font-size="12" fill="currentColor">Hour hand 105°</text><text x="190" y="100" font-size="12" fill="currentColor">Minute hand 180°</text>'],
+ clock:['<circle cx="110" cy="80" r="62" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/>'+[12,3,6,9].map((n,i)=>{const a=(n%12)/12*2*Math.PI-Math.PI/2;return `<text x="${110+50*Math.cos(a)}" y="${80+50*Math.sin(a)+5}" text-anchor="middle" font-size="13" fill="currentColor">${n}</text>`}).join('')+'<line x1="110" y1="80" x2="139.0" y2="87.8" stroke="#6366f1" stroke-width="4"/><line x1="110" y1="80" x2="110.0" y2="124.0" stroke="#f59e0b" stroke-width="2.5"/><path d="M127.4 84.7 A18 18 0 0 0 110.0 98.0" fill="none" stroke="#10b981" stroke-width="2.5"/><text x="190" y="66" font-size="13" fill="#10b981">Angle = 75°</text><text x="190" y="84" font-size="12" fill="currentColor">Hour hand 105°</text><text x="190" y="100" font-size="12" fill="currentColor">Minute hand 180°</text>','The smaller angle between the hands: subtract the two positions and keep it under 180°.'],
  boats:['<path d="M10 80 Q80 60 160 80 T310 80" fill="none" stroke="#22d3ee" stroke-width="22" opacity=".25"/><line x1="40" y1="54" x2="270" y2="54" stroke="#10b981" stroke-width="3" marker-end="url(#arr)"/><text x="160" y="46" text-anchor="middle" font-size="13" fill="#10b981">Downstream: boat + stream</text><line x1="270" y1="110" x2="40" y2="110" stroke="#f43f5e" stroke-width="3"/><text x="160" y="132" text-anchor="middle" font-size="13" fill="#f43f5e">Upstream: boat − stream</text>','Downstream the stream helps the boat; upstream it slows the boat down.'],
  blood:['<text x="160" y="20" text-anchor="middle" font-size="13" fill="currentColor">Grandfather ── Grandmother</text><line x1="160" y1="28" x2="160" y2="50" stroke="currentColor" opacity=".4"/><line x1="90" y1="50" x2="230" y2="50" stroke="currentColor" opacity=".4"/><line x1="90" y1="50" x2="90" y2="66" stroke="currentColor" opacity=".4"/><line x1="230" y1="50" x2="230" y2="66" stroke="currentColor" opacity=".4"/><rect x="60" y="66" width="60" height="28" rx="6" fill="rgba(99,102,241,.15)" stroke="#6366f1"/><text x="90" y="84" text-anchor="middle" font-size="12" fill="currentColor">Father</text><rect x="200" y="66" width="60" height="28" rx="6" fill="rgba(244,114,182,.15)" stroke="#f472b6"/><text x="230" y="84" text-anchor="middle" font-size="12" fill="currentColor">Aunt</text><line x1="90" y1="94" x2="90" y2="112" stroke="currentColor" opacity=".4"/><rect x="60" y="112" width="60" height="28" rx="6" fill="rgba(34,211,238,.15)" stroke="#22d3ee"/><text x="90" y="130" text-anchor="middle" font-size="12" fill="currentColor">Me</text><text x="160" y="152" text-anchor="middle" font-size="12" fill="currentColor">Draw each person and relation as you read</text>','Put each person on paper, joined by their relation, then follow the chain link by link.'],
  syllogism:['<circle cx="130" cy="82" r="66" fill="rgba(99,102,241,.12)" stroke="#6366f1" stroke-width="2"/><circle cx="130" cy="92" r="40" fill="rgba(34,211,238,.18)" stroke="#22d3ee" stroke-width="2"/><text x="130" y="30" text-anchor="middle" font-size="13" fill="#6366f1">Animals</text><text x="130" y="100" text-anchor="middle" font-size="13" fill="currentColor">Cats</text><text x="250" y="78" font-size="13" fill="currentColor">All cats are animals</text><text x="250" y="98" font-size="13" fill="currentColor">Then every cat is</text><text x="250" y="116" font-size="13" fill="currentColor">inside the animal circle</text>','If the diagram always shows the conclusion, the conclusion follows. If not, it does not.'],
@@ -11521,6 +11521,468 @@ function apProgressHTML(){
   <div class="ap-sec">Topic analysis</div><div class="an-topics">${list}</div>
   <div class="ap-sec">Mock tests</div><div class="ap-card">${d.mocks.slice(-6).reverse().map(x=>`<div class="ap-row"><span>${new Date(x.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${x.score} of ${x.total}${x.secs?' · '+Math.round(x.secs/x.total)+'s per question':''}</span><b>${Math.round(x.score/x.total*100)}%</b></div>`).join('')||'<p class="s">No mock tests yet.</p>'}</div>`;
 }
+
+/* ===== 2026-12-31.124 · Analytics v2: statistics with confidence ranges, learning curve, heatmap, speed map, forecast and insights ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .a2{display:grid;gap:14px}
+ .a2-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+ @media(min-width:760px){.a2-kpis{grid-template-columns:repeat(4,1fr)}}
+ .a2-k{padding:16px;border-radius:20px;background:var(--cd);border:1px solid var(--apLine);box-shadow:var(--apShadow)}
+ .a2-k small{font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--mu);text-transform:uppercase}
+ .a2-k b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+ .a2-k span{display:block;font-size:11px;color:var(--mu);margin-top:4px;line-height:1.4}
+ .a2-card{padding:18px;border-radius:24px;background:var(--cd);border:1px solid var(--apLine);box-shadow:var(--apShadow)}
+ .a2-card h4{margin:0;font-size:15px;font-weight:800;letter-spacing:-.01em}
+ .a2-card .sub{margin:4px 0 14px;font-size:12px;color:var(--mu);line-height:1.5}
+ .a2-grid2{display:grid;gap:14px}
+ @media(min-width:900px){.a2-grid2{grid-template-columns:1.1fr .9fr}}
+ .hm{display:grid;grid-template-columns:minmax(110px,1.2fr) repeat(5,1fr);gap:4px;font-size:11px}
+ .hm div{border-radius:8px;padding:7px 4px;text-align:center;font-weight:700;min-height:34px;display:grid;place-items:center;transition:transform .2s}
+ .hm div:hover{transform:scale(1.06);z-index:2;position:relative}
+ .hm .hh{background:none;color:var(--mu);font-weight:800;letter-spacing:.06em}
+ .hm .rn{justify-content:start;text-align:left;background:none;font-weight:650;font-size:12px;padding-left:2px;display:block}
+ .hm .na{background:var(--apLine);color:var(--mu);font-weight:600}
+ .hm-legend{display:flex;gap:10px;align-items:center;font-size:11px;color:var(--mu);margin-top:10px;flex-wrap:wrap}
+ .hm-legend i{display:inline-block;width:28px;height:10px;border-radius:999px;background:linear-gradient(90deg,#f43f5e,#f59e0b,#10b981)}
+ .ins{display:grid;gap:10px}
+ .ins div{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:14px;border-radius:18px;background:var(--cd);border:1px solid var(--apLine);font-size:13px;line-height:1.55}
+ .ins i{font-style:normal;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:17px;background:rgba(99,102,241,.1)}
+ .ins b{display:block;font-size:13px;font-weight:800;margin-bottom:2px}
+ .fc{display:grid;gap:8px}
+ .fc div{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;font-size:13px;padding:10px 12px;border-radius:14px;background:var(--apLine)}
+ .fc b{font-weight:750}
+ .fc span{font-size:12px;color:var(--mu)}
+ .sec-row{display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;font-size:12px;margin-bottom:10px}
+ .sec-row .bar{position:relative;height:12px;border-radius:999px;background:var(--apLine)}
+ .sec-row .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--apGrad)}
+ .sec-row .bar em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--tx,#0f172a);opacity:.6}
+ .sec-row b{text-align:right;font-variant-numeric:tabular-nums}
+ .tip-note{font-size:11px;color:var(--mu);margin-top:8px}
+ `;
+ document.head.appendChild(st);
+})();
+/* ---------- statistics ---------- */
+function a2Wilson(k,n){if(!n)return [0,0];const z=1.96,p=k/n,den=1+z*z/n;const c=(p+z*z/(2*n))/den,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/den;return [Math.max(0,c-h)*100,Math.min(1,c+h)*100]}
+function a2Lin(xs,ys){const n=xs.length;if(n<2)return {m:0,b:ys[0]||0,r2:0};const mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0,syy=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2;syy+=(ys[i]-my)**2}const m=sxx?sxy/sxx:0,b=my-m*mx;return {m,b,r2:syy&&sxx?(sxy*sxy)/(sxx*syy):0}}
+function a2Pearson(xs,ys){const l=a2Lin(xs,ys);return Math.sign(l.m)*Math.sqrt(l.r2)}
+function a2Median(a){if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2}
+function a2Sd(a){if(a.length<2)return 0;const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))}
+function a2Colour(p){const stops=[[244,63,94],[245,158,11],[16,185,129]];const t=Math.max(0,Math.min(1,p/100));const seg=t<.5?[stops[0],stops[1],t/.5]:[stops[1],stops[2],(t-.5)/.5];const c=seg[0].map((v,i)=>Math.round(v+(seg[1][i]-v)*seg[2]));return `rgb(${c.join(',')})`}
+/* ---------- data ---------- */
+function a2Data(){
+ const d=apData();const sess=[...(d.sessions||[])].sort((a,b)=>a.ts-b.ts);
+ const topics=AP_TOPICS.map(t=>{const x=d.topics[t.id];const lv=apLv(t.id);const target=APG_TARGET[lv-1];
+  const n=x?x.seen:0,c=x?x.correct:0,tm=x?x.time:0;
+  return {t,n,c,acc:n?c/n*100:null,avg:n?tm/n:null,target,lv,ci:n?a2Wilson(c,n):null,sec:t.sec}});
+ const started=topics.filter(x=>x.n>0);
+ const cells={};started.forEach(x=>{cells[x.t.id]={};for(let l=1;l<=5;l++){const r=(d.tl&&d.tl[x.t.id]&&d.tl[x.t.id][l])||null;cells[x.t.id][l]=r&&r.n?{n:r.n,acc:r.c/r.n*100,avg:r.t/r.n}:null}});
+ return {d,sess,topics,started,cells};
+}
+/* ---------- components ---------- */
+function a2Kpis(D){
+ const n=D.started.reduce((a,x)=>a+x.n,0),c=D.started.reduce((a,x)=>a+x.c,0);
+ const acc=n?c/n*100:0,ci=n?a2Wilson(c,n):[0,0];
+ const times=D.started.map(x=>x.avg),medT=a2Median(times);
+ const weightedTarget=n?D.started.reduce((a,x)=>a+x.target*x.n,0)/n:30;
+ const speed=n?Math.round(weightedTarget/(D.started.reduce((a,x)=>a+x.avg*x.n,0)/n)*100):0;
+ const xs=D.sess.map((x,i)=>i),ys=D.sess.map(x=>x.total?x.correct/x.total*100:0);
+ const lin=a2Lin(xs,ys);
+ const perWeek=lin.m*(D.sess.length>1?7/Math.max(1,(D.sess[D.sess.length-1].ts-D.sess[0].ts)/864e5/(D.sess.length-1)):7);
+ return `<div class="a2-kpis">
+  <div class="a2-k"><small>Accuracy</small><b>${acc.toFixed(1)}%</b><span>95% range ${ci[0].toFixed(0)}–${ci[1].toFixed(0)}% from ${n} answers</span></div>
+  <div class="a2-k"><small>Median time</small><b>${Math.round(medT)}s</b><span>per question across topics</span></div>
+  <div class="a2-k"><small>Speed index</small><b>${speed}</b><span>100 = on target. Above 100 is faster than target</span></div>
+  <div class="a2-k"><small>Trend</small><b>${perWeek>=0?'+':''}${perWeek.toFixed(1)} pts</b><span>${D.sess.length>1?'accuracy change per week':'needs two practice sets'}</span></div>
+ </div>`;
+}
+function a2Curve(D){
+ const v=D.sess.slice(-30);if(v.length<2)return '<p class="sub">Finish at least two practice sets to see your learning curve.</p>';
+ const vals=v.map(x=>x.total?x.correct/x.total*100:0);const xs=vals.map((_,i)=>i);const L=a2Lin(xs,vals);
+ const res=vals.map((y,i)=>y-(L.m*i+L.b));const sd=a2Sd(res);
+ const W=640,H=230,pl=40,pr=16,pt=16,pb=30,pw=W-pl-pr,ph=H-pt-pb;
+ const X=i=>pl+(v.length===1?0:i/(v.length-1))*pw,Y=p=>pt+ph-Math.max(0,Math.min(100,p))/100*ph;
+ let g='';
+ [0,25,50,75,100].forEach(t=>{g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="currentColor" opacity=".1"/><text x="${pl-8}" y="${Y(t)+4}" text-anchor="end" font-size="10" fill="currentColor" opacity=".55">${t}%</text>`});
+ const band=xs.map(i=>[X(i),Y(Math.min(100,L.m*i+L.b+sd)),Y(Math.max(0,L.m*i+L.b-sd))]);
+ g+=`<path d="M${band.map(b=>b[0]+' '+b[1]).join(' L')} L${[...band].reverse().map(b=>b[0]+' '+b[2]).join(' L')} Z" fill="rgba(99,102,241,.12)"/>`;
+ g+=`<path d="${vals.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p).toFixed(1)).join(' ')}" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-linejoin="round"/>`;
+ g+=`<line x1="${X(0)}" x2="${X(xs.length-1)}" y1="${Y(L.b)}" y2="${Y(L.m*(xs.length-1)+L.b)}" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 5"/>`;
+ g+=vals.map((p,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(p).toFixed(1)}" r="4" fill="#fff" stroke="#6366f1" stroke-width="2"><title>Set ${i+1}: ${p.toFixed(0)}% (${v[i].correct} of ${v[i].total})</title></circle>`).join('');
+ g+=`<text x="${pl}" y="${H-8}" font-size="10" fill="currentColor" opacity=".55">Oldest set</text><text x="${W-pr}" y="${H-8}" text-anchor="end" font-size="10" fill="currentColor" opacity=".55">Latest set</text>`;
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;color:inherit" role="img" aria-label="Learning curve">${g}</svg><p class="tip-note">Purple band: typical spread of your results. Dashed line: your trend. Hover a point for its score.</p>`;
+}
+function a2Heatmap(D){
+ if(!D.started.length)return '<p class="sub">Answer questions at a level to fill the heatmap.</p>';
+ let h='<div class="hm"><div class="hh">Topic</div>'+[1,2,3,4,5].map(l=>`<div class="hh">L${l}</div>`).join('');
+ D.started.forEach(x=>{h+=`<div class="rn">${esc(x.t.name)}</div>`;for(let l=1;l<=5;l++){const c=D.cells[x.t.id][l];
+  if(!c){h+='<div class="na" title="No answers at this level">–</div>';continue}
+  const bg=a2Colour(c.acc);const ok=c.n>=3?'':' title="Few answers: treat with caution"';
+  h+=`<div style="background:${bg};color:#fff;opacity:${c.n>=3?1:.6}" title="${esc(x.t.name)} · Level ${l}: ${c.acc.toFixed(0)}% from ${c.n} answers, ${c.avg.toFixed(0)}s average"${ok}>${c.acc.toFixed(0)}%</div>`}});
+ return h+'</div><div class="hm-legend"><span>0%</span><i></i><span>100%</span><span style="margin-left:8px">Colour shows accuracy · dimmed cells have fewer than 3 answers</span></div>';
+}
+function a2Scatter(D){
+ const pts=D.started.map((x,i)=>({x,acc:x.acc,ratio:x.avg/x.target,q:anQuadrant(x.acc,x.avg,x.target)}));
+ if(!pts.length)return '<p class="sub">No data yet.</p>';
+ const W=640,H=340,pl=52,pr=20,pt=22,pb=46,pw=W-pl-pr,ph=H-pt-pb;
+ const maxR=Math.max(1.6,...pts.map(p=>p.ratio));
+ const X=a=>pl+a/100*pw,Y=r=>pt+ph-Math.min(r,maxR)/maxR*ph;
+ let g=`<rect x="${pl}" y="${pt}" width="${X(75)-pl}" height="${Y(1)-pt}" fill="rgba(244,63,94,.06)"/><rect x="${X(75)}" y="${pt}" width="${pl+pw-X(75)}" height="${Y(1)-pt}" fill="rgba(16,185,129,.08)"/><rect x="${pl}" y="${Y(1)}" width="${X(75)-pl}" height="${pt+ph-Y(1)}" fill="rgba(100,116,139,.06)"/><rect x="${X(75)}" y="${Y(1)}" width="${pl+pw-X(75)}" height="${pt+ph-Y(1)}" fill="rgba(245,158,11,.07)"/>`;
+ g+=`<text x="${pl+8}" y="${pt+16}" font-size="11" font-weight="700" fill="#e11d48">Quick, careless</text><text x="${pl+pw-8}" y="${pt+16}" text-anchor="end" font-size="11" font-weight="700" fill="#059669">Accurate & quick</text><text x="${pl+8}" y="${pt+ph-8}" font-size="11" font-weight="700" fill="#64748b">Slow & inaccurate</text><text x="${pl+pw-8}" y="${pt+ph-8}" text-anchor="end" font-size="11" font-weight="700" fill="#b45309">Accurate, slow</text>`;
+ [0,25,50,75,100].forEach(t=>{g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${pt}" y2="${pt+ph}" stroke="currentColor" opacity=".07"/><text x="${X(t)}" y="${pt+ph+16}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".6">${t}%</text>`});
+ g+=`<line x1="${pl}" x2="${pl+pw}" y1="${Y(1)}" y2="${Y(1)}" stroke="currentColor" stroke-dasharray="5 4" opacity=".4"/><text x="${pl-8}" y="${Y(1)+4}" text-anchor="end" font-size="10" fill="currentColor" opacity=".6">target</text>`;
+ for(let r=0;r<=maxR;r+=0.5){g+=`<text x="${pl-8}" y="${Y(r)+4}" text-anchor="end" font-size="10" fill="currentColor" opacity=".5">${r.toFixed(1)}×</text>`}
+ g+=`<text x="${pl+pw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">Accuracy (higher is better)</text><text x="14" y="${pt+ph/2}" transform="rotate(-90 14 ${pt+ph/2})" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">Time vs target (lower is faster)</text>`;
+ pts.forEach((p,i)=>{const r=Math.max(9,Math.min(22,6+Math.sqrt(p.x.n)*2.2));const col=AN_QCOL[p.q.k];
+  g+=`<g><title>${esc(p.x.t.name)}: ${p.acc.toFixed(0)}% accurate, ${p.x.avg.toFixed(0)}s average (target ${p.x.target}s), ${p.x.n} answers</title><circle cx="${X(p.acc).toFixed(1)}" cy="${Y(p.ratio).toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity=".85" stroke="#fff" stroke-width="2"/><text x="${X(p.acc).toFixed(1)}" y="${(Y(p.ratio)+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${i+1}</text></g>`});
+ const legend=pts.map((p,i)=>`<span><b style="color:${AN_QCOL[p.q.k]}">${i+1}</b> ${esc(p.x.t.name)}</span>`).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;color:inherit" role="img" aria-label="Speed and accuracy map">${g}</svg><div class="hm-legend" style="flex-direction:row;flex-wrap:wrap;gap:6px 12px">${legend}</div><p class="tip-note">Bubble size = number of answers. Hover a bubble for its exact figures.</p>`;
+}
+function a2TimeByLevel(D){
+ const rows=[];for(let l=1;l<=5;l++){let n=0,t=0;D.started.forEach(x=>{const c=D.cells[x.t.id][l];if(c){n+=c.n;t+=c.avg*c.n}});rows.push({l,n,avg:n?t/n:null,target:APG_TARGET[l-1]})}
+ const max=Math.max(60,...rows.map(r=>r.avg||0));
+ return rows.map(r=>`<div class="sec-row"><span>Level ${r.l} · ${APG_LEVELS[r.l-1][0]}</span><span class="bar"><i style="width:${r.avg?Math.round(r.avg/max*100):0}%;${r.avg&&r.avg>r.target?'background:linear-gradient(90deg,#f59e0b,#f97316)':''}"></i><em style="left:${Math.round(r.target/max*100)}%"></em></span><b>${r.avg?Math.round(r.avg)+'s':'–'}</b></div>`).join('')+`<p class="tip-note">Marker shows the target for each level. Bars past the marker are slower than target.</p>`;
+}
+function a2Sections(D){
+ const ex=axExam();const tot=Object.values(ex.w).reduce((a,b)=>a+b,0)||1;
+ return Object.keys(AX_SECNAME).map(k=>{const m=Math.round(axSecMastery(k));const w=ex.w[k]||0;const wp=Math.round(w/tot*100);
+  return `<div class="sec-row"><span>${esc(AX_SECNAME[k])}</span><span class="bar"><i style="width:${m}%"></i>${w?`<em style="left:${wp}%" title="Exam weight ${w}%"></em>`:''}</span><b>${m}%</b></div>`}).join('')+`<p class="tip-note">Bars show mastery. The dark marker shows how much ${esc(ex.n)} weighs that section.</p>`;
+}
+function a2Forecast(D){
+ const low=D.started.filter(x=>x.acc<80).sort((a,b)=>a.acc-b.acc).slice(0,5);
+ if(!low.length)return '<p class="sub">Every started topic is at or above 80%. Keep practising at higher levels.</p>';
+ const sess=D.sess.slice(-10);const slope=sess.length>1?a2Lin(sess.map((_,i)=>i),sess.map(x=>x.total?x.correct/x.total*100:0)).m:0;
+ return `<div class="fc">${low.map(x=>{const gap=80-x.acc;const per=Math.max(0.5,slope);const est=gap<=0?0:Math.ceil(gap/Math.max(1,per));return `<div><b>${esc(x.t.name)}</b><span>${x.acc.toFixed(0)}% now · ${est?'about '+est+' more sets to reach 80%':'at 80%'}</span></div>`}).join('')}</div><p class="tip-note">Estimate uses your overall practice trend. It is a guide, not a promise.</p>`;
+}
+function a2Insights(D){
+ const out=[];
+ const st=D.started;
+ if(!st.length)return '<p class="sub">Insights appear once you have answered questions.</p>';
+ const best=[...st].sort((a,b)=>b.acc-a.acc)[0],worst=[...st].sort((a,b)=>a.acc-b.acc)[0];
+ const fastest=[...st].sort((a,b)=>(a.avg/a.target)-(b.avg/b.target))[0],slowest=[...st].sort((a,b)=>(b.avg/b.target)-(a.avg/a.target))[0];
+ out.push(['🏆',`<b>Strongest topic</b>${esc(best.t.name)} at ${best.acc.toFixed(0)}% (95% range ${best.ci[0].toFixed(0)}–${best.ci[1].toFixed(0)}%).`]);
+ out.push(['🎯',`<b>Focus first</b>${esc(worst.t.name)} is your lowest at ${worst.acc.toFixed(0)}%. ${esc(anAdvice(anQuadrant(worst.acc,worst.avg,worst.target)))}`]);
+ out.push(['⚡',`<b>Quickest relative to target</b>${esc(fastest.t.name)}: ${(fastest.avg).toFixed(0)}s against a ${fastest.target}s target.`]);
+ if(slowest!==fastest)out.push(['🐢',`<b>Slowest relative to target</b>${esc(slowest.t.name)}: ${slowest.avg.toFixed(0)}s against ${slowest.target}s. Practise the method until it is automatic.`]);
+ if(st.length>=4){const r=a2Pearson(st.map(x=>x.avg),st.map(x=>x.acc));
+  out.push(['⚖️',r<-0.3?`<b>Speed costs accuracy</b>Across topics, slower answers tend to be more accurate, which suggests you rush when time is short.`:r>0.3?`<b>Speed and accuracy move together</b>Topics you answer faster are also more accurate, so your method is working.`:`<b>No clear speed–accuracy link</b>Your speed and accuracy vary independently. Work on each separately.`])}
+ const weakLv=[];st.forEach(x=>{for(let l=1;l<=5;l++){const c=D.cells[x.t.id][l];if(c&&c.n>=4&&c.acc<60)weakLv.push(`${x.t.name} at Level ${l}`)}});
+ if(weakLv.length)out.push(['🧭',`<b>Level gaps</b>Accuracy is below 60% at ${weakLv.slice(0,3).map(esc).join(', ')}. Repeat those levels before moving on.`]);
+ return '<div class="ins">'+out.map(o=>`<div><i>${o[0]}</i><span>${o[1]}</span></div>`).join('')+'</div>';
+}
+function apProgressHTML(){
+ const D=a2Data();
+ return `<div class="ap-back"><button type="button" class="sk-chip" data-a="apback">← Aptitude</button></div>
+ <section class="ap-hero"><div><small>ANALYTICS</small><h2>Your performance</h2><p>Accuracy, speed, progress and forecast, calculated from every answer you have given.</p></div></section>
+ <div class="a2" style="margin-top:14px">
+  ${a2Kpis(D)}
+  <div class="a2-card"><h4>Learning curve</h4><p class="sub">How your accuracy has changed across practice sets.</p>${a2Curve(D)}</div>
+  <div class="a2-grid2">
+   <div class="a2-card"><h4>Speed and accuracy map</h4><p class="sub">Every topic on one chart. Aim for the green area: accurate and on target.</p>${a2Scatter(D)}</div>
+   <div class="a2-card"><h4>Insights</h4><p class="sub">Generated from your own numbers.</p>${a2Insights(D)}</div>
+  </div>
+  <div class="a2-card"><h4>Mastery heatmap</h4><p class="sub">Accuracy by topic and level. Use it to see where you are strong and where you should step back.</p>${a2Heatmap(D)}</div>
+  <div class="a2-grid2">
+   <div class="a2-card"><h4>Time by level</h4><p class="sub">Average seconds per question at each level, against its target.</p>${a2TimeByLevel(D)}</div>
+   <div class="a2-card"><h4>Section coverage</h4><p class="sub">Your mastery in each section, compared with the weight of your exam.</p>${a2Sections(D)}</div>
+  </div>
+  <div class="a2-grid2">
+   <div class="a2-card"><h4>Readiness forecast</h4><p class="sub">How many more sets each weak topic needs to reach 80%.</p>${a2Forecast(D)}</div>
+   <div class="a2-card"><h4>Mock tests</h4><p class="sub">Full timed tests, most recent first.</p>${D.d.mocks.slice(-6).reverse().map(x=>`<div class="ap-row"><span>${new Date(x.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${x.score} of ${x.total}${x.secs?' · '+Math.round(x.secs/x.total)+'s per question':''}</span><b>${Math.round(x.score/x.total*100)}%</b></div>`).join('')||'<p class="sub">No mock tests yet.</p>'}</div>
+  </div>
+ </div>`;
+}
+
+/* ===== 2026-12-31.125 · Pace drill with a live pace bar; premium "why it works" and expert shortcuts on the core topics ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .pd-bar{position:relative;height:12px;border-radius:999px;background:var(--apLine);overflow:hidden;margin:6px 0 4px}
+ .pd-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--apGrad);transition:width .25s linear}
+ .pd-bar.over i{background:linear-gradient(90deg,#f59e0b,#f43f5e)}
+ .pd-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);font-variant-numeric:tabular-nums}
+ .pd-clock{font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+ .pd-pill{font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(16,185,129,.14);color:#047857}
+ .pd-pill.late{background:rgba(245,158,11,.16);color:#b45309}
+ .pr-why{display:grid;gap:12px;margin-bottom:12px}
+ .pr-card{padding:18px;border-radius:22px;background:var(--cd);border:1px solid var(--apLine);box-shadow:var(--apShadow)}
+ .pr-card h4{margin:0 0 8px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
+ .pr-card p{margin:0;font-size:14px;line-height:1.7}
+ .pr-card.trick{background:linear-gradient(140deg,rgba(99,102,241,.10),rgba(34,211,238,.05));border-color:rgba(99,102,241,.3)}
+ .pr-card ul{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.7}
+ .pr-card li{margin-bottom:4px}
+ `;
+ document.head.appendChild(st);
+})();
+/* ---------- Premium content: why it works, and expert shortcuts (checked against standard references) ---------- */
+const APT_PREMIUM={
+ percent:{why:'A percentage is a fraction with denominator 100, so each percentage is a multiplier: x% = x ÷ 100. Every percentage problem is therefore a multiplication problem in disguise.',rare:['Successive changes do not add: +20% then −20% gives 1.2 × 0.8 = 0.96, a net 4% fall, not zero.','For a net change of a% then b%: net = a + b + ab/100 (in percentage points, signs included).','A value that rises by p% needs a 100p/(100+p)% fall to return to the start: +25% needs −20%.']},
+ profit:{why:'Profit is measured on cost, but discount is measured on the marked price. The two bases are different, so most errors come from mixing them.',rare:['Marked price for a target profit p% after a discount d%: MP = CP × (100 + p) ÷ (100 − d).','Two items sold at the same price, one at +x% and one at −x%, make an overall loss of x²/100 %.','Dishonest weights: a shopkeeper who uses a 900 g weight for 1 kg sells at a 11.1% effective gain on that sale.']},
+ si:{why:'Simple interest grows in a straight line because it always uses the original principal. Total = P(1 + RT/100), so the amount is linear in time.',rare:['Time to double at R% simple interest: 100 ÷ R years (the interest must equal the principal).','For a rate given per month, convert it first: 1% per month = 12% per year.','Half the time gives half the interest: the interest is directly proportional to T, a fact that solves many questions in one step.']},
+ ci:{why:'Compound interest multiplies the principal by (1 + R/100) each period, so growth accelerates. The curve bends upward instead of staying straight.',rare:['Rule of 72: an investment at R% per year roughly doubles in 72 ÷ R years. At 12% that is about 6 years.','For two years, CI − SI = P(R/100)². At 10% on ₹1,000 the gap is ₹10.','Half-yearly compounding: use R/2 and 2T periods. The effective rate is higher than the stated rate.']},
+ ratio:{why:'A ratio is a comparison of parts, not of totals. The total is always the sum of the parts, so every share is a fraction of that sum.',rare:['Alligation for mixtures: ratio of quantities = (dearer − mean) : (mean − cheaper).','If A : B = 2 : 3 and B : C = 4 : 5, make the B terms match (12) to get A : B : C = 8 : 12 : 15.','A ratio of ages five years ago, and now, is solved by treating the change as a fixed difference.']},
+ speed:{why:'Speed, distance and time are linked by D = S × T. When the distance is fixed, speed and time are inversely proportional, which is why halving the speed doubles the time.',rare:['Equal distances at speeds a and b: average speed = 2ab ÷ (a + b). Equal times: average = (a + b) ÷ 2.','Relative speed when moving towards each other: add speeds; in the same direction: subtract.','A train crossing a pole covers its own length; crossing a platform covers train length + platform length.']},
+ timework:{why:'Work is a rate multiplied by time. Treat the whole job as 1, so each worker has a daily fraction, and fractions add.',rare:['If A is k times as efficient as B, A takes 1/k of B’s time. The time ratio is the inverse of the efficiency ratio.','Pipes: an inlet fills, an outlet empties. Net rate = (inlet rate) − (outlet rate).','Choosing a total work equal to the LCM of the days (for example 60 units) keeps every rate a whole number.']},
+ average:{why:'An average is a balance point. Every value above it pulls the average up, and every value below pulls it down, by the same amount in opposite directions.',rare:['If a new value x joins n values with average m, the new average is m + (x − m)/(n + 1).','Weighted average of two groups: the average lies closer to the larger group.','For an odd count of consecutive numbers, the average equals the middle number. Use it to skip the addition.']},
+ lcm:{why:'The LCM is the first point at which the cycles of two events coincide. The HCF is the largest piece both numbers share. Prime factors show both at once.',rare:['LCM of fractions = LCM of numerators ÷ HCF of denominators.','HCF × LCM = product of two numbers. Use it to find a missing number in one step.','Bells that ring every 12 and 18 minutes next ring together after LCM = 36 minutes.']},
+ series:{why:'Most series follow one of a few generating rules: constant difference, constant ratio, or a polynomial in the position. Finding the rule is the whole task.',rare:['If first differences are not constant but second differences are, the series is quadratic. Continue the second differences, then rebuild.','Test a rule against every given term before trusting it. One term is never enough evidence.','Alternating series: separate the odd and even positions; each sub-series often has a simple rule.']},
+ clock:{why:'The minute hand moves 6° per minute, the hour hand 0.5° per minute. Their relative speed is 5.5° per minute, which is why the angle changes steadily.',rare:['In 12 hours the hands coincide 11 times, and form a right angle 22 times.','Hands coincide every 720/11 minutes, about 65 min 27 s.','A clock that loses 3 minutes every hour is 3 ÷ 60 = 5% slow. After 12 hours it shows 36 minutes less than true time.']},
+ boats:{why:'The boat has its own speed, and the stream adds or removes speed. Downstream is b + s, upstream is b − s, and both use the same distance.',rare:['Round trip with equal distance: average speed = (b² − s²) ÷ b.','If downstream is d and upstream is u, the stream speed is (d − u) ÷ 2 and the boat speed is (d + u) ÷ 2.','A boat that drifts: time for a given distance is distance ÷ speed, so compare times rather than speeds.']}
+};
+(function(){
+ const base=apTopicHTML;
+ apTopicHTML=function(id){
+  const html=base.apply(this,arguments);
+  if((U.apTab||'learn')!=='learn')return html;
+  const pm=APT_PREMIUM[id];if(!pm)return html;
+  const card=`<div class="pr-why"><div class="pr-card"><h4>💡 Why it works</h4><p>${esc(pm.why)}</p></div><div class="pr-card trick"><h4>⚡ Expert shortcuts</h4><ul>${pm.rare.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
+  return html.replace('<div class="ap-card"><h3>What it is</h3>',card+'<div class="ap-card"><h3>What it is</h3>');
+ };
+})();
+/* ---------- Pace drill: timed questions with a live pace bar ---------- */
+H.apdrill=()=>{
+ U.apV='session';apStart(AP_TOPICS.map(t=>t.id),false);
+ const w=window._ap;w.qs=w.qs.slice(0,8);w.drill=true;w.pace=[];w.qt=Date.now();
+ w.target=APG_TARGET[apLv(w.qs[0].topic)-1]||30;
+ render();
+};
+(function(){
+ const base=apRenderSession;
+ apRenderSession=function(){
+  base.apply(this,arguments);
+  const w=window._ap,body=document.getElementById('ap-body');if(!w||!w.drill||!body||w.done)return;
+  if(!body.querySelector('.pd-bar')){
+   const head=`<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0 2px"><span class="pd-clock" id="pd-clock">0s</span><span class="pd-pill" id="pd-pill">On pace</span></div><div class="pd-bar" id="pd-bar"><i style="width:0%"></i></div><div class="pd-meta"><span>Target ${w.target}s</span><span>Question ${w.i+1} of ${w.qs.length}</span></div>`;
+   body.insertAdjacentHTML('afterbegin',head);
+  }
+  if(!w.pdTimer){w.pdTimer=setInterval(()=>{
+   const ww=window._ap;if(!ww||ww.done||!ww.drill){clearInterval(ww&&ww.pdTimer);return}
+   const el=(Date.now()-ww.qt)/1000,bar=document.getElementById('pd-bar'),clk=document.getElementById('pd-clock'),pill=document.getElementById('pd-pill');
+   if(clk)clk.textContent=el.toFixed(1)+'s';
+   const pct=Math.min(100,el/ww.target*100);
+   if(bar){bar.querySelector('i').style.width=pct+'%';bar.classList.toggle('over',el>ww.target)}
+   if(pill){pill.textContent=el>ww.target?'Behind pace':'On pace';pill.className='pd-pill'+(el>ww.target?' late':'')}
+  },200)}
+ };
+})();
+/* Drill: answer, then move straight on, and keep each time for the summary */
+(function(){
+ const base=H.apq;
+ H.apq=function(t){
+  const w=window._ap;
+  if(!w||!w.drill)return base.apply(this,arguments);
+  const el=Math.round((Date.now()-w.qt)/100)/10;
+  const before=w.log.length;
+  base.apply(this,arguments);
+  if(w.log.length>before){
+   w.pace.push({secs:el,ok:w.log[w.log.length-1].ok,target:w.target});
+   const k=w.log[w.log.length-1].ok;
+   setTimeout(()=>{const x=window._ap;if(x&&x.drill&&!x.done&&x.fb){H.apnext({})}},k?420:900);
+  }
+ };
+})();
+(function(){
+ const base=apRenderResult;
+ apRenderResult=function(){
+  base.apply(this,arguments);
+  const w=window._ap,body=document.getElementById('ap-body');if(!w||!w.drill||!body)return;
+  const p=w.pace||[];if(!p.length)return;
+  const avg=p.reduce((a,b)=>a+b.secs,0)/p.length,ok=p.filter(x=>x.ok).length;
+  const ahead=p.filter(x=>x.secs<=w.target).length;
+  body.insertAdjacentHTML('afterbegin',`<div class="ap-card" style="margin-bottom:12px"><h3>Pace summary</h3><div class="ap-row"><span>Average time</span><b>${avg.toFixed(1)}s (target ${w.target}s)</b></div><div class="ap-row"><span>Within target</span><b>${ahead} of ${p.length}</b></div><div class="ap-row"><span>Correct under pace</span><b>${p.filter(x=>x.ok&&x.secs<=w.target).length} of ${p.length}</b></div><p style="font-size:12px;color:var(--mu);margin:8px 0 0">${avg<=w.target&&ok/p.length>=0.8?'Excellent: accurate and on pace.':avg>w.target?'You are accurate but over time. Practise the quickest method until it is automatic.':'You are quick but careless. Slow down slightly and check the final step.'}</p></div>`);
+ };
+})();
+
+/* Pace drill button in the Aptitude tools */
+(function(){
+ const base=apHomeHTML;
+ apHomeHTML=function(){
+  const html=base.apply(this,arguments);
+  return html.replace('<button type="button" class="ax-tool" data-a="apdaily">','<button type="button" class="ax-tool" data-a="apdrill"><span>⏱️</span><b>Pace drill</b><small>8 timed questions · live pace</small></button><button type="button" class="ax-tool" data-a="apdaily">');
+ };
+})();
+
+/* ===== 2026-12-31.126 · Premium concepts: every topic and concept card now explains why it works, with expert shortcuts ===== */
+Object.assign(APT_PREMIUM,{
+ direction:{why:'Position is two numbers: east–west and north–south. Once every move is written as coordinates, a direction question becomes simple arithmetic instead of guesswork.',rare:['A right turn rotates your heading 90° clockwise: north → east → south → west.','Shortest way back to the start is the straight line, √(x² + y²), whatever path you walked.','Facing south, a left turn points you east. Left and right depend on the way you face, never on the compass alone.']},
+ coding:{why:'Letters are positions 1 to 26, and every shift is addition modulo 26. Mapping letters to numbers turns a cipher into arithmetic you can check.',rare:['Reverse coding: position p maps to 27 − p, so A↔Z and B↔Y.','To decode a shift of k, subtract k and wrap around past A.','Before computing, check whether the rule adds, subtracts, or reverses. Test the rule on the example given.']},
+ synonyms:{why:'Vocabulary questions reward precision. Words in one family share a core idea but differ in strength and tone, and the sentence decides which one fits.',rare:['Learn by root: bene (good) → benefit, benevolent, benign; mal (bad) → malice, malfunction.','Intensity ladder: warm < hot < scorching; dislike < hate < loathe.','Tone decides between close words: "frugal" is praise, "stingy" is criticism.']},
+ di:{why:'Tables and charts compress data. The skill is choosing the few numbers the question needs, then calculating once and checking the units.',rare:['Share = part ÷ total × 100. Change = (new − old) ÷ old × 100. Confusing them is the commonest error.','Estimate first: round to the nearest 5 or 10, and check your answer falls between the rounded bounds.','Read the base year and units before anything else. Mixed years or units cause most wrong answers.']},
+ blood:{why:'Family relations form a small graph: people are points, and each relation is a line that carries a gender. Drawing the graph turns a verbal puzzle into a path you can follow.',rare:['Father\'s brother and mother\'s brother are both uncles; father\'s sister is an aunt.','The brother of your wife is your brother-in-law. Your sibling\'s child is your nephew or niece.','"Son of my wife\'s father" → her father, then his son, which is her brother, so the answer is brother-in-law.']},
+ syllogism:{why:'A conclusion is valid only if it holds in every arrangement that satisfies the premises, not just the one you imagine. The diagram tests all of them.',rare:['"All A are B" and "some B are C" does not force "some A are C". Draw it to see why.','"Some A are B" and "all B are C" does give "some A are C".','Two negative premises ("no A are B", "no B are C") give no valid conclusion.']},
+ simp:{why:'BODMAS is a shared convention, so every reader gets one answer. Fast simplification uses the rules of arithmetic to rearrange without changing the result.',rare:['Factor before you multiply: 25 × 48 + 25 × 52 = 25 × 100 = 2500.','Difference of squares: 98² − 2² = 96 × 100 = 9600.','When a division is exact, do it first to keep numbers small: 144 ÷ 12 × 5 = 60.']},
+ approx:{why:'Approximation gives the right answer when the options are far apart. Exact calculation is only needed when two options are close together.',rare:['Round to a convenient base: 49 × 51 ≈ 50 × 50 = 2500 (exact 2499).','Percent shortcuts turn multiplication into division: 12.5% = 1/8, 33⅓% = 1/3, 16⅔% = 1/6.','Check the gap between options first. If they differ by about 1%, calculate more precisely.']},
+ antonyms:{why:'Opposites are a question of meaning and degree. The strongest opposites often come from a shared root or a prefix that reverses it.',rare:['Prefixes un-, in-, im-, il-, ir-, dis-, non- usually reverse meaning, but check the word actually exists with that sense.','Match degree: "hot" and "cold" are mild opposites; "scorching" and "freezing" are strong ones.','Test by substitution: put your candidate into the sentence; it should now mean the reverse.']},
+ grammar:{why:'Grammar rules are about agreement and time. Most errors come from failing to find the true subject, or the time the sentence refers to.',rare:['With "either…or" and "neither…nor", the verb agrees with the nearer subject: "Neither the boys nor the girl is ready."','Time words set the tense: "since" goes with the present perfect, "ago" with the simple past.','A phrase between subject and verb does not change agreement: "The bag of apples is heavy."']},
+ seating:{why:'Seating is a constraint problem. Fixed clues remove the most possibilities, so place them first and let the rest follow logically.',rare:['Fix the strongest clue first: ends, the middle seat, or a pair that must be adjacent.','A chain of "immediately left" clues forms one block; treat the block as a single unit.','In a row of five, a "not adjacent" pair can never sit in seats 1 and 2, nor 2 and 3, and so on.']},
+ rc:{why:'Passage questions test evidence. The correct option is the one the text supports directly. Wrong options are often true in the world but absent from the passage.',rare:['Read the question first, mark its keyword, then find that keyword in the passage in seconds.','"Partly true" options: check every claim in the option, not only the main idea.','Hedges such as "may", "often" and "some" show how strongly the author claims something. Choose options with the same strength.']},
+ dig:{why:'Graphs and caselets hide the calculation inside the question. Find the exact values it needs, then compute once.',rare:['A rise from 20% to 25% is +5 percentage points but +25% in relative terms. Read which one the question asks for.','For an average over some years, sum only the years named, not the whole span.','In a caselet, a table can show profit and loss side by side. The question wording selects the correct row.']}
+});
+const CC_PREM={
+ 'Fractions and percentages':{why:'A fraction and a percentage are two notations for one number. Memorising the common pairs turns many questions into instant recall.',rare:['1/7 ≈ 14.29%, and the digits 142857 repeat in every multiple of 1/7.','5/8 = 62.5%. To convert any fraction, multiply by 100 and simplify.','Use 1/9 ≈ 11.1% and 1/11 ≈ 9.1% to estimate tricky percentages quickly.']},
+ 'Squares, cubes and roots':{why:'Squares follow (n+1)² = n² + 2n + 1, which lets you walk from one square to the next by adding odd numbers.',rare:['The sum of the first n odd numbers is n²: 1 + 3 + 5 + 7 = 16 = 4².','A number ending in 5 squares to a number ending in 25: 35² = 1225.','Check a root by its last digit: squares end only in 0, 1, 4, 5, 6 or 9.']},
+ 'Divisibility rules':{why:'Each rule comes from place value. Because 10 leaves remainder 1 when divided by 9, and remainder −1 when divided by 11, digit sums and alternating sums test divisibility.',rare:['Divisible by 7: double the last digit, subtract it from the rest, and repeat until the number is small.','Divisible by 6 means divisible by both 2 and 3.','Divisible by 4: the last two digits must form a multiple of 4.']},
+ 'Linear equations':{why:'An equation is a balance. Isolating the unknown means applying each inverse operation in reverse order, to both sides.',rare:['Proportions: a/b = c/d means ad = bc. Cross-multiply to solve at once.','With two equations, substitution works best when one gives a variable directly.','Check your answer by substituting it back into the original equation.']},
+ 'Algebraic identities':{why:'Identities hold for every value, so you can rewrite an expression in a form that is easier to calculate with. Recognising them saves expansion work.',rare:['(a + b)² − (a − b)² = 4ab. For example 52 × 48 = 50² − 2² = 2496.','a² + b² = (a + b)² − 2ab, which finds the sum of squares from the sum and product.','a³ + b³ = (a + b)(a² − ab + b²). Spot the factor before expanding.']},
+ 'Probability':{why:'Probability counts favourable outcomes among equally likely ones. "At least one" is easiest as 1 minus the probability of none.',rare:['Two dice: 6 of the 36 outcomes sum to 7, so P = 1/6.','Independent events multiply: P(A and B) = P(A) × P(B).','For "at least one head in three tosses": 1 − (1/2)³ = 7/8.']},
+ 'Permutations and combinations':{why:'The multiplication principle drives both. Each stage multiplies the choices; order decides whether you divide afterwards.',rare:['Repeated letters: arrangements of MISSISSIPPI = 11! ÷ (4! 4! 2!).','Arranging n people in a circle gives (n − 1)! distinct arrangements.','Choosing a committee is a combination: order does not matter, so divide by the orderings.']},
+ 'Sets and Venn diagrams':{why:'Overlaps are counted twice when you add groups. Inclusion–exclusion subtracts the overlap once to correct the total.',rare:['Three sets: n(A∪B∪C) = n(A) + n(B) + n(C) − n(A∩B) − n(B∩C) − n(A∩C) + n(A∩B∩C).','Fill the centre first, then work outwards: each region is the group total minus what you have already placed.','Check that every region adds up to the stated total before answering.']},
+ 'Triangles and Pythagoras':{why:'In a right triangle the angle locks the side lengths together. The theorem measures that lock, so two sides give the third.',rare:['Triples: 3-4-5, 5-12-13, 8-15-17, 7-24-25, and any multiple of them.','Isosceles right triangle: sides 1 : 1 : √2. Triangle with angles 30-60-90: sides 1 : √3 : 2.','Triangle area with three sides: Heron\'s formula, √(s(s−a)(s−b)(s−c)), where s is the semi-perimeter.']},
+ 'Circles':{why:'π is the fixed ratio of circumference to diameter, so every circle formula comes from r and π.',rare:['Ring area: π(R² − r²) for outer radius R and inner radius r.','Chord length: 2√(r² − d²), where d is the distance from the centre to the chord.','Sector area is simply the fraction of the circle: (θ/360) × πr².']},
+ 'Pie charts':{why:'A pie chart shows each part as an angle, and the whole is 360°. Comparing angles is the reliable way to compare sectors.',rare:['The missing sector is 360° minus the other sectors added together.','Convert a percentage to degrees by multiplying by 3.6 (360 ÷ 100).','Compare sectors by angle, not by the size of the label or the visual impression.']}
+};
+
+Object.assign(CC_PREM,{
+ 'Weighted average and mean':{why:'An average of groups is a balance point weighted by group size. The mean always lies between the group averages, and closer to the larger group.',rare:['Two groups: the combined mean is (A·n₁ + B·n₂) ÷ (n₁ + n₂).','Alligation: n₁ : n₂ = (B − mean) : (mean − A). It finds mixture ratios in one step.','Adding one value above the mean raises the mean by (x − m) ÷ (n + 1).']},
+ 'Cube, cuboid and cylinder':{why:'Volume measures space inside a solid; surface area measures its outside. Melting or recasting keeps the volume fixed, while the shape and surface change.',rare:['Melted and recast: equal volumes, so n × (volume of one) = volume of the new shape.','A cube of side a has space diagonal a√3 and face diagonal a√2.','Cylinder: curved surface 2πrh; total surface 2πr(r + h).']},
+ 'Letter positions and coding':{why:'Letters are numbers 1 to 26. Every code is arithmetic on those numbers, so a cipher is solved by converting, calculating and converting back.',rare:['Letter at position p maps to 27 − p in a reverse code (A↔Z).','Sum of positions of a word is a quick check when two codes are compared.','Wrap-around: after Z comes A, so use mod 26 arithmetic.']},
+ 'Bar charts and percentage change':{why:'A bar is a value you can compare by height. Percentage change compares a new value with the original, and the original is always the base.',rare:['A fall from 80 to 60 is −25%, but a rise from 60 back to 80 is +33⅓%. The base changes the answer.','Percentage points versus percent: a share rising from 20% to 25% is +5 points, or +25%.','Compare bars of the same year, or the same company across years, and never mix the two.']},
+ 'Distance-time and speed-time graphs':{why:'On a distance–time graph the slope is the speed. On a speed–time graph the area under the line is the distance travelled.',rare:['Average speed over a journey = total distance ÷ total time, not the average of the speeds.','A flat line on a distance–time graph means the object is stationary.','Split an irregular speed–time area into triangles and rectangles, then add them.']},
+ 'Word roots and prefixes':{why:'Many English words are built from parts with fixed meanings. Knowing the parts lets you work out a word you have never seen.',rare:['bene (good), mal (bad), mis (wrongly), pre (before), post (after), dis/un/in (not).','Latin and Greek roots: vid/vis (see), aud (hear), port (carry), dict (say).','Use the parts to eliminate options, then check the chosen word fits the sentence.']},
+ 'Simplification and BODMAS':{why:'BODMAS is a shared convention, so every reader gets one answer. Fast simplification rearranges arithmetic legally without changing the result.',rare:['Factor first: 25 × 48 + 25 × 52 = 25 × 100 = 2500.','Difference of squares: 98² − 2² = 96 × 100 = 9600.','Do an exact division first to keep numbers small: 144 ÷ 12 × 5 = 60.']},
+ 'Approximation':{why:'Approximation is right when the options are far apart. Exact calculation is only needed when two options are close together.',rare:['Round to a convenient base: 49 × 51 ≈ 2500 (exact 2499).','12.5% = 1/8, 33⅓% = 1/3, 16⅔% = 1/6 turn percentages into quick division.','Check the option gaps first. If they differ by about 1%, calculate precisely.']},
+ 'Antonyms':{why:'Opposites are about meaning and degree. The strongest opposites share a root or use a prefix that reverses it.',rare:['Prefixes un-, in-, im-, il-, ir-, dis-, non- usually reverse meaning, but confirm the word exists in that sense.','Match the degree: "hot" and "cold" are mild opposites; "scorching" and "freezing" are strong.','Test by substitution: the sentence should mean the reverse with your candidate.']},
+ 'Grammar: subject-verb agreement':{why:'The verb must agree with the true subject, in number. Most errors come from following a nearby noun instead of the real subject.',rare:['"Either…or" and "neither…nor": the verb agrees with the nearer subject.','A phrase between subject and verb does not change agreement: "The bag of apples is heavy."','Time words set the tense: "since" goes with the present perfect, "ago" with the simple past.']},
+ 'Seating arrangements':{why:'Seating is a constraint problem. Fixed clues remove the most possibilities, so place them first and let the rest follow logically.',rare:['Fix the strongest clue first: ends, the middle seat, or a pair that must be adjacent.','A chain of "immediately left" clues forms one block; treat the block as a unit.','In a row of five, a "not adjacent" pair cannot sit in seats next to each other.']},
+ 'Reading comprehension strategy':{why:'Passage questions test evidence. The correct option is the one the text supports directly. Wrong options are often true in the world but absent from the passage.',rare:['Read the question first, mark its keyword, then find that keyword in the passage.','"Partly true" options: check every claim in the option, not only the main idea.','Hedges such as "may", "often" and "some" show how strongly the author claims something.']},
+ 'Line graphs and caselets':{why:'Graphs and caselets hide the calculation inside the question. Find the exact values it needs, then compute once.',rare:['A rise from 20% to 25% is +5 percentage points but +25% in relative terms. Read which one is asked.','For an average over some years, sum only the years named.','In a caselet, a table may show profit and loss side by side. The wording selects the row.']}
+});
+(function(){
+ const base=apConceptsHTML;
+ apConceptsHTML=function(){
+  let h=base.apply(this,arguments);
+  Object.keys(CC_PREM).forEach(title=>{
+   const pm=CC_PREM[title];const head=`<h3>${esc(title)}</h3>`;
+   const at=h.indexOf(head);if(at<0)return;
+   const end=h.indexOf('</article>',at);if(end<0)return;
+   const block=`<div class="pr-why" style="margin:6px 0 0"><div class="pr-card"><h4>💡 Why it works</h4><p>${esc(pm.why)}</p></div><div class="pr-card trick"><h4>⚡ Expert shortcuts</h4><ul>${pm.rare.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`;
+   h=h.slice(0,end)+block+h.slice(end);
+  });
+  return h;
+ };
+})();
+
+/* ===== 2026-12-31.127 · Worked examples under the expert shortcuts (every number verified) ===== */
+const APT_WORKED={
+ percent:{t:'A price of ₹800 rises by 25%, then falls by 20%',s:['After the rise: 800 × 1.25 = ₹1000','After the fall: 1000 × 0.80 = ₹800','The multipliers 1.25 × 0.80 = 1.00, so the net change is 0%']},
+ profit:{t:'Cost ₹400. Mark it up so that a 10% discount still leaves a 20% profit',s:['Marked price MP = CP × (100 + 20) ÷ (100 − 10)','MP = 400 × 120 ÷ 90 = ₹533.33','Check: selling at 90% of MP = 480 = 400 × 1.20']},
+ si:{t:'₹5000 at 8% simple interest for 3 years, then the time to double',s:['SI = 5000 × 8 × 3 ÷ 100 = ₹1200','Doubling needs SI equal to the principal, so T = 100 ÷ 8 = 12.5 years']},
+ ci:{t:'₹1000 at 10% for 2 years: find the gap between CI and SI',s:['SI = 1000 × 10 × 2 ÷ 100 = ₹200','CI: 1000 × 1.1 × 1.1 = ₹1210, so CI = ₹210','Gap = 210 − 200 = ₹10, which equals P(R/100)² = 1000 × 0.01']},
+ ratio:{t:'A mixture is made from ingredients costing ₹20 and ₹30 per kg, to sell at ₹25 per kg',s:['Alligation: quantities ratio = (dearer − mean) : (mean − cheaper)','= (30 − 25) : (25 − 20) = 5 : 5 = 1 : 1']},
+ speed:{t:'The same distance is covered at 30 km/h and 60 km/h. Find the average speed',s:['Equal distances, so use the harmonic mean: 2ab ÷ (a + b)','= 2 × 30 × 60 ÷ 90 = 40 km/h','Check: the simple average 45 is higher, as it must be']},
+ timework:{t:'A finishes a job in 10 days, B in 15 days. Find the days together',s:['Choose 30 units of work (the LCM of 10 and 15)','A does 3 units a day, B does 2, so together 5 units a day','30 ÷ 5 = 6 days']},
+ average:{t:'Four values average 50. A fifth value of 90 is added. Find the new average',s:['Sum before: 4 × 50 = 200. Sum after: 200 + 90 = 290','New average = 290 ÷ 5 = 58','Shortcut: 50 + (90 − 50) ÷ 5 = 58']},
+ lcm:{t:'Find the LCM of 12 and 18, using the HCF',s:['HCF(12, 18) = 6 (the largest common factor)','LCM = 12 × 18 ÷ 6 = 36','Check: 12 × 18 = 216 = 6 × 36']},
+ series:{t:'Find the next term of 2, 6, 12, 20, ?',s:['Differences: 4, 6, 8, so the next difference is 10','Next term = 20 + 10 = 30','Check the rule: each difference rises by 2']}
+};
+(function(){
+ const base=apTopicHTML;
+ apTopicHTML=function(id){
+  let html=base.apply(this,arguments);
+  const wk=APT_WORKED[id];if(!wk||(U.apTab||'learn')!=='learn')return html;
+  const card=`<div class="pr-card" style="margin-bottom:12px"><h4>🧪 Worked example</h4><p style="font-weight:700;margin-bottom:6px">${esc(wk.t)}</p><ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.7">${wk.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`;
+  return html.replace('<div class="ap-card"><h3>What it is</h3>',card+'<div class="ap-card"><h3>What it is</h3>');
+ };
+})();
+
+/* ===== 2026-12-31.128 · Worked examples for the remaining topics (every number verified) ===== */
+Object.assign(APT_WORKED,{
+ clock:{t:'Find the smaller angle between the hands at 4:20',s:['Hour hand: 30 × 4 + 0.5 × 20 = 130°','Minute hand: 6 × 20 = 120°','Difference: 130 − 120 = 10°, which is already under 180°']},
+ boats:{t:'A boat moves at 12 km/h in still water; the stream flows at 4 km/h. Time to cover 48 km each way',s:['Downstream speed = 12 + 4 = 16 km/h, so 48 ÷ 16 = 3 hours','Upstream speed = 12 − 4 = 8 km/h, so 48 ÷ 8 = 6 hours','Check: boat speed = (16 + 8) ÷ 2 = 12 km/h']},
+ direction:{t:'Walk 3 km north, then 4 km east, then 3 km south. How far from the start?',s:['North 3: position (0, 3)','East 4: position (4, 3)','South 3: position (4, 0)','Distance = √(4² + 0²) = 4 km, due east of the start']},
+ coding:{t:'In a code, each letter is shifted forward by 2. Decode FQI',s:['F − 2 → D','Q − 2 → O','I − 2 → G','So FQI decodes to DOG. Check: D + 2 → F, O + 2 → Q, G + 2 → I']},
+ synonyms:{t:'Choose the synonym of "candid" in the sentence: "She gave a candid answer."',s:['Candid means honest and open, saying what is true','Frank also means open and honest, so it fits the sentence','Check: "a frank answer" has the same meaning']},
+ di:{t:'Sales rose from 200 units to 250 units. Find the percentage change',s:['Change = 250 − 200 = 50','Base = the earlier value, 200','Percentage change = 50 ÷ 200 × 100 = 25%']},
+ blood:{t:'A is the sister of B. C is the mother of B. How is A related to C?',s:['A is female (a sister), and B is a sibling of A','C is the mother of B, so C is the mother of A too','A is C\'s daughter']},
+ syllogism:{t:'All cats are animals. All animals breathe. Conclusion: all cats breathe',s:['Draw the first circle: cats inside animals','Draw the second circle: animals inside breathing things','So cats lie inside breathing things, and the conclusion follows']},
+ simp:{t:'Simplify (12 + 8) × 3 − 15 ÷ 5',s:['Brackets: 12 + 8 = 20','Division: 15 ÷ 5 = 3','Multiplication: 20 × 3 = 60','Subtraction: 60 − 3 = 57']},
+ approx:{t:'Approximately what is 49 × 51?',s:['Round both numbers to 50: 50 × 50 = 2500','Exact value 49 × 51 = 2499 (the difference of squares: 50² − 1)','The error is 1 in 2499, about 0.04%, so 2500 is a safe estimate']},
+ antonyms:{t:'Choose the antonym of "generous" in "The generous host shared everything."',s:['Generous means willing to give freely','Its opposite is unwilling to give, which is stingy','Test: "the stingy host shared everything" reverses the meaning']},
+ grammar:{t:'Choose the correct verb: "Neither the boys nor the girl ___ ready."',s:['Neither…nor: the verb agrees with the nearer subject, "the girl"','"The girl" is singular, so use the singular verb "is"','Correct: "Neither the boys nor the girl is ready."']},
+ seating:{t:'Five people sit in a row. A is at one end, B sits immediately left of C, and C is in the middle',s:['Fix the middle: C is in seat 3','B is immediately left of C, so B is in seat 2','A is at an end, so A is in seat 1 (the other end is still free)','Row so far: A, B, C, _, _ (the remaining clues decide the last two)']},
+ rc:{t:'Passage: "Remote work changed where people do their jobs, but its effects on productivity are mixed." What is the main idea?',s:['Read the question first: it asks for the main idea','The passage says the effects are "mixed" and reports studies on both sides','Answer from that evidence: the effects are mixed, not uniformly good or bad']},
+ dig:{t:'Output rises from 80 units (2021) to 100 units (2022). Percentage change',s:['Change = 100 − 80 = 20 units','Base = the earlier year: 80 units','20 ÷ 80 × 100 = 25%']}
+});
+
+/* ===== 2026-12-31.129 · Interactive "Try it" figures: move a slider and the diagram and numbers change together ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .tryit{padding:18px;border-radius:24px;background:var(--cd);border:1px solid var(--apLine);box-shadow:var(--apShadow);margin-bottom:12px}
+ .tryit h4{margin:0 0 4px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+ .tryit .sub{margin:0 0 12px;font-size:12px;color:var(--mu);line-height:1.5}
+ .tryit svg{width:100%;height:auto;max-height:260px;color:inherit;display:block}
+ .tryit .ctrls{display:grid;gap:10px;margin:12px 0 10px}
+ .tryit label{display:grid;grid-template-columns:110px 1fr 58px;gap:10px;align-items:center;font-size:12.5px;font-weight:700;color:var(--mu)}
+ .tryit output{font-variant-numeric:tabular-nums;font-weight:800;color:var(--tx,inherit);text-align:right}
+ .tryit input[type=range]{width:100%;accent-color:#6366f1}
+ .tryit .res{padding:12px 14px;border-radius:16px;background:rgba(99,102,241,.08);font-size:14px;line-height:1.6;font-weight:650}
+ `;
+ document.head.appendChild(st);
+})();
+const IV_CFG={
+ percent:{ctrl:[['p','Percent',1,100,1,40,'%'],['n','Number',100,1000,10,200,'']],render:(v)=>{const p=v.p,N=v.n,ans=N*p/100;
+  let g='';for(let i=0;i<100;i++){const r=Math.floor(i/10),c=i%10;g+=`<rect x="${20+c*28}" y="${10+r*18}" width="24" height="14" rx="3" fill="${i<p?'#6366f1':'rgba(127,127,127,.15)'}"/>`}
+  return {svg:`<svg viewBox="0 0 300 200">${g}<text x="150" y="196" text-anchor="middle" font-size="13" fill="currentColor">Each square is 1%. ${p} shaded squares = ${p}%</text></svg>`,text:`${p}% of ${N} = ${N} × ${p} ÷ 100 = <b>${+ans.toFixed(2)}</b>`}}},
+ si:{ctrl:[['P','Principal ₹',1000,10000,500,5000,''],['R','Rate %',1,15,1,8,''],['T','Years',1,10,1,4,'']],render:(v)=>{const {P,R,T}=v;
+  const W=300,H=200,pl=40,pb=30,pt=12,pr=12;const yMax=P*(1+R*10/100*1.0)+1;const ymax=Math.max(P+P*R*Math.max(T,4)/100*1.4,P*Math.pow(1+R/100,Math.max(T,4))*1.1);
+  const X=t=>pl+t/Math.max(T,4)*(W-pl-pr),Y=a=>pt+(H-pt-pb)-a/ymax*(H-pt-pb);
+  let simple='',comp='';for(let t=0;t<=T;t++){simple+=(t?'L':'M')+X(t)+' '+Y(P+P*R*t/100)+' ';comp+=(t?'L':'M')+X(t)+' '+Y(P*Math.pow(1+R/100,t))+' '}
+  const si=P*R*T/100,amt=P*Math.pow(1+R/100,T),ci=amt-P;
+  return {svg:`<svg viewBox="0 0 ${W} ${H}"><line x1="${pl}" y1="${H-pb}" x2="${W-pr}" y2="${H-pb}" stroke="currentColor" opacity=".35"/><line x1="${pl}" y1="${pt}" x2="${pl}" y2="${H-pb}" stroke="currentColor" opacity=".35"/><path d="${simple}" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 4"/><path d="${comp}" fill="none" stroke="#f59e0b" stroke-width="3"/><text x="${W-pr}" y="${Y(amt)-6}" text-anchor="end" font-size="11" fill="#f59e0b" font-weight="700">Compound ₹${Math.round(amt)}</text><text x="${W-pr}" y="${Y(P+si)+14}" text-anchor="end" font-size="11" fill="#94a3b8" font-weight="700">Simple ₹${Math.round(P+si)}</text><text x="${pl}" y="${H-8}" font-size="10" fill="currentColor" opacity=".6">Year 0</text><text x="${W-pr}" y="${H-8}" text-anchor="end" font-size="10" fill="currentColor" opacity=".6">Year ${T}</text></svg>`,text:`At year ${T}: simple interest ₹${Math.round(si)}, compound interest ₹${Math.round(ci)}. Difference ₹${Math.round(ci-si)}.`}}},
+ ratio:{ctrl:[['a','Part A',1,9,1,3,''],['b','Part B',1,9,1,5,''],['T','Total',10,200,10,80,'']],render:(v)=>{const {a,b,T}=v;const tot=a+b,one=T/tot,A=one*a,B=one*b;
+  const wA=Math.round(a/tot*280),wB=280-wA;
+  return {svg:`<svg viewBox="0 0 300 130"><rect x="10" y="40" width="${wA}" height="50" rx="8" fill="#6366f1" opacity=".85"/><rect x="${10+wA}" y="40" width="${wB}" height="50" rx="8" fill="#22d3ee" opacity=".85"/><text x="${10+wA/2}" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">A: ${a} parts = ${+A.toFixed(1)}</text><text x="${10+wA+wB/2}" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">B: ${b} parts = ${+B.toFixed(1)}</text><text x="150" y="20" text-anchor="middle" font-size="13" fill="currentColor">Total ${T} = ${tot} equal parts, each worth ${+one.toFixed(2)}</text></svg>`,text:`One part = ${T} ÷ ${tot} = ${+one.toFixed(2)}. A gets ${a} × ${+one.toFixed(2)} = ${+A.toFixed(2)}, B gets ${+B.toFixed(2)}.`}}},
+ speed:{ctrl:[['S','Speed km/h',10,100,5,50,''],['T','Time h',1,8,1,3,'']],render:(v)=>{const {S,T}=v;const D=S*T;const W=300,H=200,pl=40,pb=30,pt=12,pr=14;const xm=8,ym=Math.max(100,S*8)*1.0;
+  const X=t=>pl+t/xm*(W-pl-pr),Y=d=>pt+(H-pt-pb)-d/ym*(H-pt-pb);
+  return {svg:`<svg viewBox="0 0 ${W} ${H}"><line x1="${pl}" y1="${H-pb}" x2="${W-pr}" y2="${H-pb}" stroke="currentColor" opacity=".35"/><line x1="${pl}" y1="${pt}" x2="${pl}" y2="${H-pb}" stroke="currentColor" opacity=".35"/><line x1="${pl}" y1="${Y(0)}" x2="${X(xm)}" y2="${Y(S*xm)}" stroke="#10b981" stroke-width="3" opacity=".5"/><line x1="${pl}" y1="${Y(0)}" x2="${X(T)}" y2="${Y(D)}" stroke="#10b981" stroke-width="3.5"/><circle cx="${X(T)}" cy="${Y(D)}" r="5" fill="#10b981"/><text x="${X(T)+8}" y="${Y(D)-8}" font-size="12" font-weight="700" fill="#10b981">${D} km</text><text x="${W-pr}" y="${H-8}" text-anchor="end" font-size="10" fill="currentColor" opacity=".6">Time (h)</text><text x="${pl}" y="${pt+8}" font-size="10" fill="currentColor" opacity=".6">Distance (km)</text></svg>`,text:`Distance = speed × time = ${S} × ${T} = <b>${D} km</b>. The steeper the line, the faster the speed.`}}},
+ clock:{ctrl:[['H','Hour',1,12,1,3,''],['M','Minute',0,55,5,30,'']],render:(v)=>{const {H,M}=v;const hd=30*H+0.5*M,md=6*M;let d=Math.abs(hd-md);if(d>180)d=360-d;
+  const cx=110,cy=95,r=78;const pt=(deg,len)=>[cx+len*Math.sin(deg*Math.PI/180),cy-len*Math.cos(deg*Math.PI/180)];
+  let ticks='';for(let k=0;k<12;k++){const [x1,y1]=pt(k*30,r-6),[x2,y2]=pt(k*30,r);ticks+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" opacity=".5"/>`}
+  const [hx,hy]=pt(hd,r*0.55),[mx,my]=pt(md,r*0.8);
+  return {svg:`<svg viewBox="0 0 320 190"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="currentColor" opacity=".35" stroke-width="2"/>${ticks}<line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="#6366f1" stroke-width="5" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${mx}" y2="${my}" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="currentColor"/><text x="230" y="70" font-size="13" font-weight="700" fill="#10b981">Angle ${d}°</text><text x="230" y="92" font-size="12" fill="#6366f1">Hour ${hd}°</text><text x="230" y="112" font-size="12" fill="#f59e0b">Minute ${md}°</text></svg>`,text:`Hour hand ${hd}°, minute hand ${md}°. Smaller angle = <b>${d}°</b>.`}}}
+};
+IV_CFG.ci=IV_CFG.si;
+function ivCard(id){
+ const cfg=IV_CFG[id];if(!cfg)return '';
+ const ctrls=cfg.ctrl.map(c=>`<label>${esc(c[1])}<input type="range" min="${c[2]}" max="${c[3]}" step="${c[4]}" value="${c[5]}" data-iv="${id}" data-k="${c[0]}"><output data-out="${c[0]}">${c[5]}${c[6]}</output></label>`).join('');
+ const v={};cfg.ctrl.forEach(c=>v[c[0]]=c[5]);
+ const out=cfg.render(v);
+ return `<div class="tryit" data-ivbox="${id}"><h4>🎛️ Try it: move the sliders</h4><p class="sub">The diagram and the numbers update together. Watch what changes and what stays the same.</p><div>${out.svg}</div><div class="ctrls">${ctrls}</div><div class="res">${out.text}</div></div>`;
+}
+document.addEventListener('input',e=>{
+ const el=e.target;if(!el.dataset||!el.dataset.iv)return;
+ const id=el.dataset.iv,box=el.closest('[data-ivbox]');if(!box)return;
+ const cfg=IV_CFG[id];const v={};
+ box.querySelectorAll('input[data-k]').forEach(inp=>{v[inp.dataset.k]=+inp.value;const o=box.querySelector(`output[data-out="${inp.dataset.k}"]`);if(o)o.textContent=inp.value+(cfg.ctrl.find(c=>c[0]===inp.dataset.k)[6]||'')});
+ const out=cfg.render(v);
+ box.querySelector('svg').outerHTML=out.svg;
+ box.querySelector('.res').innerHTML=out.text;
+});
+(function(){
+ const base=apTopicHTML;
+ apTopicHTML=function(id){
+  let html=base.apply(this,arguments);
+  if((U.apTab||'learn')!=='learn')return html;
+  const card=ivCard(id);if(!card)return html;
+  return html.replace('<div class="ap-card"><h3>What it is</h3>',card+'<div class="ap-card"><h3>What it is</h3>');
+ };
+})();
+
+/* ===== 2026-12-31.130 · More "Try it" figures: profit, time and work, averages, boats and streams ===== */
+Object.assign(IV_CFG,{
+ profit:{ctrl:[['CP','Cost ₹',100,2000,100,400,''],['p','Profit %',0,60,5,20,'%'],['d','Discount %',0,50,5,10,'%']],render:(v)=>{const {CP,p,d}=v;const MP=CP*(100+p)/(100-d),SP=MP*(100-d)/100,gain=SP-CP;
+  const hMax=Math.max(MP,CP)*1.15,H=200,base=190,bw=60;const hh=x=>Math.max(4,x/hMax*150);
+  return {svg:`<svg viewBox="0 0 300 220"><rect x="40" y="${base-hh(CP)}" width="${bw}" height="${hh(CP)}" rx="8" fill="#94a3b8" opacity=".6"/><rect x="120" y="${base-hh(MP)}" width="${bw}" height="${hh(MP)}" rx="8" fill="#6366f1" opacity=".75"/><rect x="200" y="${base-hh(SP)}" width="${bw}" height="${hh(SP)}" rx="8" fill="#10b981" opacity=".8"/><line x1="30" y1="${base}" x2="290" y2="${base}" stroke="currentColor" opacity=".35"/><text x="70" y="${base+16}" text-anchor="middle" font-size="11" fill="currentColor">Cost</text><text x="150" y="${base+16}" text-anchor="middle" font-size="11" fill="currentColor">Marked</text><text x="230" y="${base+16}" text-anchor="middle" font-size="11" fill="currentColor">Sold</text><text x="70" y="${base-hh(CP)-6}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${Math.round(CP)}</text><text x="150" y="${base-hh(MP)-6}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${MP.toFixed(0)}</text><text x="230" y="${base-hh(SP)-6}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${SP.toFixed(0)}</text></svg>`,text:`Marked price = ${CP} × ${100+p} ÷ ${100-d} = <b>₹${MP.toFixed(2)}</b>. Sold at ₹${SP.toFixed(2)}, profit <b>₹${gain.toFixed(2)}</b> (${((gain/CP)*100).toFixed(1)}% on cost).`}}},
+ timework:{ctrl:[['a','A takes (days)',1,30,1,10,''],['b','B takes (days)',1,30,1,15,'']],render:(v)=>{const {a,b}=v;const together=a*b/(a+b);const ra=1/a,rb=1/b,rt=ra+rb;
+  const W=300,H=180,bw=Math.round(ra/Math.max(ra,rb,rt)*200),bw2=Math.round(rb/Math.max(ra,rb,rt)*200),bw3=Math.round(rt/Math.max(ra,rb,rt)*200);
+  return {svg:`<svg viewBox="0 0 ${W} ${H}"><text x="10" y="34" font-size="12" fill="currentColor">A per day</text><rect x="90" y="20" width="${bw}" height="20" rx="6" fill="#6366f1"/><text x="10" y="74" font-size="12" fill="currentColor">B per day</text><rect x="90" y="60" width="${bw2}" height="20" rx="6" fill="#22d3ee"/><text x="10" y="114" font-size="12" fill="currentColor">Together</text><rect x="90" y="100" width="${bw3}" height="20" rx="6" fill="#10b981"/><text x="150" y="168" text-anchor="middle" font-size="12" fill="currentColor">Rates add: 1/${a} + 1/${b} = ${rt.toFixed(3)} of the job per day</text></svg>`,text:`Together: 1 ÷ (1/${a} + 1/${b}) = ${a}×${b} ÷ (${a}+${b}) = <b>${together.toFixed(2)} days</b>.`}}},
+ average:{ctrl:[['n','Number of values',2,10,1,4,''],['m','Current average',10,100,1,50,''],['x','New value',0,150,1,90,'']],render:(v)=>{const {n,m,x}=v;const nm=(n*m+x)/(n+1);const W=300,H=170,lo=0,hi=150;const X=a=>20+(a-lo)/(hi-lo)*(W-40);
+  return {svg:`<svg viewBox="0 0 ${W} ${H}"><line x1="20" y1="110" x2="${W-20}" y2="110" stroke="currentColor" opacity=".35"/><circle cx="${X(x)}" cy="110" r="7" fill="#f59e0b"/><text x="${X(x)}" y="98" text-anchor="middle" font-size="11" fill="#f59e0b" font-weight="700">new ${x}</text><line x1="${X(m)}" y1="60" x2="${X(m)}" y2="110" stroke="#94a3b8" stroke-dasharray="4 4"/><text x="${X(m)}" y="52" text-anchor="middle" font-size="11" fill="#94a3b8" font-weight="700">old avg ${m}</text><line x1="${X(nm)}" y1="30" x2="${X(nm)}" y2="110" stroke="#10b981" stroke-width="3"/><text x="${X(nm)}" y="22" text-anchor="middle" font-size="12" fill="#10b981" font-weight="800">new avg ${nm.toFixed(1)}</text><text x="150" y="150" text-anchor="middle" font-size="11" fill="currentColor">The new average moves ${Math.abs(nm-m).toFixed(1)} towards the new value</text></svg>`,text:`New average = (${n} × ${m} + ${x}) ÷ ${n+1} = <b>${nm.toFixed(2)}</b>. Shortcut: ${m} + (${x} − ${m}) ÷ ${n+1}.`}}},
+ boats:{ctrl:[['b','Boat speed km/h',9,20,1,12,''],['s','Stream km/h',1,8,1,4,''],['D','Distance km',12,120,12,48,'']],render:(v)=>{const {b,s,D}=v;const down=b+s,up=b-s;const W=300,H=170,sc=(W-60)/Math.max(down,1)*0.9;
+  return {svg:`<svg viewBox="0 0 ${W} ${H}"><defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" opacity=".6"/></marker></defs><path d="M10 88 Q150 70 290 88 T290 120" fill="none" stroke="#22d3ee" stroke-width="18" opacity=".18"/><line x1="30" y1="48" x2="${30+down*sc}" y2="48" stroke="#10b981" stroke-width="4" marker-end="url(#arr)"/><text x="30" y="36" font-size="12" font-weight="700" fill="#10b981">Downstream ${down} km/h</text><line x1="${30+up*sc}" y1="140" x2="30" y2="140" stroke="#f43f5e" stroke-width="4" marker-end="url(#arr)"/><text x="30" y="160" font-size="12" font-weight="700" fill="#f43f5e">Upstream ${up} km/h</text></svg>`,text:`Downstream: ${D} ÷ ${down} = <b>${(D/down).toFixed(2)} h</b>. Upstream: ${D} ÷ ${up} = <b>${(D/up).toFixed(2)} h</b>.`}}}
+});
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
