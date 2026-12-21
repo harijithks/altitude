@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.102';
+const APP_VER='2026-12-31.103';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -8031,7 +8031,7 @@ H.syncverify=async()=>{
  const f=CL.fb;
  try{
   const snap=await f.fs.getDoc(f.fs.doc(f.db,'users',CL.u.uid,'data','main'));
-  const cloudTs=snap.exists()?(snap.get('ts')||0):0;
+  const cloudTs=snap.exists()?((snap.data()||{}).ts||0):0;
   const localTs=S.ts||0;
   if(!snap.exists())return toast('No cloud copy yet. Use Sync now to create it.');
   if(cloudTs===localTs)return toast('Device and cloud match');
@@ -10082,17 +10082,169 @@ const SB_ICONS={
 };
 function sbFixIcons(){
  document.querySelectorAll('.sb .nv').forEach(b=>{
+  if(b.dataset.iconFix)return;
   const label=(b.textContent||'').trim();
   if(!b.querySelector('svg')&&SB_ICONS[label])b.insertAdjacentHTML('afterbegin',SB_ICONS[label]);
-  if(!b.querySelector('span:last-child')||b.querySelector('span:last-child').textContent.trim()!==label){
-   const txt=b.textContent.trim();if(txt&&!b.querySelector('span')){b.innerHTML=(b.querySelector('svg')?b.querySelector('svg').outerHTML:'')+'<span>'+esc(txt)+'</span>'}
-  }
+  b.dataset.iconFix='1';
  });
 }
 (function(){
  const base=render;
  render=function(){const r=base.apply(this,arguments);try{sbFixIcons()}catch(e){}return r};
 })();
+
+/* ===== 2026-12-31.103 · Aptitude redesign: study-and-practice hub, exam weighting, daily plan, review queue, mastery levels, coverage map ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .ax-hero{position:relative;display:grid;gap:16px;padding:24px;border-radius:30px;background:radial-gradient(120% 140% at 0% 0%,#312e81 0%,#0f172a 55%,#082f49 100%);color:#fff;overflow:hidden;box-shadow:0 30px 60px -34px rgba(2,6,23,.9)}
+ .ax-hero::before{content:"";position:absolute;inset:auto -60px -80px auto;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.35),rgba(34,211,238,0) 70%)}
+ .ax-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;position:relative}
+ .ax-kicker{font-size:10px;font-weight:850;letter-spacing:.22em;opacity:.7}
+ .ax-title{font-size:26px;font-weight:900;letter-spacing:-.02em;margin:4px 0 2px}
+ .ax-sub{font-size:13px;opacity:.8;line-height:1.5}
+ .ax-ready{position:relative;width:118px;height:118px;flex:none}
+ .ax-ready svg{width:100%;height:100%;transform:rotate(-90deg)}
+ .ax-ready .t{fill:none;stroke:rgba(255,255,255,.14);stroke-width:10}
+ .ax-ready .v{fill:none;stroke:url(#axG);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+ .ax-ready div{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:900;font-size:26px}
+ .ax-ready small{display:block;font-size:9px;letter-spacing:.16em;opacity:.7;font-weight:800;margin-top:-6px}
+ .ax-levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;position:relative}
+ .ax-levels div{background:rgba(255,255,255,.1);border-radius:16px;padding:10px 6px;text-align:center}
+ .ax-levels b{display:block;font-size:18px;font-weight:900}.ax-levels small{font-size:9.5px;letter-spacing:.08em;opacity:.8;font-weight:800}
+ .ax-exams{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+ .ax-exams::-webkit-scrollbar{display:none}
+ .ax-exam{flex:0 0 auto;border:1px solid var(--bd);background:var(--cd);border-radius:16px;padding:10px 14px;text-align:left;cursor:pointer;color:inherit;font:inherit;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+ .ax-exam b{display:block;font-size:13px;font-weight:850}.ax-exam small{font-size:11px;color:var(--mu)}
+ .ax-exam.on{border-color:#6366f1;background:linear-gradient(135deg,rgba(99,102,241,.16),rgba(34,211,238,.08));box-shadow:0 10px 22px -16px rgba(99,102,241,.8)}
+ .ax-exam:active{transform:scale(.96)}
+ .ax-card{padding:18px;border-radius:24px;background:var(--cd);border:1px solid var(--bd);display:grid;gap:12px}
+ .ax-plan{background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(6,182,212,.06));border-color:rgba(16,185,129,.35)}
+ .ax-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+ .ax-h b{font-size:16px;font-weight:850}.ax-h small{font-size:12px;color:var(--mu)}
+ .ax-chips{display:flex;gap:8px;flex-wrap:wrap}
+ .ax-chip{font-size:12px;font-weight:800;padding:7px 11px;border-radius:999px;background:rgba(127,127,127,.12)}
+ .ax-cta{border:0;border-radius:16px;padding:14px 18px;font-weight:850;font-size:14px;cursor:pointer;background:linear-gradient(135deg,#10b981,#06b6d4);color:#fff;box-shadow:0 14px 26px -14px rgba(16,185,129,.8);transition:transform .3s cubic-bezier(.34,1.56,.64,1);justify-self:start}
+ .ax-cta:active{transform:scale(.96)}
+ .ax-sec{display:grid;gap:12px}
+ .ax-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ @media(min-width:760px){.ax-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+ .ax-t{display:grid;gap:8px;padding:14px;border-radius:20px;border:1px solid var(--bd);background:var(--cd);text-align:left;cursor:pointer;color:inherit;font:inherit;transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+ .ax-t:hover{box-shadow:0 16px 28px -20px rgba(15,23,42,.5)}
+ .ax-t:active{transform:scale(.97)}
+ .ax-t b{font-size:14px;font-weight:850;line-height:1.25}
+ .ax-lv{justify-self:start;font-size:10px;font-weight:850;letter-spacing:.08em;padding:4px 8px;border-radius:999px;text-transform:uppercase}
+ .lv-new{background:rgba(127,127,127,.15);color:var(--mu)}
+ .lv-learn{background:rgba(244,63,94,.14);color:#e11d48}
+ .lv-strong{background:rgba(245,158,11,.16);color:#b45309}
+ .lv-master{background:rgba(16,185,129,.16);color:#047857}
+ .ax-bar{height:6px;border-radius:9px;background:rgba(127,127,127,.18);overflow:hidden}
+ .ax-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#6366f1,#22d3ee);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+ .ax-cov{display:grid;gap:6px}
+ .ax-cov div{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(127,127,127,.07);font-size:13px}
+ .ax-cov span:last-child{font-weight:850;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+ .ax-cov .in{color:#047857}.ax-cov .part{color:#b45309}.ax-cov .soon{color:var(--mu)}
+ .ax-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .ax-tool{padding:14px;border-radius:20px;border:1px solid var(--bd);background:var(--cd);text-align:left;cursor:pointer;color:inherit;font:inherit;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+ .ax-tool:active{transform:scale(.97)}
+ .ax-tool b{display:block;font-size:14px;font-weight:850}.ax-tool small{font-size:11px;color:var(--mu)}
+ .ax-tool span{font-size:22px;display:block;margin-bottom:6px}
+ `;
+ document.head.appendChild(st);
+ const d=document.createElement('div');d.innerHTML='<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="axG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a5b4fc"/></linearGradient></defs></svg>';document.body.appendChild(d.firstChild);
+})();
+/* ---------- Exams: approximate section weights (check the official notice for your exam) ---------- */
+const AX_EXAMS=[
+ {id:'ssc',n:'SSC CGL',w:{quant:25,reason:25,verbal:25,di:25}},
+ {id:'bank',n:'Banking (IBPS / SBI)',w:{quant:35,reason:35,verbal:30,di:0}},
+ {id:'rrb',n:'Railways (RRB NTPC)',w:{quant:30,reason:40,verbal:30,di:0}}
+];
+const AX_COVERAGE=[
+ ['Percentages, profit and loss, interest','in'],['Ratio, speed, time and work, averages','in'],['Number system (LCM, HCF, divisibility)','in'],
+ ['Number series and letter series','in'],['Coding, direction, clock, blood relations','in'],['Syllogisms and Venn logic','part'],
+ ['Table-based data interpretation','in'],['Pie and bar charts','part'],['Line, caselet and mixed DI','soon'],
+ ['Synonyms','in'],['Antonyms and one-word substitution','soon'],['Reading comprehension','soon'],['Grammar and error spotting','soon'],
+ ['Seating arrangement and puzzles','soon'],['Simplification and approximation','soon'],['Algebra and mensuration in depth','part']
+];
+const AX_SECNAME={quant:'Quantitative aptitude',reason:'Logical reasoning',verbal:'Verbal ability',di:'Data interpretation'};
+function axExam(){const d=apData();return AX_EXAMS.find(e=>e.id===d.exam)||AX_EXAMS[0]}
+function axLevel(id){
+ const t=apData().topics[id];const seen=t?t.seen:0;
+ if(!seen)return {k:'new',l:'Not started'};
+ const m=Math.round(t.correct/seen*100);
+ if(m>=85&&seen>=15)return {k:'master',l:'Mastered',m};
+ if(m>=70)return {k:'strong',l:'Strong',m};
+ return {k:'learn',l:'Learning',m};
+}
+function axSecMastery(sec){
+ const list=AP_TOPICS.filter(t=>t.sec===sec);
+ if(!list.length)return 0;
+ return list.reduce((a,t)=>{const lv=axLevel(t.id);return a+(lv.m||0)},0)/list.length;
+}
+function axReadiness(){
+ const ex=axExam(),tot=Object.values(ex.w).reduce((a,b)=>a+b,0)||1;
+ return Math.round(Object.keys(ex.w).reduce((a,k)=>a+axSecMastery(k)*ex.w[k],0)/tot);
+}
+function axDue(){
+ const d=apData(),cut=Date.now()-3*864e5;
+ return AP_TOPICS.filter(t=>{const x=d.topics[t.id];return x&&x.seen>0&&(x.last||0)<cut}).slice(0,4);
+}
+function axPlan(){
+ const ex=axExam();
+ const scored=AP_TOPICS.filter(t=>(ex.w[t.sec]||0)>0).map(t=>{const lv=axLevel(t.id);return {t,score:(lv.m==null?0:lv.m)+(lv.k==='new'?-5:0)+(ex.w[t.sec]/10)}});
+ return scored.sort((a,b)=>a.score-b.score).slice(0,4).map(x=>x.t.id);
+}
+/* Record when each topic was last practised, for the review queue */
+(function(){
+ const base=apRecordAnswer;
+ apRecordAnswer=function(topic){base.apply(this,arguments);const t=apData().topics[topic];if(t)t.last=Date.now()};
+})();
+H.axexam=t=>{apData().exam=t.dataset.id;save();render()};
+H.axplan=()=>{U.apV='session';apStart(axPlan(),false);render()};
+H.axtopic=t=>{U.apV='topic';U.apT=t.dataset.id;U.apTab='learn';window._ap=null;render()};
+H.axprogress=()=>{U.apV='progress';render()};
+H.axconcepts=()=>{U.apV='concepts';render()};
+H.axmock=()=>{U.apV='session';apStart(AP_TOPICS.map(t=>t.id),true);render()};
+/* ---------- The new Aptitude home page ---------- */
+apHomeHTML=function(){
+ const d=apData(),ex=axExam(),ready=axReadiness();
+ const lv={new:0,learn:0,strong:0,master:0};AP_TOPICS.forEach(t=>lv[axLevel(t.id).k]++);
+ const C=2*Math.PI*50,off=(C*(1-ready/100)).toFixed(1);
+ const exams=AX_EXAMS.map(e=>`<button type="button" class="ax-exam${e.id===ex.id?' on':''}" data-a="axexam" data-id="${e.id}"><b>${esc(e.n)}</b><small>Quant ${e.w.quant}% · Reason ${e.w.reason}%</small></button>`).join('');
+ const plan=axPlan().map(id=>apTopic(id)).filter(Boolean);
+ const due=axDue();
+ const sections=AP_SECTIONS.map(sec=>{
+  const list=AP_TOPICS.filter(t=>t.sec===sec.id);
+  const m=Math.round(axSecMastery(sec.id));
+  const w=ex.w[sec.id]||0;
+  const tiles=list.map(t=>{const l=axLevel(t.id);const seen=d.topics[t.id]?d.topics[t.id].seen:0;
+   return `<button type="button" class="ax-t" data-a="axtopic" data-id="${t.id}"><span class="ax-lv lv-${l.k}">${l.l}${l.m!=null?' · '+l.m+'%':''}</span><b>${esc(t.name)}</b><div class="ax-bar"><i style="width:${l.m||0}%"></i></div><small style="font-size:11px;color:var(--mu)">${seen} answered</small></button>`}).join('');
+  return `<div class="ax-card"><div class="ax-h"><div><b>${esc(sec.name)}</b><br><small>${w?'Weight in '+esc(ex.n)+': '+w+'%':'Not in '+esc(ex.n)}</small></div><b style="font-size:20px">${m}%</b></div><div class="ax-grid">${tiles}</div></div>`;
+ }).join('');
+ const cov=AX_COVERAGE.map(([n,s])=>`<div><span>${esc(n)}</span><span class="${s}">${s==='in'?'Included':s==='part'?'Partial':'Coming'}</span></div>`).join('');
+ return `
+ <section class="ax-hero">
+  <div class="ax-top"><div><div class="ax-kicker">APTITUDE · ${esc(ex.n).toUpperCase()}</div><div class="ax-title">Master every section</div><div class="ax-sub">Learn the method, practise with purpose, and test under exam conditions.</div></div>
+   <div class="ax-ready"><svg viewBox="0 0 120 120"><circle class="t" cx="60" cy="60" r="50"/><circle class="v" cx="60" cy="60" r="50" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off}"/></svg><div>${ready}%<small>READY</small></div></div></div>
+  <div class="ax-levels"><div><b>${lv.master}</b><small>MASTERED</small></div><div><b>${lv.strong}</b><small>STRONG</small></div><div><b>${lv.learn}</b><small>LEARNING</small></div><div><b>${lv.new}</b><small>NEW</small></div></div>
+ </section>
+ <div class="ax-exams" role="tablist" aria-label="Choose your exam">${exams}</div>
+ <section class="ax-card ax-plan"><div class="ax-h"><b>Today’s plan</b><small>10 questions · weakest areas first</small></div>
+  <div class="ax-chips">${plan.map(t=>`<span class="ax-chip">${esc(t.name)}</span>`).join('')}</div>
+  <button type="button" class="ax-cta" data-a="axplan">Start today’s plan</button></section>
+ ${due.length?`<section class="ax-card"><div class="ax-h"><b>Review due</b><small>Not practised for 3+ days</small></div><div class="ax-chips">${due.map(t=>`<button type="button" class="ax-chip" data-a="axtopic" data-id="${t.id}" style="cursor:pointer;border:0;color:inherit;font:inherit">↻ ${esc(t.name)}</button>`).join('')}</div></section>`:''}
+ <div class="ax-sec"><div class="ap-sec">Sections</div>${sections}</div>
+ <div class="ax-sec"><div class="ap-sec">Tools</div>
+  <div class="ax-tools">
+   <button type="button" class="ax-tool" data-a="axmock"><span>⏱️</span><b>Full mock test</b><small>25 mixed · 20 minutes</small></button>
+   <button type="button" class="ax-tool" data-a="axconcepts"><span>📐</span><b>Concepts and equations</b><small>Basics with figures</small></button>
+   <button type="button" class="ax-tool" data-a="apdaily"><span>🗓️</span><b>Daily challenge</b><small>5 questions · bonus XP</small></button>
+   <button type="button" class="ax-tool" data-a="axprogress"><span>📈</span><b>Progress and results</b><small>Trends and mock history</small></button>
+  </div></div>
+ ${apgHomeBlock()}
+ <div class="ax-sec"><div class="ap-sec">Exam coverage</div><div class="ax-card"><div class="ax-cov">${cov}</div><small style="color:var(--mu)">Coverage shows which exam parts this app teaches and practises. Items marked Coming are not yet built.</small></div></div>
+ `;
+};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
