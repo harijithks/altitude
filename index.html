@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.103';
+const APP_VER='2026-12-31.105';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -8994,7 +8994,7 @@ H.sktask=t=>{
 skMount=function(){
  const ic='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 13.7l-1.1 1.1a1.8 1.8 0 0 1-2.5 0l-.8-.8a1 1 0 0 0-1.4 0l-.8.8a1.8 1.8 0 0 1-2.5 0l-1.1-1.1a1.8 1.8 0 0 1 0-2.5l.8-.8a1 1 0 0 0 0-1.4l-.8-.8a1.8 1.8 0 0 1 0-2.5l1.1-1.1a1.8 1.8 0 0 1 2.5 0l.8.8a1 1 0 0 0 1.4 0l.8-.8a1.8 1.8 0 0 1 2.5 0l1.1 1.1a1.8 1.8 0 0 1 0 2.5l-.8.8a1 1 0 0 0 0 1.4l.8.8a1.8 1.8 0 0 1 0 2.5z"/></svg>';
  const sb=document.querySelectorAll('.sb .nv');
- if(sb.length&&!document.querySelector('.sb .nv[data-v="skills"]')){const b=document.createElement('button');b.className='nv';b.dataset.a='nav';b.dataset.v='skills';b.innerHTML=ic+'<span>Skills</span>';sb[sb.length-1].insertAdjacentElement('afterend',b)}
+ if(sb.length&&!document.querySelector('.sb .nv[data-v="skills"]')){const b=document.createElement('button');b.className='nv';b.dataset.a='nav';b.dataset.v='skills';b.innerHTML='<span style="width:20px;display:inline-flex;justify-content:center">'+ic.replace('width="22" height="22"','width="20" height="20"')+'</span><span>Skills</span>';sb[sb.length-1].insertAdjacentElement('afterend',b)}
  const bn=document.querySelector('nav.bn');
  if(bn&&!bn.querySelector('[data-v="skills"]')){const b=document.createElement('button');b.dataset.a='nav';b.dataset.v='skills';b.innerHTML=ic+'<span>Skills</span>';bn.appendChild(b)}
  document.querySelectorAll('[data-v="skills"]').forEach(b=>{b.classList.toggle('on',U.view==='skills');const sv=b.querySelector('svg');if(!sv)b.insertAdjacentHTML('afterbegin',ic)});
@@ -9879,6 +9879,7 @@ document.addEventListener('keydown',e=>{
    const b=wrap.querySelector('b');const t0=performance.now();
    const tick=now=>{const k=Math.min(1,(now-t0)/1100),e=1-Math.pow(1-k,3);b.textContent=Math.round(pct*e)+'%';if(k<1&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))requestAnimationFrame(tick);else b.textContent=pct+'%'};
    requestAnimationFrame(tick);
+   setTimeout(()=>{b.textContent=pct+'%'},1300);
   }
  };
 })();
@@ -10029,9 +10030,6 @@ apFinish=function(){
  .ai-st.on{background:rgba(16,185,129,.14);color:#059669}
  .ai-st.off{background:rgba(245,158,11,.14);color:#b45309}
  /* sidebar: one consistent icon + label layout */
- .sb .nv{display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px;text-align:left}
- .sb .nv svg{flex:none}
- .sb .nv span:last-child{text-align:left}
  `;
  document.head.appendChild(st);
 })();
@@ -10080,14 +10078,7 @@ const SB_ICONS={
  'Milestones':'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>',
  'Payments':'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12M6 9h12M9 4c4 0 6 2 6 5s-2 5-6 5l7 6"/></svg>'
 };
-function sbFixIcons(){
- document.querySelectorAll('.sb .nv').forEach(b=>{
-  if(b.dataset.iconFix)return;
-  const label=(b.textContent||'').trim();
-  if(!b.querySelector('svg')&&SB_ICONS[label])b.insertAdjacentHTML('afterbegin',SB_ICONS[label]);
-  b.dataset.iconFix='1';
- });
-}
+function sbFixIcons(){ /* sidebar markup is owned by the original renderer; nothing to add */ }
 (function(){
  const base=render;
  render=function(){const r=base.apply(this,arguments);try{sbFixIcons()}catch(e){}return r};
@@ -10245,6 +10236,87 @@ apHomeHTML=function(){
  <div class="ax-sec"><div class="ap-sec">Exam coverage</div><div class="ax-card"><div class="ax-cov">${cov}</div><small style="color:var(--mu)">Coverage shows which exam parts this app teaches and practises. Items marked Coming are not yet built.</small></div></div>
  `;
 };
+
+/* ===== 2026-12-31.104 · Aptitude UX fixes: confirm before leaving a set, stop timers when leaving, clear first-run guidance ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`.ax-first{display:grid;gap:6px;padding:16px 18px;border-radius:22px;border:1px dashed rgba(99,102,241,.5);background:rgba(99,102,241,.06)}.ax-first b{font-size:14px;font-weight:850}.ax-first small{font-size:12px;color:var(--mu);line-height:1.5}`;
+ document.head.appendChild(st);
+})();
+/* 1) Leaving an unfinished set asks first */
+(function(){
+ const back=H.apback;
+ H.apback=function(){
+  const w=window._ap;
+  if(w&&!w.done&&w.i>0&&w.i<w.qs.length){
+   return ask('Leave this set? Answers you have already given are saved, but this set will not be scored.',()=>{back()});
+  }
+  return back.apply(this,arguments);
+ };
+})();
+/* 2) Leaving Aptitude stops any timer and drops the unfinished session */
+(function(){
+ const base=render;
+ render=function(){
+  if(U.view!=='skills'&&window._ap&&!window._ap.done){clearInterval(window._apTick);window._ap=null}
+  return base.apply(this,arguments);
+ };
+})();
+/* 3) First-run guidance until the first answer */
+(function(){
+ const base=apHomeHTML;
+ apHomeHTML=function(){
+  const html=base.apply(this,arguments);
+  const answered=Object.values(apData().topics).reduce((a,t)=>a+t.seen,0);
+  if(answered>0)return html;
+  const hint=`<section class="ax-first"><b>Start here</b><small>Answer today’s plan first. Each answer shows the working, and your readiness score begins to move once you have answered questions in a topic.</small></section>`;
+  return html.replace('<div class="ax-sec"><div class="ap-sec">Sections</div>',hint+'<div class="ax-sec"><div class="ap-sec">Sections</div>');
+ };
+})();
+
+/* ===== 2026-12-31.105 · GATE added to exams; new "All skills" tab that lists every aptitude skill, not tied to an exam ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .ax-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:999px;background:var(--cd);border:1px solid var(--bd);margin-bottom:12px}
+ .ax-seg button{border:0;background:transparent;border-radius:999px;padding:11px 8px;font:inherit;font-weight:850;font-size:13px;color:var(--mu);cursor:pointer;transition:background .3s,color .3s}
+ .ax-seg button.on{background:linear-gradient(135deg,#6366f1,#22d3ee);color:#fff;box-shadow:0 10px 20px -12px rgba(99,102,241,.8)}
+ .ax-all-hero{display:grid;gap:8px;padding:22px;border-radius:28px;background:radial-gradient(120% 140% at 0% 0%,#1e1b4b 0%,#0f172a 60%,#0c4a6e 100%);color:#fff}
+ .ax-all-hero small{font-size:10px;font-weight:850;letter-spacing:.2em;opacity:.7}
+ .ax-all-hero h2{margin:0;font-size:24px;font-weight:900;letter-spacing:-.02em}
+ .ax-all-hero p{margin:0;font-size:13px;opacity:.85;line-height:1.5}
+ .ax-all-cta{border:0;border-radius:16px;padding:13px 16px;font-weight:850;font-size:13px;cursor:pointer;background:#fff;color:#0f172a;justify-self:start;margin-top:4px}
+ `;
+ document.head.appendChild(st);
+})();
+/* GATE: General Aptitude is a fixed share of the paper. Weights are approximate; check the GATE brochure for the current pattern. */
+AX_EXAMS.push({id:'gate',n:'GATE (General Aptitude)',w:{quant:40,reason:25,verbal:20,di:15}});
+H.axtab=t=>{U.axTab=t.dataset.id;render()};
+function axAllSkillsHTML(){
+ const d=apData();
+ const total=AP_TOPICS.length,started=AP_TOPICS.filter(t=>axLevel(t.id).k!=='new').length;
+ const overall=Math.round(AP_TOPICS.reduce((a,t)=>a+(axLevel(t.id).m||0),0)/total);
+ const weakest=[...AP_TOPICS].sort((a,b)=>(axLevel(a.id).m||0)-(axLevel(b.id).m||0)).slice(0,5).map(t=>t.id);
+ const sections=AP_SECTIONS.map(sec=>{
+  const list=AP_TOPICS.filter(t=>t.sec===sec.id);
+  const tiles=list.map(t=>{const l=axLevel(t.id),seen=d.topics[t.id]?d.topics[t.id].seen:0;
+   return `<button type="button" class="ax-t" data-a="axtopic" data-id="${t.id}"><span class="ax-lv lv-${l.k}">${l.l}${l.m!=null?' · '+l.m+'%':''}</span><b>${esc(t.name)}</b><div class="ax-bar"><i style="width:${l.m||0}%"></i></div><small style="font-size:11px;color:var(--mu)">${seen} answered</small></button>`}).join('');
+  const m=Math.round(axSecMastery(sec.id));
+  return `<div class="ax-card"><div class="ax-h"><div><b>${esc(sec.name)}</b><br><small>${list.length} skills</small></div><b style="font-size:20px">${m}%</b></div><div class="ax-grid">${tiles}</div></div>`;
+ }).join('');
+ return `<section class="ax-all-hero"><small>ALL APTITUDE SKILLS</small><h2>${started} of ${total} skills started</h2><p>Every skill, regardless of exam. Overall mastery ${overall}%. Build any skill you choose.</p>
+  <button type="button" class="ax-all-cta" data-a="axplanweak" data-ids="${weakest.join(',')}">Practise the 5 weakest skills</button></section>
+  <div class="ax-sec">${sections}</div>`;
+}
+H.axplanweak=t=>{const ids=(t.dataset.ids||'').split(',').filter(Boolean);U.apV='session';apStart(ids,false);render()};
+(function(){
+ const hub=apHomeHTML;
+ apHomeHTML=function(){
+  const seg=`<div class="ax-seg" role="tablist" aria-label="Choose view"><button type="button" class="${U.axTab==='all'?'':'on'}" data-a="axtab" data-id="exam">Exam plan</button><button type="button" class="${U.axTab==='all'?'on':''}" data-a="axtab" data-id="all">All skills</button></div>`;
+  if(U.axTab==='all')return seg+axAllSkillsHTML();
+  return seg+hub.apply(this,arguments);
+ };
+})();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
