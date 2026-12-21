@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.119';
+const APP_VER='2026-12-31.122';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -9136,7 +9136,8 @@ function apData(){
 }
 /* ---------- Helpers ---------- */
 const AP_R=(a)=>a[Math.floor(Math.random()*a.length)];
-const AP_RI=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+let APG_DIFF=1;
+const AP_RI=(lo,hi)=>{const h=lo+Math.round((hi-lo)*APG_DIFF);return lo+Math.floor(Math.random()*(h-lo+1))};
 const AP_SH=(a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function apOpts(correct,pool){
  const set=new Set([String(correct)]);let g=0;
@@ -11153,6 +11154,268 @@ H.gdbackup=()=>gdriveBackup(true);
    b.title='Google Drive: '+g.msg+'. Tap the cloud icon, then Back up to Drive.';
    b.setAttribute('aria-label','Google Drive: '+g.msg);
   }
+ };
+})();
+
+/* ===== 2026-12-31.120 · Levels per skill (Foundation to Mastery), harder numbers at higher levels, quick method on every answer ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .lv-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 14px}
+ .lv-step{border-radius:14px;border:1px solid var(--apLine);padding:9px 4px;text-align:center;font-size:11px;font-weight:700;background:var(--cd);color:var(--mu)}
+ .lv-step b{display:block;font-size:15px;font-weight:800;color:inherit;margin-bottom:2px}
+ .lv-step.done{border-color:rgba(16,185,129,.4);color:#047857}
+ .lv-step.on{border-color:var(--apA);color:var(--apA);box-shadow:0 8px 18px -12px rgba(99,102,241,.8)}
+ .lv-step.lock{opacity:.5}
+ .apq-fast{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:12px 14px;border-radius:16px;background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.3);font-size:13px;line-height:1.5;margin-top:10px}
+ .apq-fast span:first-child{font-size:16px}
+ .apq-fast b{font-weight:800}
+ `;
+ document.head.appendChild(st);
+})();
+const APG_LEVELS=[['Foundation',1],['Practice',1.5],['Application',2],['Exam',2.5],['Mastery',3]];
+function apLv(id){const d=apData();d.lv=d.lv||{};return (d.lv[id]&&d.lv[id].cur)||1}
+function apLvSet(id,cur,hist){const d=apData();d.lv=d.lv||{};d.lv[id]={cur,hist:hist||(d.lv[id]&&d.lv[id].hist)||[]}}
+/* every generator reads APG_DIFF, which rises with the level of its topic */
+AP_TOPICS.forEach(t=>{
+ if(t._lvWrapped)return;
+ const og=t.gen;
+ t.gen=function(){
+  const prev=APG_DIFF;
+  APG_DIFF=APG_LEVELS[apLv(t.id)-1][1];
+  try{return og.apply(this,arguments)}finally{APG_DIFF=prev}
+ };
+ t._lvWrapped=true;
+});
+/* Level progression: 8 recent answers at a level, 80% or better, unlocks the next level */
+(function(){
+ const base=H.apq;
+ H.apq=function(t){
+  const w=window._ap;const before=w&&w.log?w.log.length:0;
+  base.apply(this,arguments);
+  if(!w||w.log.length<=before)return;
+  const last=w.log[w.log.length-1];
+  const d=apData();const id=last.topic;const lv=apLv(id);
+  const rec=(d.lv&&d.lv[id]&&d.lv[id].hist)||[];
+  rec.push(last.ok?1:0);
+  const recent=rec.slice(-8);
+  if(recent.length===8&&recent.reduce((a,b)=>a+b,0)>=7&&lv<5){
+   apLvSet(id,lv+1,[]);
+   save();
+   toast(`Level up: ${apTopic(id).name} · ${APG_LEVELS[lv][0]} unlocked`);
+  }else{apLvSet(id,lv,rec.slice(-16));save()}
+ };
+})();
+/* Quick method shown with every answer */
+(function(){
+ const base=apShowFb;
+ apShowFb=function(){
+  base.apply(this,arguments);
+  const w=window._ap,q=w&&w.qs[w.i];const t=q&&apTopic(q.topic);const box=document.querySelector('#ap-fbx .ap-fb');
+  if(!t||!box||!t.fast)return;
+  const note=`<div class="apq-fast"><span>⚡</span><span><b>Quickest method:</b> ${esc(t.fast.t)}. ${esc((t.fast.steps||[])[0]||'')}</span></div>`;
+  const cta=box.querySelector('[data-a="apnext"]');
+  if(cta)cta.insertAdjacentHTML('beforebegin',note);
+ };
+})();
+/* Levels strip on the topic page */
+(function(){
+ const base=apTopicHTML;
+ apTopicHTML=function(id){
+  const html=base.apply(this,arguments);
+  const tab=U.apTab||'learn';
+  if(tab==='stats'||tab==='sets')return html;
+  const cur=apLv(id);const d=apData();const hist=(d.lv&&d.lv[id]&&d.lv[id].hist)||[];
+  const strip=`<div class="lv-strip" aria-label="Levels">${APG_LEVELS.map((l,i)=>{const n=i+1;const cls=n<cur?'done':n===cur?'on':'lock';
+   return `<div class="lv-step ${cls}"><b>${n}</b>${esc(l[0])}</div>`}).join('')}</div>`;
+  const next=cur<5?`<p class="aib-note" style="margin:-4px 2px 12px">Get 7 of your last 8 right at Level ${cur} to unlock Level ${cur+1}. Recent: ${hist.slice(-8).filter(x=>x).length}/8 correct at this level.</p>`:'<p class="aib-note" style="margin:-4px 2px 12px">You have reached the top level for this topic.</p>';
+  return html.replace('<div class="ap-tabs">',strip+next+'<div class="ap-tabs">');
+ };
+})();
+
+/* ===== 2026-12-31.121 · Google Drive: always backs up to the account that owns this Altitude login, silently ===== */
+function gdAccount(){
+ let saved='';try{saved=localStorage.getItem('alt_gdrive_email')||''}catch(e){}
+ return (CL.u&&CL.u.email)||saved||undefined;
+}
+gdriveToken=async function(interactive){
+ if(_gdTok&&Date.now()<_gdExp-60000)return _gdTok;
+ await gdriveLoad();
+ return new Promise((res,rej)=>{
+  const tc=google.accounts.oauth2.initTokenClient({
+   client_id:GDRIVE_CLIENT_ID,
+   scope:'https://www.googleapis.com/auth/drive.appdata',
+   callback:r=>{
+    if(r.error){rej(new Error(r.error));return}
+    _gdTok=r.access_token;_gdExp=Date.now()+(+r.expires_in||3600)*1000;
+    gdSetGranted(true);
+    const acc=gdAccount();if(acc)try{localStorage.setItem('alt_gdrive_email',acc)}catch(e){}
+    res(_gdTok);
+   },
+   error_callback:e=>rej(new Error(e.type||'access_denied'))
+  });
+  const prompt=interactive&&!gdGranted()?'consent':'';
+  tc.requestAccessToken({prompt,login_hint:gdAccount()});
+ });
+};
+gdriveBackup=async function(interactive){
+ if(!gdriveConfigured())return;
+ if(!interactive&&!gdGranted())return;
+ try{
+  const tok=await gdriveToken(!!interactive);
+  const body=JSON.stringify(S);const h={Authorization:'Bearer '+tok};
+  const q=encodeURIComponent("name='"+GDRIVE_FILE+"' and trashed=false");
+  const list=await (await fetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q='+q+'&fields=files(id)',{headers:h})).json();
+  const id=list.files&&list.files[0]&&list.files[0].id;
+  if(id){await fetch('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{...h,'Content-Type':'application/json'},body})}
+  else{
+   const boundary='alt'+Date.now();const meta=JSON.stringify({name:GDRIVE_FILE,parents:['appDataFolder']});
+   const multi='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+meta+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+boundary+'--';
+   await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{...h,'Content-Type':'multipart/related; boundary='+boundary},body:multi});
+  }
+  try{localStorage.setItem('alt_gdrive_last',String(Date.now()))}catch(e){}
+  gdState('ok','Google Drive is up to date');
+  if(interactive)toast('Connected. Backups to your Google Drive now run automatically.');
+ }catch(e){
+  const m=String(e&&e.message||e);
+  // Keep the connection: a failed silent attempt only marks the icon, it never removes the grant
+  if(/interaction|popup|access_denied|consent|login_required/i.test(m))gdState('reconnect','Browser session needs a one-time sign-in to Google. Tap the cloud icon once.');
+  else gdState('error','Google Drive backup failed: '+m);
+  if(interactive)toast('Google Drive: '+m);
+ }
+};
+/* Automatic: after sign-in, after each cloud save, and every 30 minutes while open */
+setInterval(()=>{if(CL.u&&gdriveConfigured()&&gdGranted())gdriveBackup(false)},30*60*1000);
+
+/* ===== 2026-12-31.122 · Speed and accuracy analytics; difficulty-aware AI questions generated in real time ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .an-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+ .an-kpis div{padding:14px 10px;border-radius:18px;background:var(--cd);border:1px solid var(--apLine);text-align:center;box-shadow:var(--apShadow)}
+ .an-kpis b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+ .an-kpis small{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--mu);text-transform:uppercase}
+ .an-row{display:grid;gap:8px;padding:14px 0;border-bottom:1px solid var(--apLine)}
+ .an-row:last-child{border-bottom:0}
+ .an-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+ .an-top b{font-size:14px;font-weight:700}
+ .an-q{font-size:11px;font-weight:800;letter-spacing:.06em;padding:4px 9px;border-radius:999px;white-space:nowrap}
+ .an-q.fast-acc{background:rgba(16,185,129,.14);color:#047857}
+ .an-q.slow-acc{background:rgba(245,158,11,.16);color:#b45309}
+ .an-q.fast-wrong{background:rgba(244,63,94,.12);color:#be123c}
+ .an-q.slow-wrong{background:rgba(127,127,127,.18);color:var(--mu)}
+ .an-q.none{background:rgba(127,127,127,.12);color:var(--mu)}
+ .an-bars{display:grid;gap:6px}
+ .an-bar{display:grid;grid-template-columns:70px 1fr 56px;gap:8px;align-items:center;font-size:11px;color:var(--mu)}
+ .an-bar .tr{height:8px;border-radius:999px;background:var(--apLine);overflow:hidden}
+ .an-bar .tr i{display:block;height:100%;border-radius:999px;background:var(--apGrad);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+ .an-bar .tr i.slow{background:linear-gradient(90deg,#f59e0b,#f97316)}
+ .an-bar b{font-weight:750;color:var(--tx,inherit);text-align:right;font-variant-numeric:tabular-nums}
+ .an-focus{display:grid;gap:8px}
+ .an-focus div{padding:12px 14px;border-radius:16px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);font-size:13px;line-height:1.5}
+ .an-focus b{font-weight:800}
+ .an-sub{font-size:12px;color:var(--mu);line-height:1.55;margin:0 2px 8px}
+ `;
+ document.head.appendChild(st);
+})();
+const APG_TARGET=[20,30,40,50,60];
+const AN_GOAL={L1:20,L2:30,L3:40,L4:50,L5:60};
+/* Record time per topic and level for every practice answer */
+(function(){
+ const base=H.apq;
+ H.apq=function(t){
+  const w=window._ap;
+  const pre=w&&!w.done&&(w.fb==null)?{topic:(w.qs[w.i]||{}).topic,secs:Math.max(1,Math.round((Date.now()-w.qt)/1000))}:null;
+  const before=w&&w.log?w.log.length:0;
+  base.apply(this,arguments);
+  if(pre&&w.log&&w.log.length>before&&pre.topic){
+   const d=apData();d.tl=d.tl||{};d.tl[pre.topic]=d.tl[pre.topic]||{};
+   const lv=apLv(pre.topic);const row=d.tl[pre.topic][lv]||{n:0,c:0,t:0};
+   row.n++;row.t+=pre.secs;row.c+=w.log[w.log.length-1].ok?1:0;
+   d.tl[pre.topic][lv]=row;save();
+  }
+ };
+})();
+function anTopicStats(id){
+ const d=apData(),x=d.topics[id];
+ if(!x||!x.seen)return null;
+ const acc=Math.round(x.correct/x.seen*100),avg=Math.round(x.time/x.seen);
+ return {acc,avg,n:x.seen};
+}
+function anQuadrant(acc,avg,target){
+ if(acc==null)return {k:'none',l:'Not started'};
+ const quick=avg<=target,good=acc>=75;
+ if(good&&quick)return {k:'fast-acc',l:'Accurate & quick'};
+ if(good)return {k:'slow-acc',l:'Accurate, slow'};
+ if(quick)return {k:'fast-wrong',l:'Quick, careless'};
+ return {k:'slow-wrong',l:'Slow & inaccurate'};
+}
+function anAdvice(q){
+ return ({'fast-acc':'Strong. Keep the method and raise the difficulty level.','slow-acc':'Accurate but slow. Practise the quickest method and time yourself.','fast-wrong':'You rush. Slow down, read every option, and check the final step.','slow-wrong':'Relearn the method on the Learn tab, then practise at the previous level.','none':'Start this topic to see your analysis.'})[q.k];
+}
+function apProgressHTML(){
+ const d=apData();
+ const topics=AP_TOPICS.map(t=>{const st=anTopicStats(t.id);return {t,st,q:anQuadrant(st&&st.acc,st&&st.avg,APG_TARGET[apLv(t.id)-1]||30),lv:apLv(t.id)}});
+ const answered=topics.reduce((a,x)=>a+(x.st?x.st.n:0),0);
+ const correct=AP_TOPICS.reduce((a,t)=>a+(d.topics[t.id]?d.topics[t.id].correct:0),0);
+ const time=AP_TOPICS.reduce((a,t)=>a+(d.topics[t.id]?d.topics[t.id].time:0),0);
+ const acc=answered?Math.round(correct/answered*100):0,avg=answered?Math.round(time/answered):0;
+ const started=topics.filter(x=>x.st);
+ const focus=[...started].sort((a,b)=>(a.st.acc+ (a.st.avg<=APG_TARGET[a.lv-1]?10:0))-(b.st.acc+(b.st.avg<=APG_TARGET[b.lv-1]?10:0))).slice(0,3);
+ const rows=topics.map(({t,st,q,lv})=>{
+  const target=APG_TARGET[lv-1];
+  const accW=st?st.acc:0,timeW=st?Math.min(100,Math.round(st.avg/(target*2)*100)):0;
+  return `<div class="an-row"><div class="an-top"><b>${esc(t.name)}</b><span class="an-q ${q.k}">${esc(q.l)}</span></div>
+   <div class="an-bars">
+    <div class="an-bar"><span>Accuracy</span><span class="tr"><i style="width:${accW}%"></i></span><b>${st?st.acc+'%':'–'}</b></div>
+    <div class="an-bar"><span>Avg time</span><span class="tr"><i class="${st&&st.avg>target?'slow':''}" style="width:${timeW}%"></i></span><b>${st?st.avg+'s':'–'}</b></div>
+   </div><small style="font-size:11px;color:var(--mu)">Level ${lv} · target ${target}s per question · ${esc(anAdvice(q))}</small></div>`;
+ }).join('');
+ const focusHTML=focus.length?focus.map(x=>`<div><b>${esc(x.t.name)}</b> · ${x.st.acc}% accuracy, ${x.st.avg}s average. ${esc(anAdvice(x.q))}</div>`).join(''):'<div>Answer a few questions in any topic to see where to focus.</div>';
+ const mocks=d.mocks.slice(-6).reverse().map(x=>`<div class="ap-row"><span>${new Date(x.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${x.score} of ${x.total} · ${x.secs?Math.round(x.secs/x.total)+'s per question':''}</span><b>${Math.round(x.score/x.total*100)}%</b></div>`).join('');
+ return `<div class="ap-back"><button type="button" class="sk-chip" data-a="apback">← Aptitude</button></div>
+  <section class="ap-hero"><div><small>ANALYTICS</small><h2>Accuracy and speed</h2><p>How well and how quickly you solve each topic, and where to focus next.</p></div></section>
+  <div class="an-kpis" style="margin-top:14px"><div><b>${answered}</b><small>Answered</small></div><div><b>${acc}%</b><small>Accuracy</small></div><div><b>${avg}s</b><small>Avg per question</small></div></div>
+  <div class="ap-sec">Where to focus</div><div class="an-focus">${focusHTML}</div>
+  <div class="ap-sec">Topic analysis</div><div class="ap-card"><p class="an-sub">Time target rises with the level: 20s at Foundation, up to 60s at Mastery. Quick means at or under target.</p>${rows}</div>
+  <div class="ap-sec">Mock tests</div><div class="ap-card">${mocks||'<p class="an-sub">No mock tests yet. Take one from the Aptitude home page.</p>'}</div>`;
+}
+
+/* ===== 2026-12-31.122b · Level-aware AI questions: generated in real time at Application, Exam and Mastery levels ===== */
+const APG_LEVEL_TEXT={1:'Foundation: single-step, clear numbers',2:'Practice: two steps, familiar numbers',3:'Application: multi-step, a realistic exam setting, numbers that need careful arithmetic',4:'Exam: competitive-exam standard (SSC CGL, IBPS, GATE), several steps, traps in the options',5:'Mastery: hardest exam-level problems, multi-step reasoning, the fastest correct method must still be shown'};
+async function apGenerate(topicId,count,level){
+ const t=apTopic(topicId);if(!t)return {added:0};
+ const lv=level||apLv(topicId);
+ const res=await apAi('generate',{topic:t.name,count:count||5,exam:axExam().n,level:lv,difficulty:APG_LEVEL_TEXT[lv]||APG_LEVEL_TEXT[1]});
+ const raw=Array.isArray(res.questions)?res.questions:[];
+ const good=raw.filter(bankValid).map(q=>({topic:topicId,lvl:lv,q:String(q.q),opts:q.options.map(String),a:q.answerIndex,steps:q.steps.map(String),ex:String(q.explanation||q.steps[q.steps.length-1]),ai:true,ts:Date.now()}));
+ const d=apData();d.bank=d.bank||{};d.bank[topicId]=[...(d.bank[topicId]||[]),...good].slice(-120);save();
+ return {added:good.length,rejected:raw.length-good.length};
+}
+/* Starting a session at a higher level: fetch fresh Gemini questions in the background, and mix them in when they arrive */
+(function(){
+ const base=H.apstart;
+ H.apstart=function(t){
+  const id=t.dataset.id,lv=apLv(id);
+  if(lv>=3){
+   const have=bankOf(id).filter(x=>x.lvl===lv).length;
+   if(have<8){apGenerate(id,5,lv).then(r=>{if(r.added)toast(`${r.added} new Gemini questions ready at this level`)}).catch(()=>{})}
+  }
+  return base.apply(this,arguments);
+ };
+})();
+(function(){
+ const base=apStart;
+ apStart=function(ids,isMock){
+  base.apply(this,arguments);
+  const w=window._ap;if(!w||isMock)return;
+  const id=ids[0];const lv=apLv(id);
+  if(lv<3||ids.length!==1)return;
+  const fresh=bankOf(id).filter(x=>x.lvl===lv);
+  if(!fresh.length)return;
+  const pick=AP_SH(fresh.slice()).slice(0,Math.min(w.qs.length,Math.max(3,Math.round(w.qs.length/2))));
+  w.qs=[...pick.map(x=>Object.assign({},x,{opts:[...x.opts]})),...w.qs.slice(pick.length)].slice(0,w.qs.length);
+  AP_SH(w.qs);
  };
 })();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
