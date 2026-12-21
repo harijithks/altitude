@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.122';
+const APP_VER='2026-12-31.123';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -11418,6 +11418,109 @@ async function apGenerate(topicId,count,level){
   AP_SH(w.qs);
  };
 })();
+
+/* ===== 2026-12-31.123 · Levels moved under Practise; richer tabs; analytics with real charts ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .ap-tabs{display:grid!important;grid-template-columns:repeat(4,1fr);gap:4px;padding:5px;border-radius:18px;margin:14px 0 18px}
+ .ap-tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;font-size:13px;font-weight:750;border-radius:14px;letter-spacing:-.005em}
+ .ap-tabs button .tic{font-size:15px;line-height:1}
+ .ap-tabs button.on{color:#fff}
+ @media (max-width:420px){.ap-tabs button{font-size:12px;gap:4px}.ap-tabs button .tic{font-size:13px}}
+ .an-charts{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px}
+ @media(min-width:700px){.an-charts{grid-template-columns:1fr 1fr}}
+ .an-card{padding:18px;border-radius:22px;background:var(--cd);border:1px solid var(--apLine);box-shadow:var(--apShadow)}
+ .an-card h4{margin:0 0 4px;font-size:14px;font-weight:800}
+ .an-card p.s{margin:0 0 12px;font-size:12px;color:var(--mu);line-height:1.5}
+ .an-legend{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:10px;font-size:11px;color:var(--mu)}
+ .an-legend span{display:inline-flex;align-items:center;gap:6px}
+ .an-legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+ .an-topics{display:grid;gap:8px}
+ .an-t{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--cd);border:1px solid var(--apLine)}
+ .an-t .n{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
+ .an-t b{font-size:14px;font-weight:700}
+ .an-t small{font-size:11px;color:var(--mu)}
+ .an-mini{height:6px;border-radius:999px;background:var(--apLine);overflow:hidden;margin-top:6px}
+ .an-mini i{display:block;height:100%;border-radius:999px;background:var(--apGrad)}
+ .an-q2{font-size:10px;font-weight:800;letter-spacing:.06em;padding:4px 8px;border-radius:999px;white-space:nowrap}
+ `;
+ document.head.appendChild(st);
+})();
+const AN_QCOL={'fast-acc':'#10b981','slow-acc':'#f59e0b','fast-wrong':'#f43f5e','slow-wrong':'#64748b','none':'#94a3b8'};
+const AN_ICON={learn:'📘',practice:'🎯',stats:'📊',sets:'🧠'};
+/* Tabs: icons, one clear selected state; levels sit under Practise */
+(function(){
+ const base=apTopicHTML;
+ apTopicHTML=function(id){
+  let html=base.apply(this,arguments);
+  const tab=U.apTab||'learn';
+  html=html.replace(/<div class="lv-strip"[\s\S]*?<\/p>/,'');
+  html=html.replace(/<div class="ap-tabs">([\s\S]*?)<\/div>/,(m,inner)=>{
+   const fixed=inner.replace(/data-t="(\w+)"([^>]*)>(Learn|Practice|Results|Questionnaire)<\/button>/g,(mm,t,rest,label)=>`data-t="${t}"${rest}><span class="tic">${AN_ICON[t]||'•'}</span>${label==='Results'?'Analytics':label}</button>`);
+   return `<div class="ap-tabs">${fixed}</div>`;
+  });
+  if(tab==='practice'){
+   const d=apData(),lv=apLv(id),cur=lv;
+   const steps=APG_LEVELS.map((l,i)=>{const n=i+1;const cls=n<cur?'done':n===cur?'on':'lock';return `<div class="lv-step ${cls}"><b>${n}</b>${esc(l[0])}</div>`}).join('');
+   const strip=`<div class="ap-card" style="margin-bottom:12px"><h3>Choose your level</h3><p class="aib-note" style="margin:4px 0 10px">Start at your current level. Finish 7 of the last 8 correctly to unlock the next.</p><div class="lv-strip">${steps}</div></div>`;
+   html=html.replace('<div class="ap-card"><h3>Practice set</h3>',strip+'<div class="ap-card"><h3>Practice set</h3>');
+  }
+  return html;
+ };
+})();
+/* Charts: an accuracy-against-speed map, a donut, and a session trend */
+function anScatter(rows){
+ const W=320,H=230,L=38,R=12,T=14,B=34;const pw=W-L-R,ph=H-T-B;
+ const x=a=>L+a/100*pw;
+ const maxT=Math.max(90,...rows.map(r=>r.ratio*100));
+ const y=v=>T+ph-Math.min(v,maxT)/maxT*ph;
+ const midX=x(75),midY=y(100);
+ let g=`<rect x="${L}" y="${T}" width="${midX-L}" height="${midY-T}" fill="rgba(244,63,94,.06)"/><rect x="${midX}" y="${T}" width="${L+pw-midX}" height="${midY-T}" fill="rgba(16,185,129,.07)"/><rect x="${L}" y="${midY}" width="${midX-L}" height="${T+ph-midY}" fill="rgba(100,116,139,.05)"/><rect x="${midX}" y="${midY}" width="${L+pw-midX}" height="${T+ph-midY}" fill="rgba(245,158,11,.06)"/>`;
+ g+=`<line x1="${L}" y1="${T+ph}" x2="${L+pw}" y2="${T+ph}" stroke="currentColor" opacity=".35"/><line x1="${L}" y1="${T}" x2="${L}" y2="${T+ph}" stroke="currentColor" opacity=".35"/><line x1="${midX}" y1="${T}" x2="${midX}" y2="${T+ph}" stroke="currentColor" stroke-dasharray="4 4" opacity=".35"/><line x1="${L}" y1="${midY}" x2="${L+pw}" y2="${midY}" stroke="currentColor" stroke-dasharray="4 4" opacity=".35"/>`;
+ g+=`<text x="${L+pw}" y="${H-6}" text-anchor="end" font-size="10" fill="currentColor" opacity=".7">Accuracy →</text><text x="${L}" y="${T-3}" font-size="10" fill="currentColor" opacity=".7">↑ Time per question</text><text x="${midX}" y="${T+ph+14}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".6">75%</text><text x="${L-4}" y="${midY+3}" text-anchor="end" font-size="9" fill="currentColor" opacity=".6">target</text>`;
+ rows.forEach((r,i)=>{g+=`<circle cx="${x(r.acc)}" cy="${y(r.ratio*100)}" r="10" fill="${AN_QCOL[r.q]}" opacity=".9"/><text x="${x(r.acc)}" y="${y(r.ratio*100)+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${i+1}</text>`});
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;color:inherit" role="img" aria-label="Accuracy against speed">${g}</svg>`;
+}
+function anDonut(pct){
+ const C=2*Math.PI*46;
+ return `<svg viewBox="0 0 120 120" style="width:140px;height:140px;transform:rotate(-90deg)"><circle cx="60" cy="60" r="46" fill="none" stroke="var(--apLine)" stroke-width="12"/><circle cx="60" cy="60" r="46" fill="none" stroke="url(#anG)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pct/100)).toFixed(1)}"/><defs><linearGradient id="anG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg>`;
+}
+function anTrend(vals){
+ if(vals.length<2)return '<p class="s">Finish at least two practice sets to see your trend.</p>';
+ const W=320,H=120,L=8,R=8,T=12,B=12;const pw=W-L-R,ph=H-T-B;
+ const pts=vals.map((v,i)=>[L+i*(pw/(vals.length-1)),T+ph-v/100*ph]);
+ const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+ const area=d+` L${pts[pts.length-1][0].toFixed(1)} ${T+ph} L${pts[0][0].toFixed(1)} ${T+ph} Z`;
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><defs><linearGradient id="anA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6366f1" stop-opacity=".35"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#anA)"/><path d="${d}" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-linejoin="round"/>${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="#6366f1"/>`).join('')}</svg>`;
+}
+function apProgressHTML(){
+ const d=apData();
+ const rows=AP_TOPICS.map(t=>{const st=anTopicStats(t.id);const lv=apLv(t.id);const target=APG_TARGET[lv-1];
+  const q=anQuadrant(st&&st.acc,st&&st.avg,target);return {t,st,lv,target,q,ratio:st?st.avg/target:0,acc:st?st.acc:0}});
+ const started=rows.filter(r=>r.st);
+ const answered=started.reduce((a,r)=>a+r.st.n,0);
+ const correct=started.reduce((a,r)=>a+(d.topics[r.t.id]?d.topics[r.t.id].correct:0),0);
+ const time=started.reduce((a,r)=>a+(d.topics[r.t.id]?d.topics[r.t.id].time:0),0);
+ const acc=answered?Math.round(correct/answered*100):0,avg=answered?Math.round(time/answered):0;
+ const quick=started.filter(r=>r.st.avg<=r.target).length;
+ const trend=(d.sessions||[]).slice(-12).map(x=>x.total?Math.round(x.correct/x.total*100):0);
+ const focus=[...started].sort((a,b)=>a.acc-b.acc||b.ratio-a.ratio).slice(0,3);
+ const legend=Object.entries({'fast-acc':'Accurate & quick','slow-acc':'Accurate, slow','fast-wrong':'Quick, careless','slow-wrong':'Slow & inaccurate'}).map(([k,l])=>`<span><i style="background:${AN_QCOL[k]}"></i>${l}</span>`).join('');
+ const list=started.length?started.map((r,i)=>`<div class="an-t"><span class="n" style="background:${AN_QCOL[r.q.k]}">${i+1}</span><div><b>${esc(r.t.name)}</b><small> · L${r.lv} · ${r.acc}% · ${r.st.avg}s (target ${r.target}s)</small><div class="an-mini"><i style="width:${r.acc}%"></i></div></div><span class="an-q2" style="background:${AN_QCOL[r.q.k]}22;color:${AN_QCOL[r.q.k]}">${esc(r.q.l)}</span></div>`).join(''):'<p class="s">Answer a few questions in any topic and the charts will fill in.</p>';
+ const focusHTML=focus.length?focus.map(x=>`<div class="an-focus-item" style="padding:12px 14px;border-radius:16px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);font-size:13px;line-height:1.5;margin-bottom:8px"><b>${esc(x.t.name)}</b> · ${x.acc}% accurate, ${x.st.avg}s average. ${esc(anAdvice(x.q))}</div>`).join(''):'';
+ return `<div class="ap-back"><button type="button" class="sk-chip" data-a="apback">← Aptitude</button></div>
+  <section class="ap-hero"><div><small>ANALYTICS</small><h2>Accuracy and speed</h2><p>How well and how quickly you solve each topic, and where to focus next.</p></div></section>
+  <div class="an-kpis" style="margin-top:14px"><div><b>${answered}</b><small>Answered</small></div><div><b>${acc}%</b><small>Accuracy</small></div><div><b>${avg}s</b><small>Avg time</small></div></div>
+  <div class="an-charts">
+   <div class="an-card"><h4>Accuracy and speed map</h4><p class="s">Each number is a topic. Right means more accurate. Up means slower than the target for its level.</p>${started.length?anScatter(started):'<p class="s">No data yet.</p>'}<div class="an-legend">${legend}</div></div>
+   <div class="an-card"><h4>Overall accuracy</h4><p class="s">${quick} of ${started.length} started topics are answered within target time.</p><div style="position:relative;width:140px;height:140px;margin:0 auto">${anDonut(acc)}<div style="position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:800">${acc}%</div></div></div>
+   <div class="an-card"><h4>Trend across practice sets</h4><p class="s">Accuracy of your last practice sets, oldest to newest.</p>${anTrend(trend)}</div>
+   <div class="an-card"><h4>Where to focus</h4>${focusHTML||'<p class="s">Nothing to focus on yet.</p>'}</div>
+  </div>
+  <div class="ap-sec">Topic analysis</div><div class="an-topics">${list}</div>
+  <div class="ap-sec">Mock tests</div><div class="ap-card">${d.mocks.slice(-6).reverse().map(x=>`<div class="ap-row"><span>${new Date(x.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${x.score} of ${x.total}${x.secs?' · '+Math.round(x.secs/x.total)+'s per question':''}</span><b>${Math.round(x.score/x.total*100)}%</b></div>`).join('')||'<p class="s">No mock tests yet.</p>'}</div>`;
+}
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
