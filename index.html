@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.108';
+const APP_VER='2026-12-31.109';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -5335,7 +5335,7 @@ function hbMount(){
  if(sbNav.length&&!document.querySelector('.sb .nv[data-v="habit"]')){const b=document.createElement('button');b.className='nv';b.dataset.a='nav';b.dataset.v='habit';b.innerHTML=HB_ICON+'<span>Habits</span>';sbNav[sbNav.length-1].insertAdjacentElement('afterend',b)}
  const bn=document.querySelector('nav.bn');
  if(bn&&!bn.querySelector('[data-v="habit"]')){const b=document.createElement('button');b.dataset.a='nav';b.dataset.v='habit';b.innerHTML=HB_ICON+'<span>Habits</span>';bn.appendChild(b)}
- document.querySelectorAll('[data-v="habit"]').forEach(b=>b.classList.toggle('on',U.view==='habit'));
+ document.querySelectorAll('button[data-v="habit"]').forEach(b=>b.classList.toggle('on',U.view==='habit'));
  const act=document.querySelector('nav.bn button.on');if(act&&act.scrollIntoView){const bn=act.parentElement;if(bn&&bn.scrollWidth>bn.clientWidth){bn.scrollLeft=Math.max(0,act.offsetLeft-bn.clientWidth/2+act.offsetWidth/2)}}
  if(U.view!=='habit')return;
  const h1=document.querySelector('.tp h1');if(h1)h1.textContent='Habits';
@@ -8661,10 +8661,10 @@ H.skfin=()=>{const w=window._skg;const sk=skData().sel;if(w&&w.G.kind==='trace'&
 })();
 function skMount(){
  const sb=document.querySelectorAll('.sb .nv');
- if(sb.length&&!document.querySelector('.sb .nv[data-v="skills"]')){const b=document.createElement('button');b.className='nv';b.dataset.a='nav';b.dataset.v='skills';b.innerHTML='<span style="font-size:18px;line-height:1">🎨</span><span>Skills</span>';sb[sb.length-1].insertAdjacentElement('afterend',b)}
+ if(sb.length&&!document.querySelector('.sb .nvbutton[data-v="skills"]')){const b=document.createElement('button');b.className='nv';b.dataset.a='nav';b.dataset.v='skills';b.innerHTML='<span style="font-size:18px;line-height:1">🎨</span><span>Skills</span>';sb[sb.length-1].insertAdjacentElement('afterend',b)}
  const bn=document.querySelector('nav.bn');
- if(bn&&!bn.querySelector('[data-v="skills"]')){const b=document.createElement('button');b.dataset.a='nav';b.dataset.v='skills';b.innerHTML='<span style="font-size:18px;line-height:1">🎨</span><span>Skills</span>';bn.appendChild(b)}
- document.querySelectorAll('[data-v="skills"]').forEach(b=>b.classList.toggle('on',U.view==='skills'));
+ if(bn&&!bn.querySelector('button[data-v="skills"]')){const b=document.createElement('button');b.dataset.a='nav';b.dataset.v='skills';b.innerHTML='<span style="font-size:18px;line-height:1">🎨</span><span>Skills</span>';bn.appendChild(b)}
+ document.querySelectorAll('button[data-v="skills"]').forEach(b=>b.classList.toggle('on',U.view==='skills'));
  if(U.view!=='skills')return;
  const h1=document.querySelector('.tp h1');if(h1)h1.textContent='Skills';
  const w=document.querySelector('.wrap');if(w)w.innerHTML=skillsV();
@@ -8686,9 +8686,9 @@ function skMount(){
  render=function(){
   const r=b.apply(this,arguments);
   if(U.view==='skills'){
-   const on=document.querySelector('nav.bn [data-v="skills"]');
+   const on=document.querySelector('nav.bn button[data-v="skills"]');
    if(on&&!on._kept){on._kept=1;on.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}
-  }else{const x=document.querySelector('nav.bn [data-v="skills"]');if(x)x._kept=0}
+  }else{const x=document.querySelector('nav.bn button[data-v="skills"]');if(x)x._kept=0}
   return r;
  };
 })();
@@ -8994,11 +8994,11 @@ H.sktask=t=>{
 skMount=function(){
  const ic='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 13.7l-1.1 1.1a1.8 1.8 0 0 1-2.5 0l-.8-.8a1 1 0 0 0-1.4 0l-.8.8a1.8 1.8 0 0 1-2.5 0l-1.1-1.1a1.8 1.8 0 0 1 0-2.5l.8-.8a1 1 0 0 0 0-1.4l-.8-.8a1.8 1.8 0 0 1 0-2.5l1.1-1.1a1.8 1.8 0 0 1 2.5 0l.8.8a1 1 0 0 0 1.4 0l.8-.8a1.8 1.8 0 0 1 2.5 0l1.1 1.1a1.8 1.8 0 0 1 0 2.5l-.8.8a1 1 0 0 0 0 1.4l.8.8a1.8 1.8 0 0 1 0 2.5z"/></svg>';
  const sb=document.querySelectorAll('.sb .nv');
- if(sb.length&&!document.querySelector('.sb .nv[data-v="skills"]')){const b=document.createElement('button');b.className='nv';b.dataset.a='nav';b.dataset.v='skills';b.innerHTML='<span style="width:20px;display:inline-flex;justify-content:center">'+ic.replace('width="22" height="22"','width="20" height="20"')+'</span><span>Skills</span>';sb[sb.length-1].insertAdjacentElement('afterend',b)}
+ if(sb.length&&!document.querySelector('.sb .nvbutton[data-v="skills"]')){const b=document.createElement('button');b.className='nv';b.dataset.a='nav';b.dataset.v='skills';b.innerHTML='<span style="width:20px;display:inline-flex;justify-content:center">'+ic.replace('width="22" height="22"','width="20" height="20"')+'</span><span>Skills</span>';sb[sb.length-1].insertAdjacentElement('afterend',b)}
  const bn=document.querySelector('nav.bn');
- if(bn&&!bn.querySelector('[data-v="skills"]')){const b=document.createElement('button');b.dataset.a='nav';b.dataset.v='skills';b.innerHTML=ic+'<span>Skills</span>';bn.appendChild(b)}
- document.querySelectorAll('[data-v="skills"]').forEach(b=>{b.classList.toggle('on',U.view==='skills');const sv=b.querySelector('svg');if(!sv)b.insertAdjacentHTML('afterbegin',ic)});
- document.querySelectorAll('[data-v="skills"] span[style]').forEach(x=>x.remove());
+ if(bn&&!bn.querySelector('button[data-v="skills"]')){const b=document.createElement('button');b.dataset.a='nav';b.dataset.v='skills';b.innerHTML=ic+'<span>Skills</span>';bn.appendChild(b)}
+ document.querySelectorAll('button[data-v="skills"]').forEach(b=>{b.classList.toggle('on',U.view==='skills');const sv=b.querySelector('svg');if(!sv)b.insertAdjacentHTML('afterbegin',ic)});
+ document.querySelectorAll('button[data-v="skills"] span[style]').forEach(x=>x.remove());
  if(U.view!=='skills')return;
  const h1=document.querySelector('.tp h1');if(h1)h1.textContent='Skills';
  const w=document.querySelector('.wrap');if(w)w.innerHTML=skillsV();
@@ -10467,6 +10467,30 @@ function skHomeV2(){
   const d=skData();
   if(!d.sel&&!(U.apV==='concepts'))return skHomeV2();
   return base.apply(this,arguments);
+ };
+})();
+
+/* ===== 2026-12-31.109 · Focus on Aptitude: Drawing hidden (code kept for later), the tab opens Aptitude directly ===== */
+(function(){
+ const dr=SK_CAT.find(c=>c.id==='drawing');if(dr)dr.ready=false;
+ const base=skillsV;
+ skillsV=function(){
+  const d=skData();
+  if(d.sel!=='aptitude'){d.sel='aptitude';U.apV=null}
+  return base.apply(this,arguments);
+ };
+ const mk=skMount;
+ skMount=function(){
+  mk.apply(this,arguments);
+  const h1=document.querySelector('.tp h1');if(h1&&U.view==='skills')h1.textContent='Aptitude';
+  document.querySelectorAll('button[data-v="skills"]').forEach(b=>{
+   const lab=b.querySelector('.nvl')||b.querySelectorAll('span')[b.querySelectorAll('span').length-1];
+   if(lab&&lab.textContent.trim()!=='Aptitude'){
+    const ic=(window.__sbIc&&window.__sbIc['Skills'])||SB_FALLBACK['Skills'];
+    b.innerHTML=`<span class="nvi">${ic}</span><span class="nvl">Aptitude</span>`;
+    b.dataset.sbDone='1';
+   }
+  });
  };
 })();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
