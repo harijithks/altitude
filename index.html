@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.116';
+const APP_VER='2026-12-31.119';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -10736,7 +10736,7 @@ AX_COVERAGE.forEach(row=>{if(row[0]==='Reading comprehension')row[1]='part'});
  .ap-hero small,.ax-kicker,.ax-all-hero small{font-size:10px;font-weight:800;letter-spacing:.18em;opacity:.8;text-transform:uppercase}
  /* ---- Segmented control (one style for all tabs) ---- */
  .ap-tabs,.ax-seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--cd);border:1px solid var(--apLine);margin:14px 0 18px;box-shadow:var(--apShadow)}
- .ap-tabs button,.ax-seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 8px;font:inherit;font-size:13px;font-weight:700;color:var(--mu);cursor:pointer;transition:background .25s,color .25s}
+ .ap-tabs button,.ax-seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 4px;font:inherit;font-size:12px;white-space:nowrap;font-weight:700;color:var(--mu);cursor:pointer;transition:background .25s,color .25s}
  .ap-tabs button.on,.ax-seg button.on{background:var(--apGrad);color:#fff;box-shadow:0 6px 16px -8px rgba(99,102,241,.7)}
  /* ---- Section headings ---- */
  .ap-sec,.ax-sec>.ap-sec{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);margin:22px 2px 10px;display:flex;align-items:center;gap:10px}
@@ -10977,6 +10977,184 @@ H.syncverify=async()=>{
   setHealth('err',m);return say(m);
  }
 };
+
+/* ===== 2026-12-31.117 · Visual learning: a clear diagram for every topic and concept ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .vl-fig{display:grid;gap:8px;justify-items:center}
+ .vl-fig svg{width:100%;max-width:420px;height:auto;color:inherit}
+ .vl-cap{font-size:13px;line-height:1.5;color:var(--mu);text-align:center;max-width:420px}
+ .vl-cap b{color:inherit;font-weight:750}
+ .vl-wrap{padding:16px;border-radius:var(--apR,22px);background:var(--cd);border:1px solid var(--apLine,rgba(127,127,127,.18));margin-bottom:12px;box-shadow:var(--apShadow,none)}
+ `;
+ document.head.appendChild(st);
+})();
+const VL={
+ percent:['<rect x="20" y="40" width="280" height="36" rx="8" fill="none" stroke="currentColor" stroke-opacity=".35"/>'+Array.from({length:10},(_,i)=>`<rect x="${20+i*28}" y="40" width="28" height="36" fill="${i<4?'#6366f1':'transparent'}" opacity="${i<4?.9:1}"/>`).join('')+'<text x="160" y="100" text-anchor="middle" font-size="14" fill="currentColor">Each block = 10%. Shaded = 35% (3 blocks + half a block)</text>','Percentage means "out of 100". Each block here is 10 out of 100.'],
+ profit:['<rect x="30" y="50" width="130" height="50" rx="8" fill="#94a3b8" opacity=".5"/><text x="95" y="80" text-anchor="middle" font-size="13" fill="currentColor">Cost price</text><rect x="160" y="50" width="130" height="50" rx="8" fill="#10b981" opacity=".6"/><text x="225" y="80" text-anchor="middle" font-size="13" fill="currentColor">Profit</text><text x="160" y="130" text-anchor="middle" font-size="14" fill="currentColor">Selling price = Cost price + Profit</text>','Profit is always measured against the cost price (the grey block).'],
+ si:['<line x1="40" y1="130" x2="290" y2="130" stroke="currentColor" opacity=".4"/><line x1="40" y1="130" x2="40" y2="20" stroke="currentColor" opacity=".4"/><line x1="40" y1="110" x2="280" y2="60" stroke="#6366f1" stroke-width="3"/><text x="160" y="150" text-anchor="middle" font-size="13" fill="currentColor">Time (years)</text><text x="12" y="20" font-size="12" fill="currentColor">₹</text><text x="200" y="52" font-size="13" fill="#6366f1">Straight line: same interest every year</text>','Simple interest adds the same amount each year, because it is only charged on the original principal.'],
+ ci:['<line x1="40" y1="130" x2="290" y2="130" stroke="currentColor" opacity=".4"/><line x1="40" y1="130" x2="40" y2="20" stroke="currentColor" opacity=".4"/><line x1="40" y1="110" x2="280" y2="70" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M40 110 Q170 110 280 35" fill="none" stroke="#f59e0b" stroke-width="3"/><text x="180" y="30" font-size="13" fill="#f59e0b">Compound: curve grows faster</text><text x="180" y="88" font-size="12" fill="#94a3b8">Simple: straight line</text><text x="160" y="150" text-anchor="middle" font-size="13" fill="currentColor">Time (years)</text>','Compound interest earns interest on interest, so the curve bends upward.'],
+ ratio:['<rect x="30" y="60" width="90" height="46" fill="#6366f1" opacity=".8"/><rect x="120" y="60" width="150" height="46" fill="#22d3ee" opacity=".8"/><text x="75" y="88" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">3 parts</text><text x="195" y="88" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">5 parts</text><text x="160" y="36" text-anchor="middle" font-size="14" fill="currentColor">Total = 8 equal parts (ratio 3 : 5)</text>','Split the total into equal parts: the ratio tells you how many parts each person gets.'],
+ speed:['<line x1="40" y1="130" x2="290" y2="130" stroke="currentColor" opacity=".4"/><line x1="40" y1="130" x2="40" y2="20" stroke="currentColor" opacity=".4"/><line x1="40" y1="130" x2="260" y2="36" stroke="#10b981" stroke-width="3"/><text x="170" y="60" font-size="13" fill="#10b981">Steeper line = faster</text><text x="160" y="150" text-anchor="middle" font-size="13" fill="currentColor">Time</text><text x="10" y="20" font-size="12" fill="currentColor">Distance</text>','On a distance–time graph, the slope of the line is the speed.'],
+ timework:['<rect x="30" y="30" width="260" height="26" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><rect x="30" y="30" width="130" height="26" rx="6" fill="#6366f1" opacity=".85"/><text x="36" y="48" font-size="12" fill="#fff">A does 1/10 each day</text><rect x="30" y="74" width="260" height="26" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><rect x="30" y="74" width="173" height="26" rx="6" fill="#22d3ee" opacity=".85"/><text x="36" y="92" font-size="12" fill="#fff">B does 1/15 each day</text><text x="160" y="140" text-anchor="middle" font-size="13" fill="currentColor">Work rates add: 1/10 + 1/15 = 1/6 of the job per day</text>','Each person does a fraction of the job each day. Add the fractions, then take the reciprocal to get the days.'],
+ average:['<line x1="30" y1="80" x2="290" y2="80" stroke="currentColor" opacity=".4"/>'+[40,50,60,70,80].map((v,i)=>`<circle cx="${50+i*55}" cy="80" r="7" fill="#6366f1"/><text x="${50+i*55}" y="105" text-anchor="middle" font-size="12" fill="currentColor">${v}</text>`).join('')+'<line x1="160" y1="50" x2="160" y2="110" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5 4"/><text x="160" y="40" text-anchor="middle" font-size="13" fill="#f59e0b">Average = 60</text>','The average is the balance point: the sum of all values divided by how many values there are.'],
+ lcm:['<text x="160" y="28" text-anchor="middle" font-size="14" fill="currentColor">Factor trees</text><text x="80" y="60" text-anchor="middle" font-size="14" fill="currentColor">12</text><line x1="80" y1="66" x2="60" y2="88" stroke="currentColor" opacity=".4"/><line x1="80" y1="66" x2="100" y2="88" stroke="currentColor" opacity=".4"/><text x="60" y="104" text-anchor="middle" font-size="14" fill="#6366f1">2 × 2 × 3</text><text x="240" y="60" text-anchor="middle" font-size="14" fill="currentColor">18</text><line x1="240" y1="66" x2="220" y2="88" stroke="currentColor" opacity=".4"/><line x1="240" y1="66" x2="260" y2="88" stroke="currentColor" opacity=".4"/><text x="220" y="104" text-anchor="middle" font-size="14" fill="#22d3ee">2 × 3 × 3</text><text x="160" y="140" text-anchor="middle" font-size="14" fill="currentColor">LCM takes the highest power of each prime: 2² × 3² = 36</text>','Break each number into primes, then compare the two lists.'],
+ series:['<g font-size="14" fill="currentColor"><rect x="14" y="50" width="52" height="34" rx="8" fill="none" stroke="currentColor" stroke-opacity=".4"/><text x="40" y="72" text-anchor="middle">5</text><rect x="92" y="50" width="52" height="34" rx="8" fill="none" stroke="currentColor" stroke-opacity=".4"/><text x="118" y="72" text-anchor="middle">8</text><rect x="170" y="50" width="52" height="34" rx="8" fill="none" stroke="currentColor" stroke-opacity=".4"/><text x="196" y="72" text-anchor="middle">11</text><rect x="248" y="50" width="52" height="34" rx="8" fill="#6366f1" opacity=".2" stroke="#6366f1"/><text x="274" y="72" text-anchor="middle">?</text></g><text x="66" y="44" text-anchor="middle" font-size="12" fill="#6366f1">+3</text><text x="144" y="44" text-anchor="middle" font-size="12" fill="#6366f1">+3</text><text x="222" y="44" text-anchor="middle" font-size="12" fill="#6366f1">+3</text><text x="160" y="120" text-anchor="middle" font-size="13" fill="currentColor">Each step adds the same amount, so ? = 14</text>','Find the step between terms first. If it stays the same, the series is arithmetic.'],
+ direction:['<circle cx="160" cy="80" r="56" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/><text x="160" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#6366f1">N</text><text x="160" y="146" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">S</text><text x="222" y="85" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">E</text><text x="98" y="85" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">W</text><line x1="160" y1="80" x2="160" y2="34" stroke="#6366f1" stroke-width="3"/><line x1="160" y1="80" x2="216" y2="80" stroke="#22d3ee" stroke-width="3"/><text x="252" y="50" font-size="12" fill="currentColor">Walk 3 km north</text><text x="252" y="66" font-size="12" fill="currentColor">then 4 km east</text>','Use north as up and east as right. The end point is 4 km east and 3 km north of the start.'],
+ coding:['<g font-size="13" fill="currentColor">'+Array.from({length:10},(_,i)=>`<rect x="${12+i*30}" y="24" width="26" height="26" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="${25+i*30}" y="42" text-anchor="middle">${'ABCDEFGHIJ'[i]}</text>`).join('')+'</g><path d="M60 62 Q120 100 180 62" fill="none" stroke="#6366f1" stroke-width="2" marker-end="url(#arr)"/><text x="120" y="98" text-anchor="middle" font-size="12" fill="#6366f1">shift +1</text><text x="160" y="130" text-anchor="middle" font-size="13" fill="currentColor">CAT → DBU: each letter moves 1 step forward</text>','Write each letter as its position in the alphabet (A = 1), shift it, then convert back.'],
+ synonyms:['<rect x="20" y="50" width="110" height="46" rx="23" fill="rgba(99,102,241,.15)" stroke="#6366f1"/><text x="75" y="78" text-anchor="middle" font-size="14" fill="currentColor">Brief</text><text x="160" y="80" text-anchor="middle" font-size="22" fill="currentColor">=</text><rect x="190" y="50" width="110" height="46" rx="23" fill="rgba(34,211,238,.15)" stroke="#22d3ee"/><text x="245" y="78" text-anchor="middle" font-size="14" fill="currentColor">Short</text><text x="160" y="130" text-anchor="middle" font-size="13" fill="currentColor">Synonym: same meaning, not just a similar feel</text>','A synonym means exactly the same thing. Check the sentence still reads correctly with it.'],
+ clock:['<circle cx="110" cy="80" r="62" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/>'+[12,3,6,9].map((n,i)=>{const a=(n%12)/12*2*Math.PI-Math.PI/2;return `<text x="${110+50*Math.cos(a)}" y="${80+50*Math.sin(a)+5}" text-anchor="middle" font-size="13" fill="currentColor">${n}</text>`}).join('')+'<line x1="110" y1="80" x2="139.0" y2="87.8" stroke="#6366f1" stroke-width="4"/><line x1="110" y1="80" x2="110.0" y2="124.0" stroke="#f59e0b" stroke-width="2.5"/><path d="M127.4 84.7 A18 18 0 0 0 110.0 98.0" fill="none" stroke="#10b981" stroke-width="2.5"/><text x="190" y="66" font-size="13" fill="#10b981">Angle = 75°</text><text x="190" y="84" font-size="12" fill="currentColor">Hour hand 105°</text><text x="190" y="100" font-size="12" fill="currentColor">Minute hand 180°</text>'],
+ boats:['<path d="M10 80 Q80 60 160 80 T310 80" fill="none" stroke="#22d3ee" stroke-width="22" opacity=".25"/><line x1="40" y1="54" x2="270" y2="54" stroke="#10b981" stroke-width="3" marker-end="url(#arr)"/><text x="160" y="46" text-anchor="middle" font-size="13" fill="#10b981">Downstream: boat + stream</text><line x1="270" y1="110" x2="40" y2="110" stroke="#f43f5e" stroke-width="3"/><text x="160" y="132" text-anchor="middle" font-size="13" fill="#f43f5e">Upstream: boat − stream</text>','Downstream the stream helps the boat; upstream it slows the boat down.'],
+ blood:['<text x="160" y="20" text-anchor="middle" font-size="13" fill="currentColor">Grandfather ── Grandmother</text><line x1="160" y1="28" x2="160" y2="50" stroke="currentColor" opacity=".4"/><line x1="90" y1="50" x2="230" y2="50" stroke="currentColor" opacity=".4"/><line x1="90" y1="50" x2="90" y2="66" stroke="currentColor" opacity=".4"/><line x1="230" y1="50" x2="230" y2="66" stroke="currentColor" opacity=".4"/><rect x="60" y="66" width="60" height="28" rx="6" fill="rgba(99,102,241,.15)" stroke="#6366f1"/><text x="90" y="84" text-anchor="middle" font-size="12" fill="currentColor">Father</text><rect x="200" y="66" width="60" height="28" rx="6" fill="rgba(244,114,182,.15)" stroke="#f472b6"/><text x="230" y="84" text-anchor="middle" font-size="12" fill="currentColor">Aunt</text><line x1="90" y1="94" x2="90" y2="112" stroke="currentColor" opacity=".4"/><rect x="60" y="112" width="60" height="28" rx="6" fill="rgba(34,211,238,.15)" stroke="#22d3ee"/><text x="90" y="130" text-anchor="middle" font-size="12" fill="currentColor">Me</text><text x="160" y="152" text-anchor="middle" font-size="12" fill="currentColor">Draw each person and relation as you read</text>','Put each person on paper, joined by their relation, then follow the chain link by link.'],
+ syllogism:['<circle cx="130" cy="82" r="66" fill="rgba(99,102,241,.12)" stroke="#6366f1" stroke-width="2"/><circle cx="130" cy="92" r="40" fill="rgba(34,211,238,.18)" stroke="#22d3ee" stroke-width="2"/><text x="130" y="30" text-anchor="middle" font-size="13" fill="#6366f1">Animals</text><text x="130" y="100" text-anchor="middle" font-size="13" fill="currentColor">Cats</text><text x="250" y="78" font-size="13" fill="currentColor">All cats are animals</text><text x="250" y="98" font-size="13" fill="currentColor">Then every cat is</text><text x="250" y="116" font-size="13" fill="currentColor">inside the animal circle</text>','If the diagram always shows the conclusion, the conclusion follows. If not, it does not.'],
+ simp:['<g font-size="14" fill="currentColor"><rect x="20" y="20" width="130" height="30" rx="8" fill="rgba(99,102,241,.15)"/><text x="85" y="40" text-anchor="middle">1  Brackets</text><rect x="60" y="60" width="130" height="30" rx="8" fill="rgba(99,102,241,.12)"/><text x="125" y="80" text-anchor="middle">2  Of</text><rect x="100" y="100" width="130" height="30" rx="8" fill="rgba(99,102,241,.09)"/><text x="165" y="120" text-anchor="middle">3  ÷  ×  (left to right)</text><rect x="140" y="138" width="170" height="20" rx="8" fill="rgba(99,102,241,.06)"/><text x="225" y="152" text-anchor="middle" font-size="12">4  +  −  (left to right)</text></g>','Follow the order from top to bottom. Never add before you multiply.'],
+ approx:['<line x1="30" y1="80" x2="290" y2="80" stroke="currentColor" opacity=".4"/>'+[2800,2900,3000,3100,3200].map((v,i)=>`<line x1="${30+i*65}" y1="74" x2="${30+i*65}" y2="86" stroke="currentColor"/><text x="${30+i*65}" y="100" text-anchor="middle" font-size="11" fill="currentColor">${v}</text>`).join('')+'<circle cx="162" cy="80" r="6" fill="#6366f1"/><text x="162" y="62" text-anchor="middle" font-size="13" fill="#6366f1">2999 ≈ 3000</text><text x="160" y="130" text-anchor="middle" font-size="13" fill="currentColor">Round to the nearest hundred, then calculate with round numbers</text>','Round the awkward number to the closest friendly value that is close enough for the options.'],
+ antonyms:['<rect x="20" y="56" width="110" height="44" rx="22" fill="rgba(99,102,241,.15)" stroke="#6366f1"/><text x="75" y="83" text-anchor="middle" font-size="14" fill="currentColor">Ancient</text><line x1="140" y1="78" x2="180" y2="78" stroke="#f43f5e" stroke-width="3"/><text x="160" y="68" text-anchor="middle" font-size="16" fill="#f43f5e">↔</text><rect x="190" y="56" width="110" height="44" rx="22" fill="rgba(244,63,94,.12)" stroke="#f43f5e"/><text x="245" y="83" text-anchor="middle" font-size="14" fill="currentColor">Modern</text><text x="160" y="130" text-anchor="middle" font-size="13" fill="currentColor">Antonym: the opposite meaning</text>','An antonym reverses the meaning. Check both the core idea and the strength of the word.'],
+ grammar:['<text x="60" y="40" text-anchor="middle" font-size="14" fill="currentColor">He</text><text x="60" y="58" text-anchor="middle" font-size="11" fill="currentColor">singular</text><path d="M90 36 L150 36" stroke="#6366f1" stroke-width="2" marker-end="url(#arr)"/><text x="200" y="40" text-anchor="middle" font-size="14" fill="#6366f1">goes ✓</text><text x="200" y="58" text-anchor="middle" font-size="11" fill="currentColor">singular verb</text><text x="60" y="110" text-anchor="middle" font-size="14" fill="currentColor">They</text><text x="60" y="128" text-anchor="middle" font-size="11" fill="currentColor">plural</text><path d="M90 106 L150 106" stroke="#10b981" stroke-width="2" marker-end="url(#arr)"/><text x="200" y="110" text-anchor="middle" font-size="14" fill="#10b981">go ✓</text><text x="200" y="128" text-anchor="middle" font-size="11" fill="currentColor">plural verb</text><text x="160" y="152" text-anchor="middle" font-size="12" fill="currentColor">The verb must match the subject in number</text>','Find the subject first. Its number decides the verb form.'],
+ seating:['<g font-size="14" fill="currentColor">'+['P','Q','R','S','T'].map((n,i)=>`<rect x="${14+i*60}" y="44" width="52" height="46" rx="8" fill="${i===2?'rgba(99,102,241,.25)':'rgba(127,127,127,.1)'}" stroke="currentColor" stroke-opacity=".35"/><text x="${40+i*60}" y="73" text-anchor="middle" font-weight="700">${n}</text>`).join('')+'</g><text x="160" y="28" text-anchor="middle" font-size="12" fill="currentColor">Left</text><text x="160" y="116" text-anchor="middle" font-size="12" fill="currentColor">Seat 3 is the middle</text><text x="160" y="140" text-anchor="middle" font-size="13" fill="currentColor">Draw the seats first, then place each clue</text>','Five seats, numbered 1 to 5 from the left. Place fixed clues (ends, middle) first.'],
+ rc:['<rect x="30" y="18" width="260" height="124" rx="10" fill="none" stroke="currentColor" stroke-opacity=".3"/>'+[30,46,62,78,94,110].map((y,i)=>`<rect x="46" y="${y}" width="${i===2?200:228}" height="8" rx="4" fill="${i===2?'rgba(245,158,11,.55)':'rgba(127,127,127,.25)'}"/>`).join('')+'<text x="160" y="160" text-anchor="middle" font-size="13" fill="currentColor">Yellow = the sentence that gives the evidence</text>','Scan for the keyword in the question, then answer from that highlighted evidence only.'],
+ dig:['<line x1="40" y1="130" x2="290" y2="130" stroke="currentColor" opacity=".4"/><line x1="40" y1="130" x2="40" y2="20" stroke="currentColor" opacity=".4"/><polyline points="60,100 120,70 180,90 240,40" fill="none" stroke="#6366f1" stroke-width="3"/>'+[[60,100,'2021'],[120,70,'2022'],[180,90,'2023'],[240,40,'2024']].map(([x,y,t])=>`<circle cx="${x}" cy="${y}" r="5" fill="#6366f1"/><text x="${x}" y="146" text-anchor="middle" font-size="11" fill="currentColor">${t}</text>`).join('')+'<text x="150" y="32" font-size="13" fill="#6366f1">Output rises and falls by year</text>','Read each point against its year. Percentage change compares two points, using the earlier one as the base.'],
+ frac:null
+};
+VL.bars=['<text x="160" y="22" text-anchor="middle" font-size="13" fill="currentColor">Sales (units) for two years</text><rect x="50" y="60" width="34" height="80" rx="4" fill="#6366f1" opacity=".85"/><rect x="90" y="84" width="34" height="56" rx="4" fill="#22d3ee" opacity=".85"/><rect x="150" y="48" width="34" height="92" rx="4" fill="#6366f1" opacity=".85"/><rect x="190" y="70" width="34" height="70" rx="4" fill="#22d3ee" opacity=".85"/><line x1="36" y1="140" x2="250" y2="140" stroke="currentColor" opacity=".4"/><text x="110" y="158" text-anchor="middle" font-size="12" fill="currentColor">Company A</text><text x="210" y="158" text-anchor="middle" font-size="12" fill="currentColor">Company B</text><text x="280" y="70" font-size="11" fill="#6366f1">Year 1</text><text x="280" y="86" font-size="11" fill="#22d3ee">Year 2</text>','Each bar is a value. Compare bars of the same year, or the same company across years, and use the stated units.'];
+
+VL.squares=['<g font-size="13" fill="currentColor">'+Array.from({length:5},(_,i)=>{const n=i+1,x=24+i*58;return `<rect x="${x}" y="${100-n*14}" width="${n*12}" height="${n*12}" fill="rgba(99,102,241,.2)" stroke="#6366f1"/><text x="${x+6+n*6}" y="${100+16}" text-anchor="middle">${n}²=${n*n}</text>`}).join('')+'</g>','Squares grow fast. Learn the small ones (1 to 20) so you can check a root or a square at a glance.'];
+VL.divis=['<g font-size="13" fill="currentColor"><rect x="20" y="20" width="280" height="30" rx="8" fill="rgba(99,102,241,.12)"/><text x="160" y="40" text-anchor="middle">÷2 : last digit even (e.g. 348)</text><rect x="20" y="58" width="280" height="30" rx="8" fill="rgba(99,102,241,.1)"/><text x="160" y="78" text-anchor="middle">÷3 : digit sum divisible by 3 (3+4+8=15 ✓)</text><rect x="20" y="96" width="280" height="30" rx="8" fill="rgba(99,102,241,.08)"/><text x="160" y="116" text-anchor="middle">÷9 : digit sum divisible by 9</text><rect x="20" y="134" width="280" height="24" rx="8" fill="rgba(99,102,241,.06)"/><text x="160" y="151" text-anchor="middle">÷5 : last digit 0 or 5</text></g>','Check the simple rule first. Most options can be rejected in one line.'];
+VL.linear=['<g font-size="15" fill="currentColor"><text x="160" y="40" text-anchor="middle">3x + 4 = 19</text><line x1="60" y1="60" x2="260" y2="60" stroke="currentColor" opacity=".3"/><text x="160" y="84" text-anchor="middle">3x = 19 − 4 = 15</text><text x="160" y="110" text-anchor="middle">x = 15 ÷ 3 = 5</text></g><text x="160" y="146" text-anchor="middle" font-size="13" fill="currentColor">Undo one step at a time, in reverse order</text>','A balance: whatever you do to one side, do to the other. Undo additions before multiplications.'];
+VL.identity=['<g font-size="14" fill="currentColor"><rect x="30" y="30" width="110" height="110" fill="rgba(99,102,241,.15)" stroke="#6366f1"/><text x="85" y="88" text-anchor="middle">a²</text><rect x="140" y="30" width="60" height="110" fill="rgba(34,211,238,.18)" stroke="#22d3ee"/><text x="170" y="88" text-anchor="middle">ab</text><rect x="30" y="140" width="110" height="0"/><rect x="200" y="30" width="90" height="110" fill="rgba(245,158,11,.15)" stroke="#f59e0b"/><text x="245" y="88" text-anchor="middle">b²</text></g><text x="160" y="164" text-anchor="middle" font-size="12" fill="currentColor">(a + b)² = a² + 2ab + b²: the square is made of a², b² and two ab strips</text>','Use the picture of a square with side (a + b). It shows why the identity works.'];
+VL.prob=['<g font-size="14" fill="currentColor">'+[1,2,3,4,5,6].map(i=>`<rect x="${20+((i-1)%3)*50}" y="${28+Math.floor((i-1)/3)*46}" width="40" height="40" rx="8" fill="rgba(99,102,241,.12)" stroke="#6366f1"/><text x="${40+((i-1)%3)*50}" y="${54+Math.floor((i-1)/3)*46}" text-anchor="middle">${i}</text>`).join('')+'</g><text x="200" y="60" font-size="14" fill="#10b981">Favourable: 2 (even) of 6</text><text x="200" y="82" font-size="14" fill="currentColor">P = 2 ÷ 6 = 1/3</text><text x="200" y="120" font-size="12" fill="currentColor">P(not even) = 1 − 1/3 = 2/3</text>','Probability = favourable outcomes ÷ total outcomes. The answer is always between 0 and 1.'];
+VL.perm=['<g font-size="15" fill="currentColor"><rect x="30" y="50" width="34" height="34" rx="8" fill="rgba(99,102,241,.18)"/><text x="47" y="73" text-anchor="middle">A</text><rect x="74" y="50" width="34" height="34" rx="8" fill="rgba(99,102,241,.18)"/><text x="91" y="73" text-anchor="middle">B</text><rect x="118" y="50" width="34" height="34" rx="8" fill="rgba(99,102,241,.18)"/><text x="135" y="73" text-anchor="middle">C</text></g><text x="47" y="108" font-size="12" fill="currentColor">ABC</text><text x="91" y="108" font-size="12" fill="currentColor">ACB</text><text x="135" y="108" font-size="12" fill="currentColor">BAC …</text><text x="200" y="66" font-size="14" fill="currentColor">Order matters: ABC ≠ BAC</text><text x="200" y="88" font-size="13" fill="#6366f1">Permutation: 3! = 6 orders</text><text x="200" y="112" font-size="13" fill="#22d3ee">Choose 2 of 3, order ignored: 3</text>','If the order changes the result, it is a permutation. If not, it is a combination.'];
+VL.roots=['<g font-size="15" fill="currentColor"><rect x="20" y="40" width="80" height="34" rx="8" fill="rgba(99,102,241,.15)"/><text x="60" y="62" text-anchor="middle">bene</text><rect x="110" y="40" width="80" height="34" rx="8" fill="rgba(34,211,238,.15)"/><text x="150" y="62" text-anchor="middle">+ vol</text><rect x="200" y="40" width="100" height="34" rx="8" fill="rgba(16,185,129,.15)"/><text x="250" y="62" text-anchor="middle">= benevolent</text></g><text x="160" y="104" text-anchor="middle" font-size="13" fill="currentColor">bene = good, so benevolent means kind (well-wishing)</text><text x="160" y="126" text-anchor="middle" font-size="12" fill="currentColor">un- / dis- / in- = not (unkind, dishonest)</text>','Split the word into known parts. The meaning of the parts often gives the meaning of the word.'];
+VL.rcstrat=['<rect x="28" y="18" width="264" height="128" rx="12" fill="none" stroke="currentColor" stroke-opacity=".3"/><g font-size="13" fill="currentColor"><text x="46" y="44">1. Read the question first</text><text x="46" y="70">2. Scan for its keyword</text><text x="46" y="96">3. Read that sentence closely</text><text x="46" y="122">4. Choose only what it supports</text></g>','Questions are answered by evidence in the text, not by what you already know.'];
+const VL_KEY={squares:'squares',divis:'divis',linear:'linear',identity:'identity',prob:'prob',perm:'perm',roots:'roots',rcstrat:'rcstrat',percent:'percent',profit:'profit',si:'si',ci:'ci',ratio:'ratio',speed:'speed',timework:'timework',average:'average',lcm:'lcm',series:'series',direction:'direction',coding:'coding',synonyms:'synonyms',di:'bars',clock:'clock',boats:'boats',blood:'blood',syllogism:'syllogism',simp:'simp',approx:'approx',antonyms:'antonyms',grammar:'grammar',seating:'seating',rc:'rc',dig:'dig',sq:'sq',gate:'gate'};
+function vlSvg(body){return `<svg viewBox="0 0 320 170" role="img" aria-hidden="true"><defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" opacity=".6"/></marker></defs>${body}</svg>`}
+function vlFigure(topicId){
+ const key=VL_KEY[topicId];const entry=key&&VL[key];
+ if(!entry)return '';
+ return `<div class="vl-wrap"><div class="vl-fig">${vlSvg(entry[0])}<div class="vl-cap"><b>How to see it:</b> ${esc(entry[1])}</div></div></div>`;
+}
+(function(){
+ const base=apTopicHTML;
+ apTopicHTML=function(id){
+  const html=base.apply(this,arguments);
+  if((U.apTab||'learn')!=='learn')return html;
+  const fig=vlFigure(id);
+  if(!fig)return html;
+  return html.replace('<div class="ap-card"><h3>What it is</h3>',fig+'<div class="ap-card"><h3>What it is</h3>');
+ };
+})();
+(function(){
+ const map={'Percentages':'percent','Profit and loss':'profit','Simple interest':'si','Compound interest':'ci','Ratio and proportion':'ratio','Speed, time and distance':'speed','Time and work':'timework','Averages':'average','HCF and LCM':'lcm','Number series':'series','Direction sense':'direction','Coding and decoding':'coding','Synonyms and antonyms':'synonyms','Table reading':'di','Clock angles':'clock','Boats and streams':'boats','Blood relations':'blood','Syllogisms':'syllogism','Simplification (BODMAS)':'simp','Approximation':'approx','Antonyms':'antonyms','Grammar and sentence correction':'grammar','Seating arrangement':'seating','Reading comprehension':'rc','Line graphs and caselets':'dig','Squares, cubes and roots':'squares','Divisibility rules':'divis','Linear equations':'linear','Algebraic identities':'identity','Probability':'prob','Permutations and combinations':'perm','Word roots and prefixes':'roots','Reading comprehension strategy':'rcstrat','Coordinates and directions':'direction','Letter positions and coding':'coding','Sets and Venn diagrams':'venn','Weighted average and mean':'average','Cube, cuboid and cylinder':'cube'};
+ CC_LIB.forEach(c=>{const k=map[c.t];if(k&&!c.f)c.f=null;c._vl=k||null});
+})();
+
+CC_LIB.forEach(c=>{const m={'Simplification and BODMAS':'simp','Grammar: subject-verb agreement':'grammar','Seating arrangements':'seating'};if(m[c.t])c._vl=m[c.t]});
+/* Concept cards: add the matching diagram where a card does not already have one */
+(function(){
+ const base=apConceptsHTML;
+ apConceptsHTML=function(){
+  let h=base.apply(this,arguments);
+  CC_LIB.forEach(c=>{
+   if(!c._vl)return;
+   const head=`<h3>${esc(c.t)}</h3>`;
+   const at=h.indexOf(head);if(at<0)return;
+   const close=h.indexOf('</p>',at);if(close<0)return;
+   if(h.slice(at,close).includes('cc-fig'))return;
+   const fig=vlFigure(c._vl).replace('<div class="vl-wrap">','<div class="vl-wrap" style="margin:0">');
+   h=h.slice(0,close+4)+fig+h.slice(close+4);
+  });
+  return h;
+ };
+})();
+
+/* ===== 2026-12-31.118 · Google Drive: ask for permission once, then connect and back up silently and automatically ===== */
+function gdGranted(){try{return localStorage.getItem('alt_gdrive_granted')==='1'}catch(e){return false}}
+function gdSetGranted(v){try{v?localStorage.setItem('alt_gdrive_granted','1'):localStorage.removeItem('alt_gdrive_granted')}catch(e){}}
+function gdState(state,msg){window._gdState={state,msg,at:Date.now()};try{paintCloudIcon()}catch(e){}}
+/* Token: silent after the first grant. Interactive consent only when you choose to connect */
+gdriveToken=async function(interactive){
+ if(_gdTok&&Date.now()<_gdExp-60000)return _gdTok;
+ await gdriveLoad();
+ return new Promise((res,rej)=>{
+  const hint=(CL.u&&CL.u.email)||undefined;
+  const tc=google.accounts.oauth2.initTokenClient({
+   client_id:GDRIVE_CLIENT_ID,
+   scope:'https://www.googleapis.com/auth/drive.appdata',
+   callback:r=>{
+    if(r.error){rej(new Error(r.error));return}
+    _gdTok=r.access_token;_gdExp=Date.now()+(+r.expires_in||3600)*1000;
+    gdSetGranted(true);res(_gdTok);
+   },
+   error_callback:e=>rej(new Error(e.type||'access_denied'))
+  });
+  const prompt=interactive&&!gdGranted()?'consent':'';
+  tc.requestAccessToken({prompt,login_hint:hint});
+ });
+};
+/* Backup: silent unless you connect for the first time */
+gdriveBackup=async function(interactive){
+ if(!gdriveConfigured())return;
+ if(!interactive&&!gdGranted())return;
+ try{
+  const tok=await gdriveToken(!!interactive);
+  const body=JSON.stringify(S);const h={Authorization:'Bearer '+tok};
+  const q=encodeURIComponent("name='"+GDRIVE_FILE+"' and trashed=false");
+  const list=await (await fetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q='+q+'&fields=files(id)',{headers:h})).json();
+  const id=list.files&&list.files[0]&&list.files[0].id;
+  if(id){await fetch('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{...h,'Content-Type':'application/json'},body})}
+  else{
+   const boundary='alt'+Date.now();const meta=JSON.stringify({name:GDRIVE_FILE,parents:['appDataFolder']});
+   const multi='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+meta+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+boundary+'--';
+   await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{...h,'Content-Type':'multipart/related; boundary='+boundary},body:multi});
+  }
+  try{localStorage.setItem('alt_gdrive_last',String(Date.now()))}catch(e){}
+  gdState('ok','Google Drive is up to date');
+  if(interactive)toast('Connected to Google Drive. Backups now run automatically.');
+ }catch(e){
+  const m=String(e&&e.message||e);
+  if(/interaction|popup|access_denied|consent|login_required/i.test(m)){gdSetGranted(false);gdState('reconnect','Google Drive needs you to reconnect once')}
+  else gdState('error','Google Drive backup failed: '+m);
+  if(interactive)toast('Google Drive: '+m);
+ }
+};
+/* Automatic: after sign-in, and shortly after each cloud save */
+let _gdTimer=null;
+function gdScheduleAuto(delay){
+ if(!gdriveConfigured()||!gdGranted())return;
+ clearTimeout(_gdTimer);_gdTimer=setTimeout(()=>{gdriveBackup(false)},delay||90000);
+}
+(function(){
+ const push=pushNow;
+ pushNow=async function(){const r=await push.apply(this,arguments);if(!CL.unsaved)gdScheduleAuto(90000);return r};
+})();
+(function(){
+ let started=false;
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  if(!started&&CL.u&&gdriveConfigured()&&gdGranted()){started=true;setTimeout(()=>gdriveBackup(false),4000)}
+  return r;
+ };
+})();
+H.gdbackup=()=>gdriveBackup(true);
+
+/* ===== 2026-12-31.119 · Cloud icon also reports Google Drive problems (amber: reconnect, red: failed) ===== */
+(function(){
+ const base=paintCloudIcon;
+ paintCloudIcon=function(){
+  base.apply(this,arguments);
+  const b=document.querySelector('.ra button[data-a="cloud"]');if(!b)return;
+  const g=window._gdState;
+  if(!g||!gdriveConfigured())return;
+  if(g.state==='reconnect'||g.state==='error'){
+   b.classList.remove('sync-ok','sync-busy','sync-off');
+   b.classList.add(g.state==='error'?'sync-err':'sync-warn');
+   b.title='Google Drive: '+g.msg+'. Tap the cloud icon, then Back up to Drive.';
+   b.setAttribute('aria-label','Google Drive: '+g.msg);
+  }
+ };
+})();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
