@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.113';
+const APP_VER='2026-12-31.115';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -10827,6 +10827,110 @@ AX_COVERAGE.forEach(row=>{if(row[0]==='Reading comprehension')row[1]='part'});
  `;
  document.head.appendChild(st);
 })();
+
+/* ===== 2026-12-31.114 · All skills by default; shared progress shown for every exam; exam-specific practice on demand; premium polish ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .ax-exam-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ @media(min-width:760px){.ax-exam-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+ .ax-ex{position:relative;display:grid;gap:10px;padding:16px;border-radius:22px;border:1px solid var(--apLine);background:linear-gradient(160deg,var(--cd),rgba(127,127,127,.03));box-shadow:var(--apShadow);overflow:hidden}
+ .ax-ex::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--apGrad);opacity:.85}
+ .ax-ex b{font-size:14px;font-weight:750;letter-spacing:-.01em}
+ .ax-ex .pct{font-size:30px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;background:var(--apGrad);-webkit-background-clip:text;background-clip:text;color:transparent}
+ .ax-ex small{font-size:11px;color:var(--mu);line-height:1.4}
+ .ax-ex button{justify-self:start;border:1px solid var(--apLine);background:transparent;color:inherit;border-radius:999px;padding:8px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:transform .2s,border-color .2s}
+ .ax-ex button:hover{border-color:var(--apA)}
+ .ax-ex button:active{transform:scale(.96)}
+ .ax-ex-note{font-size:12px;color:var(--mu);line-height:1.55;padding:2px 4px}
+ /* premium touches across aptitude */
+ .ax-t{border-top:2px solid transparent}
+ .ax-t[data-lvl="master"]{border-top-color:var(--apOk)}
+ .ax-t[data-lvl="strong"]{border-top-color:var(--apWarn)}
+ .ax-t[data-lvl="learn"]{border-top-color:var(--apBad)}
+ .ax-hero,.ax-all-hero{background-image:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.14),rgba(255,255,255,0) 60%),linear-gradient(140deg,#1e1b4b 0%,#312e81 45%,#0e7490 100%)}
+ .ap-cta:hover,.ax-cta:hover,.ax-all-cta:hover{filter:brightness(1.06);transform:translateY(-1px)}
+ .ax-seg{backdrop-filter:blur(10px)}
+ `;
+ document.head.appendChild(st);
+})();
+if(!U.axTab)U.axTab='all';
+/* Readiness for any exam, from the same shared topic mastery */
+function axReadinessFor(ex){
+ const tot=Object.values(ex.w).reduce((a,b)=>a+b,0)||1;
+ return Math.round(Object.keys(ex.w).reduce((a,k)=>a+axSecMastery(k)*ex.w[k],0)/tot);
+}
+function axPlanFor(ex){
+ const scored=AP_TOPICS.filter(t=>(ex.w[t.sec]||0)>0).map(t=>{const lv=axLevel(t.id);return {t,score:(lv.m==null?0:lv.m)+(lv.k==='new'?-5:0)+(ex.w[t.sec]/10)}});
+ return scored.sort((a,b)=>a.score-b.score).slice(0,6).map(x=>x.t.id);
+}
+H.axexampractice=t=>{const ex=AX_EXAMS.find(e=>e.id===t.dataset.id);if(!ex)return;apData().exam=ex.id;save();U.apV='session';apStart(axPlanFor(ex),false);render()};
+H.axexamview=t=>{apData().exam=t.dataset.id;save();U.axTab='exam';render()};
+function axExamsProgressHTML(){
+ const cur=axExam();
+ return `<div class="ax-sec"><div class="ap-sec">Readiness by exam</div><div class="ax-exam-grid">${AX_EXAMS.map(ex=>{
+  const r=axReadinessFor(ex);
+  return `<div class="ax-ex"><b>${esc(ex.n)}</b><div class="pct">${r}%</div><small>${ex.id===cur.id?'Selected exam · ':''}Same topics, shared progress</small>
+   <button type="button" data-a="axexampractice" data-id="${ex.id}">Practise for this exam</button></div>`}).join('')}</div>
+  <p class="ax-ex-note">Every practice answer counts toward every exam that includes that topic. Use the Exam plan tab for a focused, exam-weighted session.</p></div>`;
+}
+(function(){
+ const base=axAllSkillsHTML;
+ axAllSkillsHTML=function(){
+  const html=base.apply(this,arguments);
+  return html.replace('<div class="ax-sec">',axExamsProgressHTML()+'<div class="ax-sec">');
+ };
+})();
+(function(){
+ const base=apHomeHTML;
+ apHomeHTML=function(){
+  const html=base.apply(this,arguments);
+  return html.replace(/data-t="stats">Results/g,'data-t="stats">Results');
+ };
+})();
+
+/* ===== 2026-12-31.115 · Data interpretation: line graph and caselet questions with worked tables ===== */
+const DI_CO=['Alpha','Beta','Gamma','Delta'];
+const DI_YR=['2021','2022','2023','2024'];
+function diLineGen(){
+ const co=AP_R(DI_CO);const v=[0,1,2,3].map(()=>AP_RI(40,120));
+ const kind=AP_R(['change','avg','max']);
+ const table=DI_YR.map((y,i)=>`${y}: ${v[i]}`).join('  ·  ');
+ if(kind==='change'){
+  const a=AP_R([0,1,2]),b=a+1+AP_RI(0,1)>3?3:a+1+AP_RI(0,1);
+  const bi=Math.min(b,3);
+  const ch=Math.round((v[bi]-v[a])/v[a]*100);
+  return {q:`${co}'s output (units) by year: ${table}. What is the percentage change from ${DI_YR[a]} to ${DI_YR[bi]}, to the nearest whole number?`,...apOpts(ch,()=>ch+AP_R([-12,-6,-3,3,6,12])),steps:[`${DI_YR[a]} = ${v[a]}, ${DI_YR[bi]} = ${v[bi]}`,`Change = ${v[bi]} − ${v[a]} = ${v[bi]-v[a]}`,`% change = ${v[bi]-v[a]} ÷ ${v[a]} × 100 ≈ ${(v[bi]-v[a])/v[a]*100}`,`Answer: ${ch}%`]};
+ }
+ if(kind==='avg'){
+  const sum=v.reduce((x,y)=>x+y,0);const avg=sum/4;const a=Math.round(avg*10)/10;
+  const ans=sum%4===0?String(sum/4):String(a);
+  return {q:`${co}'s output (units) by year: ${table}. What is its average output over the four years?`,...apOpts(ans,()=>String(Math.round(avg)+AP_R([-6,-3,3,6]))),steps:[`Total = ${v.join(' + ')} = ${sum}`,`Average = ${sum} ÷ 4 = ${ans}`,`Answer: ${ans}`]};
+ }
+ const mx=Math.max(...v),yi=v.indexOf(mx);
+ return {q:`${co}'s output (units) by year: ${table}. In which year was output highest?`,...apOpts(DI_YR[yi],()=>AP_R(DI_YR)),steps:[`Values: ${v.join(', ')}`,`Highest value = ${mx}`,`Answer: ${DI_YR[yi]}`]};
+}
+function diCaseGen(){
+ const co=AP_R(DI_CO.slice(0,3));const cos=DI_CO.slice(0,3);
+ const p={};cos.forEach(c=>{p[c]=[AP_RI(20,90)*5,AP_RI(20,90)*5]});
+ const tab=cos.map(c=>`${c}: ${p[c][0]} (2022), ${p[c][1]} (2023)`).join('; ');
+ const kind=AP_R(['sum','ratio']);
+ if(kind==='sum'){
+  const tot=p[co][0]+p[co][1];
+  return {q:`Profits in lakh rupees: ${tab}. What is the combined profit of ${co} over both years?`,...apOpts(tot,()=>tot+AP_R([-20,-10,10,20])),steps:[`${co}: ${p[co][0]} + ${p[co][1]}`,`Combined = ${tot}`,`Answer: ${tot}`]};
+ }
+ const a=cos[0],b=cos[1];const r=p[a][1]/p[b][1];const rs=(Math.round(r*100)/100).toFixed(2);
+ return {q:`Profits in lakh rupees: ${tab}. What is the ratio of ${a}'s 2023 profit to ${b}'s 2023 profit, correct to two decimal places?`,...apOpts(rs,()=>(r+AP_R([-0.3,-0.2,0.2,0.3])).toFixed(2)),steps:[`${a} 2023 = ${p[a][1]}, ${b} 2023 = ${p[b][1]}`,`Ratio = ${p[a][1]} ÷ ${p[b][1]} = ${r.toFixed(4)}`,`Answer: ${rs}`]};
+}
+function diGen(){return AP_R([diLineGen,diCaseGen])()}
+AP_TOPICS.push({id:'dig',sec:'di',name:'Line graphs and caselets',ic:'📈',
+ theory:'Line graphs show change over time; caselets give data in a short story with tables. Read the units and the base year, then calculate only what the question asks for.',
+ formulas:['% change = (new − old) ÷ old × 100','Average = total ÷ count of years','Ratio = first value ÷ second value'],
+ fast:{t:'Pick out only the needed values',steps:['Underline the years or companies named in the question','Write just those numbers','Compute the one quantity asked, and check the units'],ex:'Output 80 (2021) → 100 (2022): change = 20 ÷ 80 = 25%'},
+ traps:['Percentage change uses the earlier value as the base','A caselet table can list profit and loss separately; use the correct row'],
+ gen:diGen});
+CC_LIB.push({s:'di',t:'Line graphs and caselets',c:'These questions test whether you can pull the right numbers out of a graph or story and calculate with them.',eq:['% change = (new − old) ÷ old × 100','Average = sum ÷ number of values','Ratio a : b = a ÷ b'],ap:['Write down only the values the question uses','Calculate, then check the units and the year'],f:null});
+AX_COVERAGE.forEach(row=>{if(row[0]==='Line, caselet and mixed DI')row[1]='part'});
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
