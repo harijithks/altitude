@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.130';
+const APP_VER='2026-12-31.133';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -11983,6 +11983,102 @@ Object.assign(IV_CFG,{
  boats:{ctrl:[['b','Boat speed km/h',9,20,1,12,''],['s','Stream km/h',1,8,1,4,''],['D','Distance km',12,120,12,48,'']],render:(v)=>{const {b,s,D}=v;const down=b+s,up=b-s;const W=300,H=170,sc=(W-60)/Math.max(down,1)*0.9;
   return {svg:`<svg viewBox="0 0 ${W} ${H}"><defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" opacity=".6"/></marker></defs><path d="M10 88 Q150 70 290 88 T290 120" fill="none" stroke="#22d3ee" stroke-width="18" opacity=".18"/><line x1="30" y1="48" x2="${30+down*sc}" y2="48" stroke="#10b981" stroke-width="4" marker-end="url(#arr)"/><text x="30" y="36" font-size="12" font-weight="700" fill="#10b981">Downstream ${down} km/h</text><line x1="${30+up*sc}" y1="140" x2="30" y2="140" stroke="#f43f5e" stroke-width="4" marker-end="url(#arr)"/><text x="30" y="160" font-size="12" font-weight="700" fill="#f43f5e">Upstream ${up} km/h</text></svg>`,text:`Downstream: ${D} ÷ ${down} = <b>${(D/down).toFixed(2)} h</b>. Upstream: ${D} ÷ ${up} = <b>${(D/up).toFixed(2)} h</b>.`}}}
 });
+
+/* ===== 2026-12-31.131 · Try-it figures: number series, HCF and LCM, direction sense, letter coding ===== */
+Object.assign(IV_CFG,{
+ series:{ctrl:[['a','First term',1,20,1,2,''],['d','Common difference',1,10,1,4,'']],render:(v)=>{const {a,d}=v;const terms=[0,1,2,3,4,5].map(i=>a+i*d);const W=300,H=170,bw=40;const mx=Math.max(...terms);
+  let g='';terms.forEach((t,i)=>{const x=12+i*48,h=Math.max(6,t/mx*110);g+=`<rect x="${x}" y="${150-h}" width="${bw}" height="${h}" rx="6" fill="${i===5?'rgba(16,185,129,.8)':'rgba(99,102,241,.75)'}"/><text x="${x+bw/2}" y="${150-h-6}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${t}</text><text x="${x+bw/2}" y="166" text-anchor="middle" font-size="10" fill="currentColor" opacity=".6">${i+1}</text>`});
+  return {svg:`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`,text:`Terms: ${terms.slice(0,5).join(', ')}, next = <b>${terms[5]}</b>. Rule: each term adds ${d}. The 6th term is ${a} + 5 × ${d} = ${terms[5]}.`}}},
+ lcm:{ctrl:[['a','First number',2,30,1,12,''],['b','Second number',2,30,1,18,'']],render:(v)=>{const {a,b}=v;let x=a,y=b;while(y){[x,y]=[y,x%y]}const h=x,l=a*b/h;const W=300,H=170;
+  const ma=[],mb=[];for(let k=1;k*a<=l;k++)ma.push(k*a);for(let k=1;k*b<=l;k++)mb.push(k*b);
+  const row=(arr,y0,col)=>arr.map((v2,i)=>`<circle cx="${30+i*(260/Math.max(1,arr.length-1||1))}" cy="${y0}" r="11" fill="${v2===l?'#10b981':col}" opacity=".85"/><text x="${30+i*(260/Math.max(1,arr.length-1||1))}" y="${y0+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${v2}</text>`).join('');
+  return {svg:`<svg viewBox="0 0 ${W} ${H}"><text x="10" y="30" font-size="12" fill="currentColor">${a}×</text>${row(ma,50,'#6366f1')}<text x="10" y="100" font-size="12" fill="currentColor">${b}×</text>${row(mb,120,'#22d3ee')}<text x="150" y="162" text-anchor="middle" font-size="12" fill="#10b981" font-weight="700">First shared multiple (green) = LCM ${l}</text></svg>`,text:`HCF(${a}, ${b}) = ${h}. LCM = ${a} × ${b} ÷ ${h} = <b>${l}</b>. Check: HCF × LCM = ${h} × ${l} = ${a*b}.`}}},
+ direction:{ctrl:[['n','Walk north (km)',0,10,1,3,''],['e','Walk east (km)',0,10,1,4,''],['s','Then south (km)',0,10,1,3,'']],render:(v)=>{const {n,e,s}=v;const x=e,y=n-s;const dist=Math.hypot(x,y);
+  const names=[['North',0,1],['North-East',1,1],['East',1,0],['South-East',1,-1],['South',0,-1],['South-West',-1,-1],['West',-1,0],['North-West',-1,1]];
+  let dirName='At the start';if(x||y){const ang=Math.atan2(x,y);let best=null,bd=9;names.forEach(([nm,dx,dy])=>{const a2=Math.atan2(dx,dy);let df=Math.abs(ang-a2);df=Math.min(df,2*Math.PI-df);if(df<bd){bd=df;best=nm}});dirName=best}
+  const W=300,H=200,cx=150,cy=100,sc=Math.min(80/Math.max(1,Math.max(10,Math.abs(x),Math.abs(y))),12);
+  return {svg:`<svg viewBox="0 0 ${W} ${H}"><circle cx="${cx}" cy="${cy}" r="3" fill="currentColor"/><text x="${cx}" y="14" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">N</text><line x1="${cx}" y1="${cy}" x2="${cx+x*sc}" y2="${cy-y*sc}" stroke="#6366f1" stroke-width="3"/><circle cx="${cx+x*sc}" cy="${cy-y*sc}" r="5" fill="#10b981"/><text x="${cx+x*sc+8}" y="${cy-y*sc-6}" font-size="12" font-weight="700" fill="#10b981">end</text><text x="20" y="190" font-size="12" fill="currentColor">Position (${x} east, ${y} north). Distance from start ${dist.toFixed(2)} km</text></svg>`,text:`Net east ${x} km, net north ${n} − ${s} = ${y} km. Distance = √(${x}² + ${y}²) = <b>${dist.toFixed(2)} km</b>, direction <b>${dirName}</b> of the start.`}}},
+ coding:{ctrl:[['k','Shift forward',1,25,1,3,'']],render:(v)=>{const {k}=v;const word='MATH';const enc=[...word].map(c=>String.fromCharCode((c.charCodeAt(0)-65+k)%26+65)).join('');
+  let g='';[...word].forEach((c,i)=>{const x=40+i*60;g+=`<rect x="${x}" y="30" width="44" height="40" rx="10" fill="rgba(99,102,241,.2)"/><text x="${x+22}" y="57" text-anchor="middle" font-size="18" font-weight="800" fill="currentColor">${c}</text><path d="M${x+22} 76 L${x+22} 104" stroke="#6366f1" stroke-width="2" marker-end="url(#arr)"/><rect x="${x}" y="110" width="44" height="40" rx="10" fill="rgba(16,185,129,.2)"/><text x="${x+22}" y="137" text-anchor="middle" font-size="18" font-weight="800" fill="currentColor">${enc[i]}</text>`});
+  return {svg:`<svg viewBox="0 0 300 170"><defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" opacity=".6"/></marker></defs>${g}<text x="150" y="166" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">Shift = ${k}. Each letter moves ${k} places forward (wrapping after Z)</text></svg>`,text:`${word} with shift ${k} → <b>${enc}</b>. Decode by moving each letter ${k} places back.`}}}
+});
+
+/* ===== 2026-12-31.132 · Try-it figures: simplification, approximation, table reading, line-graph change ===== */
+Object.assign(IV_CFG,{
+ simp:{ctrl:[['a','First number a',1,30,1,12,''],['b','Second number b',1,30,1,8,''],['c','Multiplier c',1,10,1,3,''],['d','Subtract d',0,60,1,15,'']],render:(v)=>{const {a,b,c,d}=v;const br=a+b,m=br*c,r=m-d;
+  const W=300,H=170;const bars=[['Brackets',br],['× c',m],['− d',r]];const mx=Math.max(Math.abs(m),Math.abs(r),1);
+  let g='';bars.forEach(([lab,val],i)=>{const h=Math.max(4,Math.abs(val)/mx*110),x=30+i*90;g+=`<rect x="${x}" y="${150-h}" width="56" height="${h}" rx="8" fill="${i===2?'rgba(16,185,129,.8)':'rgba(99,102,241,.75)'}"/><text x="${x+28}" y="${150-h-6}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${val}</text><text x="${x+28}" y="166" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${lab}</text>`});
+  return {svg:`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`,text:`Step 1: (${a} + ${b}) = ${br}. Step 2: ${br} × ${c} = ${m}. Step 3: ${m} − ${d} = <b>${r}</b>. Brackets first, then × and ÷ left to right, then + and −.`}}},
+ approx:{ctrl:[['N','Number',100,5000,1,2999,''],['p','Percent',1,60,1,20,'%']],render:(v)=>{const {N,p}=v;const exact=N*p/100;const rN=Math.round(N/100)*100,rp=Math.round(p/5)*5,est=rN*rp/100;const err=exact?Math.abs(est-exact)/exact*100:0;
+  const W=300,H=150;const max=Math.max(exact,est,1);const h=x=>Math.max(4,x/max*100);
+  return {svg:`<svg viewBox="0 0 ${W} ${H}"><rect x="60" y="${130-h(exact)}" width="70" height="${h(exact)}" rx="8" fill="#94a3b8"/><rect x="170" y="${130-h(est)}" width="70" height="${h(est)}" rx="8" fill="#10b981"/><text x="95" y="${124-h(exact)}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${exact.toFixed(1)}</text><text x="205" y="${124-h(est)}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${est.toFixed(1)}</text><text x="95" y="146" text-anchor="middle" font-size="11" fill="currentColor">Exact</text><text x="205" y="146" text-anchor="middle" font-size="11" fill="currentColor">Estimate</text></svg>`,text:`Round ${N} → ${rN}, ${p}% → ${rp}%. Estimate = ${rN} × ${rp}% = <b>${est.toFixed(1)}</b>. Exact = ${exact.toFixed(1)}. Error ${err.toFixed(2)}%.`}}},
+ di:{ctrl:[['o','Earlier value',100,500,10,200,''],['n','Later value',100,500,10,250,'']],render:(v)=>{const {o,n}=v;const ch=(n-o)/o*100;const max=Math.max(o,n);
+  return {svg:`<svg viewBox="0 0 300 150"><rect x="60" y="${130-o/max*100}" width="70" height="${o/max*100}" rx="8" fill="#94a3b8"/><rect x="170" y="${130-n/max*100}" width="70" height="${n/max*100}" rx="8" fill="#6366f1"/><text x="95" y="${124-o/max*100}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${o}</text><text x="205" y="${124-n/max*100}" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">${n}</text><text x="95" y="146" text-anchor="middle" font-size="11" fill="currentColor">Earlier</text><text x="205" y="146" text-anchor="middle" font-size="11" fill="currentColor">Later</text></svg>`,text:`Change = ${n} − ${o} = ${n-o}. Base = earlier value ${o}. % change = ${n-o} ÷ ${o} × 100 = <b>${ch.toFixed(2)}%</b> (${ch>=0?'a rise':'a fall'}).`}}},
+ dig:{ctrl:[['from','From year (0 = 2021)',0,3,1,0,''],['to','To year',0,3,1,1,'']],render:(v)=>{const vals=[80,100,120,90],yrs=['2021','2022','2023','2024'];const f=v.from,t=v.to;const a=vals[f],b=vals[t];const ch=(b-a)/a*100;
+  const W=300,H=170,X=i=>30+i*(260/3),Y=val=>150-(val/130)*120;
+  let pts=vals.map((val,i)=>`${X(i)},${Y(val)}`).join(' ');
+  let marks=vals.map((val,i)=>`<circle cx="${X(i)}" cy="${Y(val)}" r="${i===f||i===t?6:4}" fill="${i===f?'#94a3b8':i===t?'#10b981':'#6366f1'}"/><text x="${X(i)}" y="166" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">${yrs[i]}</text>`).join('');
+  return {svg:`<svg viewBox="0 0 ${W} ${H}"><polyline points="${pts}" fill="none" stroke="#6366f1" stroke-width="2.5"/>${marks}</svg>`,text:`From ${yrs[f]} (${a}) to ${yrs[t]} (${b}): change ${b-a}. % change = ${(b-a)} ÷ ${a} × 100 = <b>${ch.toFixed(1)}%</b>.`}}}
+});
+
+/* ===== 2026-12-31.133 · Rigorous interactive figures: a syllogism checker and a seating-arrangement counter ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`.vd{padding:12px 14px;border-radius:16px;font-size:14px;font-weight:800;margin-top:6px}.vd.ok{background:rgba(16,185,129,.12);color:#047857}.vd.no{background:rgba(244,63,94,.10);color:#be123c}`;
+ document.head.appendChild(st);
+})();
+const SYL_T=['All','Some','No'];
+/* A model is a list of individuals; each has membership in A, B, C. Domain of 3 individuals is enough for 3-term syllogisms. */
+const SYL_TYPES=[];for(let a=0;a<2;a++)for(let b=0;b<2;b++)for(let c=0;c<2;c++)SYL_TYPES.push({a,b,c});
+function sylHolds(t,X,Y,model){
+ if(t===0)return model.every(m=>!(m[X]&&!m[Y]));
+ if(t===1)return model.some(m=>m[X]&&m[Y]);
+ return model.every(m=>!(m[X]&&m[Y]));
+}
+function sylCheck(p1,p2,cc){
+ const names=['A','B','C'];const idx={A:0,B:1,C:2};
+ const models=[];
+ for(let i=0;i<SYL_TYPES.length;i++)for(let j=0;j<SYL_TYPES.length;j++)for(let k=0;k<SYL_TYPES.length;k++)models.push([SYL_TYPES[i],SYL_TYPES[j],SYL_TYPES[k]]);
+ let counter=null;
+ for(const mdl of models){
+  const m=mdl.map(x=>[x.a,x.b,x.c]);
+  if(sylHolds(p1,0,1,m)&&sylHolds(p2,1,2,m)&&!sylHolds(cc,0,2,m)){counter=m;break}
+ }
+ return {valid:!counter,counter};
+}
+function sylText(t,X,Y){return t===0?`All ${X} are ${Y}`:t===1?`Some ${X} are ${Y}`:`No ${X} is ${Y}`}
+function sylModelText(m){return m.map((x,i)=>'Person '+(i+1)+': '+((['A','B','C'].filter((n,j)=>x[j]).join(' & '))||'in no group')).join('; ')}
+IV_CFG.syllogism={ctrl:[['p','Premise 1 (A, B)',0,2,1,0,''],['q','Premise 2 (B, C)',0,2,1,0,''],['c','Conclusion (A, C)',0,2,1,0,'']],render:(v)=>{
+ const r=sylCheck(v.p,v.q,v.c);
+ const p1=sylText(v.p,'A','B'),p2=sylText(v.q,'B','C'),cc=sylText(v.c,'A','C');
+ const W=300,H=140;
+ const svg=`<svg viewBox="0 0 ${W} ${H}"><text x="150" y="20" text-anchor="middle" font-size="12" fill="currentColor">${esc(p1)}</text><text x="150" y="40" text-anchor="middle" font-size="12" fill="currentColor">${esc(p2)}</text><text x="150" y="60" text-anchor="middle" font-size="13" font-weight="700" fill="${r.valid?'#059669':'#be123c'}">Conclusion: ${esc(cc)}</text><text x="150" y="110" text-anchor="middle" font-size="16" font-weight="800" fill="${r.valid?'#059669':'#be123c'}">${r.valid?'✓ Follows (true in every case)':'✗ Does not follow'}</text><text x="150" y="130" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">Checked against every arrangement of 3 people. \"All\" does not imply anyone exists</text></svg>`;
+ let text=r.valid?`Every arrangement that makes both premises true also makes <b>${esc(cc)}</b> true, so the conclusion follows.`:`A counterexample exists: <b>${esc(sylModelText(r.counter))}</b>. Here both premises are true, but ${esc(cc)} is false, so the conclusion does not follow.`;
+ return {svg,text};
+}};
+const SEAT_CLUES=[
+ {n:'No clue',f:null},
+ {n:'P immediately left of Q',f:(pos)=>pos.P+1===pos.Q},
+ {n:'P at one end',f:(pos)=>pos.P===0||pos.P===4},
+ {n:'R in the middle',f:(pos)=>pos.R===2},
+ {n:'Q two seats left of T',f:(pos)=>pos.T-pos.Q===2},
+ {n:'S and R not adjacent',f:(pos)=>Math.abs(pos.S-pos.R)>1},
+ {n:'T at the right end',f:(pos)=>pos.T===4}
+];
+IV_CFG.seating={ctrl:[['x','Clue 1 (0–6)',0,6,1,1,''],['y','Clue 2 (0–6)',0,6,1,3,''],['z','Clue 3 (0–6)',0,6,1,0,'']],render:(v)=>{
+ const chosen=[v.x,v.y,v.z].map(i=>SEAT_CLUES[i]).filter(c=>c.f);
+ const sols=SEAT_ALL.filter(arr=>{const pos={};arr.forEach((val,i)=>pos[SEAT_NAMES[val]]=i);return chosen.every(c=>c.f(pos))});
+ const total=SEAT_ALL.length;
+ const W=300,H=150;const bw=(W-40)/5;
+ let g='';for(let i=0;i<5;i++){g+=`<rect x="${20+i*bw}" y="20" width="${bw-8}" height="40" rx="8" fill="rgba(99,102,241,.12)" stroke="currentColor" stroke-opacity=".3"/><text x="${20+i*bw+(bw-8)/2}" y="46" text-anchor="middle" font-size="12" fill="currentColor">Seat ${i+1}</text>`}
+ const pct=sols.length/total*100;
+ g+=`<rect x="20" y="80" width="${(W-40)*pct/100}" height="16" rx="8" fill="#6366f1"/><rect x="20" y="80" width="${W-40}" height="16" rx="8" fill="none" stroke="currentColor" stroke-opacity=".3"/><text x="20" y="116" font-size="12" fill="currentColor">${sols.length} of ${total} arrangements remain (${pct.toFixed(1)}%)</text><text x="20" y="136" font-size="11" fill="currentColor" opacity=".7">${chosen.length?chosen.map(c=>c.n).join(' · '):'No clues selected'}</text>`;
+ const shown=sols.slice(0,3).map(a=>a.map(x=>SEAT_NAMES[x]).join(' ')).join('  |  ');
+ const unique=sols.length===1?'<b>Unique answer found.</b> '+sols[0].map(x=>SEAT_NAMES[x]).join(' '):'';
+ return {svg:`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`,text:`Clues restrict 120 arrangements to <b>${sols.length}</b>. ${unique}${!unique&&sols.length?'Examples: '+esc(shown):''}`};
+}};
+IV_CFG.blood=IV_CFG.blood||null;
+delete IV_CFG.blood;
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
