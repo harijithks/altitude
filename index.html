@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.139';
+const APP_VER='2026-12-31.140';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -12317,6 +12317,89 @@ H.setmin=(function(base){return function(){
    if(rec&&!rec.dataset.ui){rec.classList.add('ui-btn','ui-primary');rec.dataset.ui='1';rec.style.cssText='';}
    if(exp&&!exp.dataset.ui){exp.classList.add('ui-btn','ui-ghost');exp.dataset.ui='1';exp.style.cssText='';}
    if(rec&&exp&&rec.parentElement===exp.parentElement&&!rec.parentElement.dataset.ui){rec.parentElement.classList.add('pay-actions');rec.parentElement.dataset.ui='1'}
+  }
+  return r;
+ };
+})();
+
+/* ===== 2026-12-31.140 · Motion system: "ascent" screen entry, springy press feedback, completion pops, modal entrance, nav response ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ :root{--mx-ease:cubic-bezier(.2,.8,.2,1);--mx-spring:cubic-bezier(.34,1.45,.64,1);--mx-soft:cubic-bezier(.4,0,.2,1);--mx-d1:.22s;--mx-d2:.42s}
+ /* Ascent: each screen rises into place, its cards arriving in a gentle wave */
+ @keyframes mxAscend{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+ @keyframes mxCard{from{opacity:0;transform:translate3d(0,10px,0) scale(.99)}to{opacity:1;transform:none}}
+ #app.mx-enter{animation:mxAscend var(--mx-d2) var(--mx-ease) both}
+ #app.mx-enter>*{animation:mxCard .5s var(--mx-ease) both}
+ #app.mx-enter>*:nth-child(2){animation-delay:.04s}#app.mx-enter>*:nth-child(3){animation-delay:.08s}
+ #app.mx-enter>*:nth-child(4){animation-delay:.12s}#app.mx-enter>*:nth-child(5){animation-delay:.16s}
+ #app.mx-enter>*:nth-child(n+6){animation-delay:.2s}
+ /* Press: every tappable thing gives a soft, springy response */
+ button,[data-a],a[href]{-webkit-tap-highlight-color:transparent}
+ button:not(:disabled),[data-a]:not(input):not(select):not(textarea){transition:transform .18s var(--mx-ease),box-shadow .3s var(--mx-soft),background-color .3s var(--mx-soft),border-color .3s var(--mx-soft),filter .3s var(--mx-soft),opacity .3s var(--mx-soft)}
+ button:not(:disabled):active,[data-a]:not(input):not(select):not(textarea):active{transform:scale(.965)}
+ .card[data-a]:hover,.kp[data-a]:hover{box-shadow:0 16px 32px -22px rgba(15,23,42,.42)}
+ /* Completion pop: a small, warm acknowledgement when something is done */
+ @keyframes mxPop{0%{transform:scale(.8)}55%{transform:scale(1.14)}100%{transform:scale(1)}}
+ .mx-pop{animation:mxPop .48s var(--mx-spring) both}
+ @keyframes mxGlow{0%{box-shadow:0 0 0 0 rgba(16,185,129,.42)}100%{box-shadow:0 0 0 14px rgba(16,185,129,0)}}
+ .mx-glow{animation:mxGlow .7s var(--mx-soft) both}
+ /* Modal entrance: rises from the bottom, dims the page softly */
+ @keyframes mxSheetIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.98)}to{opacity:1;transform:none}}
+ @keyframes mxDimIn{from{opacity:0}to{opacity:1}}
+ #modal .ov{animation:mxDimIn .25s var(--mx-soft) both}
+ #modal .sheet{animation:mxSheetIn .38s var(--mx-ease) both}
+ /* Toggles and check circles spring when they change */
+ .sk-chk,.hb-tog,.sk-task .sk-chk{transition:transform .35s var(--mx-spring),background-color .3s var(--mx-soft),border-color .3s var(--mx-soft),box-shadow .3s var(--mx-soft)}
+ .sk-task.on .sk-chk,.hb-tog.on{transform:scale(1.06)}
+ /* Bottom navigation: the active tab lifts a touch */
+ nav.bn button{transition:transform .35s var(--mx-spring),color .3s var(--mx-soft),background-color .3s var(--mx-soft)}
+ nav.bn button.on{transform:translateY(-2px)}
+ nav.bn button.on svg{animation:mxPop .45s var(--mx-spring) both}
+ /* Focus is always visible, calmly */
+ :focus-visible{outline:2px solid rgba(34,211,238,.9);outline-offset:3px;border-radius:10px}
+ @media (prefers-reduced-motion:reduce){
+  #app.mx-enter,#app.mx-enter>*,.mx-pop,.mx-glow,#modal .ov,#modal .sheet,nav.bn button.on svg{animation:none!important}
+  button,[data-a]{transition:none!important}
+  button:active,[data-a]:active{transform:none!important}
+ }
+ `;
+ document.head.appendChild(st);
+})();
+/* Ascent on every screen change; feedback on completions */
+(function(){
+ const base=render;
+ let lastView=null;
+ render=function(){
+  const r=base.apply(this,arguments);
+  const app=document.getElementById('app');
+  if(app&&U.view!==lastView){app.classList.remove('mx-enter');void app.offsetWidth;app.classList.add('mx-enter');lastView=U.view}
+  return r;
+ };
+})();
+document.addEventListener('click',e=>{
+ const t=e.target.closest&&e.target.closest('[data-a]');if(!t)return;
+ const a=t.dataset.a;
+ const done=/^(hbck|sktask|wdone|apq|apnext|tj)$/.test(a)||t.classList.contains('hb-tog')||t.classList.contains('sk-task')||t.classList.contains('wk-done');
+ if(!done)return;
+ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ window._mxPop={key:t.dataset.id||t.dataset.k||null,id:t.dataset.id||null,k:t.dataset.k||null};
+},true);
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  const m=window._mxPop;
+  if(m){
+   window._mxPop=null;
+   const sel=m.id?`[data-id="${CSS.escape(m.id)}"]`:(m.k?`[data-k="${CSS.escape(m.k)}"]`:null);
+   const el=sel&&document.querySelector(sel);
+   if(el){
+    const tg=el.closest('.hb-row,.sk-task,.wk-row,.ap-opt,.ap-card,.card')||el;
+    tg.classList.add('mx-pop');
+    const chk=el.querySelector&&el.querySelector('.sk-chk,.hb-tog');if(chk)chk.classList.add('mx-glow');
+   }
   }
   return r;
  };
