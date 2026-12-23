@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.140';
+const APP_VER='2026-12-31.143';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -12401,6 +12401,109 @@ document.addEventListener('click',e=>{
     const chk=el.querySelector&&el.querySelector('.sk-chk,.hb-tog');if(chk)chk.classList.add('mx-glow');
    }
   }
+  return r;
+ };
+})();
+
+/* ===== 2026-12-31.141-142 · Dialogs fit every phone width; floating bottom bar and + button stay fixed to the screen ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ #modal .sheet{box-sizing:border-box;max-width:min(92vw,460px);width:min(92vw,460px)}
+ #modal .sheet:has(.sm-panel){padding:22px 20px!important}
+ .sm-panel,.sm-panel *{box-sizing:border-box;min-width:0}
+ .sm-panel{width:100%;max-width:100%}
+ .sm-row{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(96px,128px);align-items:center;gap:12px}
+ .sm-row>div:first-child{min-width:0}
+ .sm-row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .sm-row small{display:block}
+ .sm-row input,.sm-card input{width:100%!important;min-width:0;max-width:128px;justify-self:end;height:44px;font-size:16px}
+ .sm-card .sm-row{grid-template-columns:auto minmax(96px,128px)}
+ .sm-card .sm-row>span{font-size:16px!important;font-weight:800;padding-left:2px}
+ .sm-foot{grid-template-columns:1fr 1fr!important}
+ .sm-foot .ui-btn{min-width:0;width:100%}
+ .sm-panel p{overflow-wrap:anywhere}
+ @media (max-width:380px){.sm-row{grid-template-columns:minmax(0,1fr) 96px}.sm-row input{max-width:96px}}
+ #app.mx-enter{animation:mxAscend var(--mx-d2) var(--mx-ease) backwards!important}
+ #app.mx-enter>*:not(.bn):not(.fab):not(.mt-fab):not(.sb){animation:mxCard .5s var(--mx-ease) backwards}
+ #app.mx-enter>.bn,#app.mx-enter>.fab,#app.mx-enter>.mt-fab{animation:none!important;transform:none}
+ `;
+ document.head.appendChild(st);
+})();
+
+/* ===== 2026-12-31.143 · Attendance shows only settled / not settled; empty sections collapse to their heading and open on tap ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .mx-status{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:16px;border-radius:20px;border:1px solid var(--bd,rgba(127,127,127,.2));background:var(--cd)}
+ .mx-status .dot{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;font-size:22px}
+ .mx-status.ok .dot{background:rgba(16,185,129,.14)}
+ .mx-status.no .dot{background:rgba(245,158,11,.16)}
+ .mx-status b{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em}
+ .mx-status small{display:block;font-size:12px;color:var(--mu);margin-top:3px;line-height:1.45}
+ .mx-acc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;background:none;border:0;padding:4px 0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+ .mx-acc-head .chev{transition:transform .35s cubic-bezier(.2,.8,.2,1);font-size:14px;color:var(--mu)}
+ .mx-acc.open .mx-acc-head .chev{transform:rotate(180deg)}
+ .mx-acc-meta{font-size:12px;color:var(--mu);font-weight:700}
+ .mx-acc-body{display:none}
+ .mx-acc.open .mx-acc-body{display:block}
+ .mx-acc.empty .mx-acc-head b{color:var(--mu);font-weight:700}
+ `;
+ document.head.appendChild(st);
+})();
+const MX_HIDE_ATT=/^(Basic|Fixed benefits|Attendance-linked|Deductions|Gross|Received|Balance|Payment history|Outstanding|Net payable)/i;
+function mxStatusCard(r,ym){
+ const st=payStatus(r,ym,'salary');
+ const set=(AT(r).set||[]).filter(x=>x.ym===ym);
+ const last=set.slice().sort((a,b)=>(a.date<b.date?1:-1))[0];
+ const adj=set.find(x=>x.adj);
+ const settled=st==='settled';
+ const txt=settled?'Settled for '+mlabel(ym):'Not settled yet';
+ const sub=settled?(adj?'Balance closed'+(last?' on '+last.date:'')+(adj.manual?' (manual settlement)':' (small adjustment recorded)'):(last?'Last payment on '+last.date:'Paid in full')):(set.length?'A payment is recorded. Balance still pending.':'No payment recorded for this month.');
+ return `<div class="mx-status ${settled?'ok':'no'}"><div class="dot">${settled?'✅':'⏳'}</div><div><b>${txt}</b><small>${esc(sub)}</small></div></div>`;
+}
+function mxAttDecorate(){
+ if(U.view!=='att')return;
+ const app=document.getElementById('app');if(!app)return;
+ const r=R(U.ar),ym=U.am;if(!r||!ym)return;
+ // hide money sections on Attendance
+ app.querySelectorAll('.card').forEach(c=>{
+  if(c.dataset.mxHidden)return;
+  const head=(c.textContent||'').trim().slice(0,40);
+  if(MX_HIDE_ATT.test(head)&&/₹|Basic|benefit|Deduct|Balance|Payment history/i.test(c.textContent)){c.style.display='none';c.dataset.mxHidden='1'}
+ });
+ // one status card above the attendance calendar
+ if(!app.querySelector('.mx-status')){
+  const anchor=[...app.querySelectorAll('.card')].find(c=>/Present|Half days|Absent/.test(c.textContent));
+  if(anchor)anchor.insertAdjacentHTML('beforebegin',mxStatusCard(r,ym));
+ }
+}
+function mxAccordions(){
+ const app=document.getElementById('app');if(!app)return;
+ if(U.view!=='pays'&&U.view!=='att')return;
+ app.querySelectorAll('.card').forEach((c,i)=>{
+  if(c.dataset.mxAcc||c.style.display==='none')return;
+  const head=(c.textContent||'').trim().slice(0,30);
+  if(!/^(Fixed benefits|Attendance-linked|Deductions|Payment history|Extras)/i.test(head))return;
+  const kids=[...c.children];if(kids.length<2)return;
+  const filled=c.querySelectorAll('.ap-row,.ben-row,.ded-row,.row').length>0||/₹[1-9]/.test(c.textContent.replace(head,''));
+  const wrap=document.createElement('div');wrap.className='mx-acc'+(filled?' open':' empty');wrap.dataset.mxAcc=head;
+  const headBtn=document.createElement('button');headBtn.type='button';headBtn.className='mx-acc-head';
+  const title=kids[0].cloneNode(true);
+  headBtn.innerHTML=`<span style="display:flex;align-items:center;gap:10px;min-width:0"></span><span class="mx-acc-meta">${filled?'Filled':'Empty'}</span><span class="chev">▼</span>`;
+  headBtn.firstElementChild.appendChild(title);
+  const body=document.createElement('div');body.className='mx-acc-body';
+  kids.slice(1).forEach(k=>body.appendChild(k));
+  wrap.appendChild(headBtn);wrap.appendChild(body);
+  c.innerHTML='';c.appendChild(wrap);c.dataset.mxAcc='1';
+  headBtn.addEventListener('click',()=>{wrap.classList.toggle('open')});
+ });
+}
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  try{mxAttDecorate();mxAccordions()}catch(e){}
   return r;
  };
 })();
