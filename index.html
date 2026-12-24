@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.143';
+const APP_VER='2026-12-31.152';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -12504,6 +12504,267 @@ function mxAccordions(){
  render=function(){
   const r=base.apply(this,arguments);
   try{mxAttDecorate();mxAccordions()}catch(e){}
+  return r;
+ };
+})();
+
+/* ===== 2026-12-31.144 · Visibility fix (theme-aware text) and a redesigned Attendance screen ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ /* theme-aware text on every settlement control, light and dark */
+ .ui-ghost,.ui-ghost *{color:var(--tx,#0f172a)!important}
+ .sm-panel h3,.sm-panel b,.sm-panel label,.sm-panel input{color:var(--tx,#0f172a)!important}
+ .sm-panel p,.sm-row small,.sm-head p{color:var(--mu,#64748b)!important}
+ .sm-panel{background:transparent}
+ .sm-card,.sm-row{border-color:var(--bd,rgba(127,127,127,.22))!important}
+ .sm-card input,.sm-row input{background:var(--bg2,rgba(127,127,127,.08))!important;color:var(--tx,inherit)!important;border:1px solid var(--bd,rgba(127,127,127,.25))!important;border-radius:12px}
+
+ /* Attendance: one title, calm rhythm, room above the floating controls */
+ body[data-v="att"] #app .ph{display:none}
+ body[data-v="att"] #app{padding-bottom:140px}
+ body[data-v="att"] #app .card{border-radius:22px!important;border:1px solid var(--bd,rgba(127,127,127,.18))!important;box-shadow:0 1px 2px rgba(15,23,42,.05),0 14px 30px -24px rgba(15,23,42,.4)}
+ body[data-v="att"] #app .yr{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}
+ body[data-v="att"] #app .yr::-webkit-scrollbar{display:none}
+ body[data-v="att"] #app .yr button{flex:0 0 auto;min-width:64px;height:40px;border-radius:999px;border:1px solid var(--bd,rgba(127,127,127,.25));background:transparent;color:var(--mu,#64748b);font:inherit;font-size:14px;font-weight:750;cursor:pointer;transition:background .3s,color .3s,transform .2s}
+ body[data-v="att"] #app .yr button.on{background:linear-gradient(135deg,#6366f1,#22d3ee);color:#fff;border-color:transparent;box-shadow:0 10px 20px -12px rgba(99,102,241,.8)}
+ body[data-v="att"] #app .yr button:active{transform:scale(.96)}
+ body[data-v="att"] #app .tabs,body[data-v="att"] #app .mon{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ body[data-v="att"] #app .card button[class*="s-"]{min-height:58px;border-radius:16px!important;border:1px solid var(--bd,rgba(127,127,127,.2))!important;background:var(--cd)!important;color:var(--tx)!important;font-weight:750;font-size:14px;cursor:pointer;transition:transform .2s,background .3s,border-color .3s}
+ body[data-v="att"] #app .card button[class*="s-"]:active{transform:scale(.95)}
+ body[data-v="att"] #app .card button.s-ok{background:rgba(16,185,129,.13)!important;border-color:rgba(16,185,129,.45)!important;color:#047857!important}
+ body[data-v="att"] #app .card button.s-pa{background:rgba(245,158,11,.15)!important;border-color:rgba(245,158,11,.5)!important;color:#b45309!important}
+ body[data-v="att"] #app .card button.s-pe{background:rgba(244,63,94,.12)!important;border-color:rgba(244,63,94,.45)!important;color:#be123c!important}
+ body[data-v="att"] #app .card button.on{outline:2px solid #6366f1;outline-offset:2px;box-shadow:0 8px 18px -10px rgba(99,102,241,.7)}
+ body[data-v="att"] #app .mx-status{border-radius:24px!important;padding:20px!important;gap:16px!important}
+ body[data-v="att"] #app .mx-status b{font-size:19px!important}
+ body[data-v="att"] #app .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+ body[data-v="att"] #app .cal .wd{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mu,#64748b);text-align:center;padding:4px 0}
+ body[data-v="att"] #app .ad{aspect-ratio:1/1;border-radius:14px;display:grid;place-items:center;font-size:14px;font-weight:750;font-variant-numeric:tabular-nums;border:1px solid transparent;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+ body[data-v="att"] #app .ad:active{transform:scale(.92)}
+ body[data-v="att"] #app .ad.blank{background:transparent}
+ body[data-v="att"] #app .legend{display:flex;flex-wrap:wrap;gap:10px 14px;font-size:12px;color:var(--mu,#64748b);margin-top:10px}
+ body[data-v="att"] #app .kp{border-radius:20px!important;padding:16px!important}
+ body[data-v="att"] #app .kp b{font-size:24px;font-weight:800;letter-spacing:-.02em}
+ body[data-v="att"] #app .kp small{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mu,#64748b)}
+ body[data-v="att"] #app .btn{min-height:46px;border-radius:14px;font-weight:750}
+ @media (max-width:380px){body[data-v="att"] #app .tabs,body[data-v="att"] #app .mon{grid-template-columns:repeat(3,minmax(0,1fr))}}
+ `;
+ document.head.appendChild(st);
+})();
+
+/* ===== 2026-12-31.144b · Attendance polish: full-width company card, 4x3 month grid, dark-aware sheet ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ body[data-v="att"] #app .card{width:100%;box-sizing:border-box;min-width:0}
+ body[data-v="att"] #app button[data-a="amset"]{color:var(--tx)!important;background:var(--cd)!important;border:1px solid var(--bd,rgba(127,127,127,.22))!important;min-width:0;width:100%;min-height:52px;border-radius:16px!important;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
+ body[data-v="att"] #app button[data-a="amset"].s-ok{background:rgba(16,185,129,.13)!important;border-color:rgba(16,185,129,.45)!important;color:#047857!important}
+ body[data-v="att"] #app button[data-a="amset"].s-pa{background:rgba(245,158,11,.15)!important;border-color:rgba(245,158,11,.5)!important;color:#b45309!important}
+ body[data-v="att"] #app button[data-a="amset"].s-pe{background:rgba(244,63,94,.12)!important;border-color:rgba(244,63,94,.45)!important;color:#be123c!important}
+ body[data-v="att"] #app button[data-a="amset"].on{outline:2px solid #6366f1;outline-offset:2px}
+ #modal .sheet:has(.sm-panel){background:var(--cd,#fff)!important;color:var(--tx,#0f172a)!important}
+ `;
+ document.head.appendChild(st);
+})();
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  if(U.view==='att'){
+   const role=R(U.ar);
+   if(role){
+    const mb=[...document.querySelectorAll('#app button[data-a="amset"]')];
+    if(mb.length>1){
+     const lcaOf=(a,b)=>{const seen=new Set();for(let x=a;x;x=x.parentElement)seen.add(x);for(let y=b;y;y=y.parentElement)if(seen.has(y))return y;return null};
+     const box=lcaOf(mb[0],mb[mb.length-1]);
+     if(box&&!box.dataset.mxGrid){
+      box.dataset.mxGrid='1';box.style.display='grid';box.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';box.style.gap='8px';box.style.overflow='visible';
+      mb.forEach(b=>{let e=b;while(e&&e.parentElement!==box)e=e.parentElement;if(e&&e!==b)e.style.display='contents'});
+     }
+    }
+    const cur=[...document.querySelectorAll('#app .card')].find(c=>/CURRENT/.test(c.textContent)&&c.textContent.length<200);
+    if(cur){cur.style.width='100%';cur.style.maxWidth='none';cur.style.display='block';cur.style.boxSizing='border-box';cur.style.justifySelf='stretch';cur.style.alignSelf='stretch';const pa=cur.parentElement;if(pa){pa.style.width='100%';pa.style.display='flex';pa.style.flexDirection='column';pa.style.alignItems='stretch'}}
+    document.querySelectorAll('#app button[data-a="amset"]').forEach(b=>{
+     const m=b.dataset.v;if(!m)return;
+     const st=payStatus(role,m,'salary');
+     const has=(AT(role).set||[]).some(x=>x.ym===m);
+     b.classList.remove('s-ok','s-pa','s-pe');
+     if(st==='settled'&&has)b.classList.add('s-ok');
+     else if(has)b.classList.add('s-pa');
+     else if(calcPay(role,m).estimate)b.classList.add('s-pe');
+    });
+   }
+  }
+  return r;
+ };
+})();
+
+/* ===== 2026-12-31.144c · Month grid and company card, set in the stylesheet ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ body[data-v="att"] #app .card .yr{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;overflow:visible!important;padding:0!important}
+ body[data-v="att"] #app .card .yr>button{min-width:0!important;width:100%!important;flex:none!important}
+ body[data-v="att"] #app .wrap,body[data-v="att"] #app .wrap>*{width:100%!important;max-width:100%!important;box-sizing:border-box!important;justify-self:stretch!important;align-self:stretch!important}
+ body[data-v="att"] #app .wrap>div>div:first-child{min-width:0}
+ body[data-v="att"] #app .card:has(> .r2),body[data-v="att"] #app .card:has(.ch){min-width:0}
+ `;
+ document.head.appendChild(st);
+})();
+
+/* ===== 2026-12-31.144d · Company card full width; settlement sheet follows the theme ===== */
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  if(false){
+   const role=R(U.ar);
+   const org=role&&role.org;
+   const hit=org&&[...document.querySelectorAll('#app *')].find(el=>el.children.length<6&&(el.textContent||'').trim()===org);
+   if(hit){
+    let box=hit;
+    while(box.parentElement&&box.parentElement.id!=='app'&&(box.parentElement.textContent||'').indexOf(org)>=0&&box.parentElement.parentElement){
+     const par=box.parentElement;
+     if((par.textContent||'').match(/current/i)){box=par}else break;
+    }
+    const kids=[...document.querySelectorAll('#app *')].filter(el=>el.textContent&&el.textContent.trim()===org);
+    box.style.width='100%';box.style.maxWidth='100%';box.style.boxSizing='border-box';box.style.display='block';
+    if(box.parentElement&&box.parentElement.id!=='app'){box.parentElement.style.width='100%';box.parentElement.style.display='block'}
+   }
+  }
+  return r;
+ };
+})();
+(function(){
+ const base=H.setmin;
+ H.setmin=function(){
+  const r=base.apply(this,arguments);
+  const sh=document.querySelector('#modal .sheet');
+  if(sh){const cs=getComputedStyle(document.body);sh.style.background=cs.getPropertyValue('--cd').trim()||'#ffffff';sh.style.color=cs.getPropertyValue('--tx').trim()||'#0f172a'}
+  return r;
+ };
+})();
+
+/* ===== 2026-12-31.144e · Company selector: a clear horizontal strip of company cards ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ body[data-v="att"] #app .atrack{display:flex!important;gap:10px!important;overflow-x:auto!important;padding:4px 2px 12px!important;scroll-snap-type:x proximity;scrollbar-width:none}
+ body[data-v="att"] #app .atrack::-webkit-scrollbar{display:none}
+ body[data-v="att"] #app .atc{flex:0 0 auto!important;min-width:210px!important;max-width:260px;height:auto!important;min-height:86px;padding:14px 16px!important;text-align:left!important;border-radius:20px!important;border:1px solid var(--bd,rgba(127,127,127,.22))!important;background:var(--cd)!important;color:var(--tx)!important;font:inherit;cursor:pointer;scroll-snap-align:start;white-space:normal;line-height:1.3;transition:transform .2s,border-color .3s,box-shadow .3s}
+ body[data-v="att"] #app .atc:active{transform:scale(.97)}
+ body[data-v="att"] #app .atc.on{border-color:rgba(16,185,129,.6)!important;background:rgba(16,185,129,.10)!important;box-shadow:0 14px 26px -18px rgba(16,185,129,.7)}
+ `;
+ document.head.appendChild(st);
+})();
+
+/* ===== 2026-12-31.150 · Attendance calendar and status area: cards always visible, payment cards kept off this screen ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ body[data-v="att"] #app .card,body[data-v="att"] #app .wrap>*{animation:none!important;opacity:1!important;transform:none!important}
+ body[data-v="att"] #app .cal .ad{font-size:14px}
+ body[data-v="att"] #app .cal .ad:not(.blank){background:var(--cd);border-color:var(--bd,rgba(127,127,127,.2))}
+ `;
+ document.head.appendChild(st);
+})();
+(function(){
+ const base=mxAttDecorate;
+ mxAttDecorate=function(){
+  base.apply(this,arguments);
+  const app=document.getElementById('app');if(!app||U.view!=='att')return;
+  app.querySelectorAll('.card').forEach(c=>{
+   if(c.style.display==='none')return;
+   const head=(c.textContent||'').trim().slice(0,30);
+   if(/^Benefits\s*&\s*deductions/i.test(head)){c.style.display='none';c.dataset.mxHidden='1'}
+  });
+ };
+})();
+
+/* ===== 2026-12-31.150b · Final pass on Attendance: payment-amount cards stay off this screen after every redraw ===== */
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  if(U.view==='att'){
+   const hd=[...document.querySelectorAll('#app *')].find(el=>el.children.length<4&&/^Benefits\s*&\s*deductions/i.test((el.textContent||'').trim()));
+   if(hd){let box=hd;while(box.parentElement&&box.parentElement.id!=='app'&&!/wrap|mn/.test(String(box.parentElement.className))&&box.parentElement.parentElement){box=box.parentElement}box.style.display='none';box.dataset.mxHidden='1'}
+  }
+  return r;
+ };
+})();
+
+/* ===== 2026-12-31.151 · Attendance: overtime keeps hours and logging; money lines (rates, totals) are kept on Payments ===== */
+(function(){
+ const base=render;
+ const MONEY=/hourly rate|per hour|₹\/h|monthly total|suggested hourly|₹/i;
+ render=function(){
+  const r=base.apply(this,arguments);
+  if(U.view==='att'){
+   const cands=[...document.querySelectorAll('#app p, #app span, #app div, #app small, #app b, #app strong')].filter(el=>{
+    if(el.closest('[data-mx-hidden]'))return false;
+    if(el.querySelector('button,input'))return false;
+    const t=(el.textContent||'').trim();
+    if(!t||t.length>160)return false;
+    if(/log overtime|rules/i.test(t))return false;
+    return MONEY.test(t)&&el.children.length<=4;
+   });
+   cands.forEach(el=>{
+    if(cands.some(o=>o!==el&&el.contains(o)))return;
+    if(el.parentElement&&[...el.parentElement.children].some(c=>c!==el&&c.querySelector&&c.querySelector('button')))return;
+    el.style.display='none';el.dataset.mxHidden='1';
+   });
+   const hideIf=(re)=>{[...document.querySelectorAll('#app *')].forEach(el=>{
+    if(el.closest('[data-mx-hidden]'))return;
+    if(el.querySelector('button,input'))return;
+    const t=(el.textContent||'').trim();
+    if(t.length>220||!re.test(t))return;
+    const kids=[...el.children].filter(k=>re.test((k.textContent||'').trim()));
+    if(kids.length)return;
+    el.style.display='none';el.dataset.mxHidden='1';
+   })};
+   hideIf(/^₹\s*[\d.,]+\s*per hour/i);
+   hideIf(/^Suggested hourly rate/i);
+   hideIf(/^Amount this month/i);
+   hideIf(/^₹\s*PER HOUR$/i);
+   document.querySelectorAll('#app input[placeholder="0"]').forEach(inp=>{
+    const cell=inp.parentElement;
+    if(cell&&/PER HOUR/i.test(cell.textContent||'')){cell.style.display='none';cell.dataset.mxHidden='1'}
+   });
+   document.querySelectorAll('#app input[placeholder="₹/h"]').forEach(inp=>{
+    const row=inp.closest('div')||inp;let box=row;
+    while(box.parentElement&&box.parentElement.id!=='app'&&!box.parentElement.querySelector('button')&&box.parentElement.parentElement){box=box.parentElement}
+    if(box.querySelector('button'))box=inp.parentElement;
+    if(box&&!box.querySelector('button')){box.style.display='none';box.dataset.mxHidden='1'}
+   });
+  }
+  return r;
+ };
+})();
+
+/* ===== 2026-12-31.152 · Salary statement moves from Attendance to Payments ===== */
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  const btns=[...document.querySelectorAll('#app button[data-a="stmt"]')];
+  if(U.view==='att'){
+   btns.forEach(b=>{b.style.display='none';b.dataset.mxHidden='1'});
+  }
+  if(U.view==='pays'&&!document.querySelector('#app button[data-mx-stmt]')){
+   const host=document.querySelector('#app .pay-actions')||document.querySelector('#app');
+   const btn=document.createElement('button');
+   btn.type='button';btn.dataset.a='stmt';btn.dataset.mxStmt='1';
+   btn.className='ui-btn ui-ghost';btn.textContent='Salary statement';
+   btn.style.width='100%';
+   if(host&&host.classList.contains('pay-actions')){host.appendChild(btn)}
+   else{
+    const anchor=[...document.querySelectorAll('#app button')].find(b=>/Export PDF/.test(b.textContent));
+    if(anchor&&anchor.parentElement){anchor.parentElement.insertBefore(btn,anchor.nextSibling)}
+    else if(host){host.insertBefore(btn,host.firstChild)}
+   }
+  }
   return r;
  };
 })();
