@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.152';
+const APP_VER='2026-12-31.153';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -12765,6 +12765,87 @@ function mxAccordions(){
     else if(host){host.insertBefore(btn,host.firstChild)}
    }
   }
+  return r;
+ };
+})();
+
+/* ===== 2026-12-31.153 · Benefits & deductions restored on Payments (add items, links stored), collapsed when empty ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .ben-wrap{margin-top:12px}
+ .ben-head{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;user-select:none}
+ .ben-head .ben-t{display:flex;align-items:center;gap:10px;min-width:0;font-weight:800;font-size:15px}
+ .ben-head .ben-meta{font-size:12px;font-weight:700;color:var(--mu,#64748b)}
+ .ben-chev{transition:transform .35s cubic-bezier(.2,.8,.2,1);color:var(--mu,#64748b);font-size:12px}
+ .ben-wrap.open .ben-chev{transform:rotate(180deg)}
+ .ben-body{display:none;margin-top:12px}
+ .ben-wrap.open .ben-body{display:block}
+ .ben-wrap.empty .ben-meta{opacity:.9}
+ `;
+ document.head.appendChild(st);
+})();
+function benCardFromAtt(){
+ const r=R(U.ar),ym=U.am;
+ if(!r||!ym)return null;
+ const prev=U.view;
+ let html='';
+ try{html=attV()}catch(e){return null}
+ const doc=new DOMParser().parseFromString('<div id="x">'+html+'</div>','text/html');
+ const card=[...doc.querySelectorAll('.card')].find(c=>/Benefits\s*&(amp;)?\s*deductions/i.test(c.textContent||''));
+ return card?card.outerHTML:null;
+}
+function benPlace(){
+ if(U.view!=='pays')return;
+ const app=document.getElementById('app');if(!app)return;
+ const r=R(U.ar);if(!r)return;
+ const have=app.querySelector('[data-ben-card]');
+ if(have){have.dataset.benKeep='1';return}
+ const html=benCardFromAtt();
+ if(!html)return;
+ const holder=document.createElement('div');
+ holder.innerHTML=html;
+ const card=holder.firstElementChild;
+ if(!card)return;
+ card.setAttribute('data-ben-card','1');
+ card.classList.add('ben-wrap');
+ const count=((AT(r).ben||[]).length)+((AT(r).ded||[]).length);
+ const head=card.firstElementChild;
+ const body=document.createElement('div');body.className='ben-body';
+ const rest=[...card.children].slice(1);
+ rest.forEach(k=>body.appendChild(k));
+ if(head){
+  const meta=document.createElement('span');meta.className='ben-meta';meta.textContent=count?count+' item'+(count>1?'s':''):'Empty';
+  const title=head.querySelector('b');
+  const t=document.createElement('span');t.className='ben-t';
+  if(title){t.appendChild(title.cloneNode(true))}
+  const chev=document.createElement('span');chev.className='ben-chev';chev.textContent='▼';
+  const addBtn=head.querySelector('button');
+  head.className='ben-head';
+  head.innerHTML='';
+  head.appendChild(t);head.appendChild(meta);
+  if(addBtn)head.appendChild(addBtn);
+  head.appendChild(chev);
+  head.addEventListener('click',e=>{if(e.target.closest('button'))return;card.classList.toggle('open')});
+ }
+ card.innerHTML='';
+ if(head)card.appendChild(head);
+ card.appendChild(body);
+ card.classList.toggle('open',count>0);
+ card.classList.toggle('empty',count===0);
+ const wrap=app.querySelector('.wrap')||app;
+ wrap.appendChild(card);
+}
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  try{
+   if(U.view==='pays'){
+    document.querySelectorAll('#app [data-ben-card]').forEach(c=>c.remove());
+    benPlace();
+   }
+  }catch(e){}
   return r;
  };
 })();
