@@ -1746,7 +1746,7 @@ function monthStats(r,ym){const a=AT(r),n=dim(ym),cnt={P:0,H:0,L:0,HD:0,A:0,U:0}
   for(let d=1;d<=n;d++){const ds=ym+'-'+String(d).padStart(2,'0'),st=a.days[ds],off=dayOff(ds);if(!off)wd++;if(st){cnt[st]++;const c=CRD[st];if(off)extra+=c;else paid+=c}}
   return{wd,cnt,paid,extra,marked:Object.keys(a.days).some(k=>k.startsWith(ym))}}
 function calcPay(r,ym){const a=AT(r),st=monthStats(r,ym),basic=payAt(r,ym),
-  fx=a.ben.filter(b=>b.k!='att').reduce((s,b)=>s+(+b.amt||0),0),
+  fx=a.ben.filter(b=>b.k!='att').reduce((s,b)=>s+(b.k==='mon'?(+((a.mon||{})[b.id]||{})[ym]||0):(+b.amt||0)),0),
   at=a.ben.filter(b=>b.k=='att').reduce((s,b)=>s+(+b.amt||0),0),
   ded=a.ded.reduce((s,b)=>s+(+b.amt||0),0),
   f=st.marked&&st.wd?Math.min(1,st.paid/st.wd):null,estimate=f===null,fac=estimate?1:f,
@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.153';
+const APP_VER='2026-12-31.154';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -3297,7 +3297,7 @@ render=function(){_render17();paintMonthLock()};
 function recvFor(r,ym,comp){return (AT(r).set||[]).filter(x=>x.ym===ym&&((x.comp||'salary')===comp)).reduce((q,x)=>q+(+x.amt||0),0)}
 function compList(r,ym){const a=AT(r),c=calcPay(r,ym),cnt=monthStats(r,ym).cnt,list=[];
  list.push({id:'salary',name:'Salary (basic, prorated)',exp:c.basic*c.fac});
- a.ben.forEach(b=>{let e;if(b.k==='day')e=(+b.amt||0)*(cnt.P+(b.half?0.5*cnt.H:0));else if(b.k==='att')e=(+b.amt||0)*c.fac;else e=+b.amt||0;list.push({id:b.id,name:b.name+(b.k==='day'?' (per day)':b.k==='att'?' (prorated)':''),exp:e})});
+ a.ben.forEach(b=>{let e;if(b.k==='day')e=(+b.amt||0)*(cnt.P+(b.half?0.5*cnt.H:0));else if(b.k==='att')e=(+b.amt||0)*c.fac;else e=(b.k==='mon')?(+((a.mon||{})[b.id]||{})[ym]||0):(+b.amt||0);list.push({id:b.id,name:b.name+(b.k==='day'?' (per day)':b.k==='att'?' (prorated)':b.k==='mon'?' (monthly)':''),exp:e})});
  list.push({id:'ot',name:'Overtime',exp:c.ot||0});
  return list}
 function allMonthsRows(){const out=[];RL().forEach(r=>monthsOf(r).forEach(ym=>{out.push({r,ym,c:calcPay(r,ym)})}));return out.sort((a,b)=>b.ym.localeCompare(a.ym))}
@@ -12847,6 +12847,95 @@ function benPlace(){
    }
   }catch(e){}
   return r;
+ };
+})();
+
+/* ===== 2026-12-31.154 · Settlement is checked across every line (salary, benefits, overtime); attendance markers; month picker for the salary statement; day colours; bottom bar ===== */
+function payStatus(r,ym,comp){
+ if(!r||!ym)return 'unknown';
+ const rows=(compList(r,ym)||[]).map(c=>({id:c.id,rem:payRemaining(r,ym,c.id)?payRemaining(r,ym,c.id).rem:0}));
+ const total=rows.reduce((t,x)=>t+Math.max(0,x.rem),0);
+ const any=(AT(r).set||[]).some(x=>x.ym===ym);
+ if(!any&&total>0.5)return 'pending';
+ if(total<=0.5)return 'settled';
+ const adj=(AT(r).set||[]).some(x=>x.ym===ym&&x.adj);
+ return (adj&&total<settleMinFor(r))?'settled':(any?'partial':'pending');
+}
+function mxMonthLine(r,ym){
+ const rows=(compList(r,ym)||[]);
+ const total=rows.reduce((t,c)=>t+Math.max(0,(payRemaining(r,ym,c.id)||{rem:c.exp}).rem),0);
+ return Math.round(total);
+}
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ /* day colours follow the legend */
+ body[data-v="att"] #app .ad.P{background:rgba(16,185,129,.16)!important;border-color:rgba(16,185,129,.55)!important;color:#047857!important}
+ body[data-v="att"] #app .ad.H{background:rgba(245,158,11,.18)!important;border-color:rgba(245,158,11,.6)!important;color:#b45309!important}
+ body[data-v="att"] #app .ad.A{background:rgba(239,68,68,.15)!important;border-color:rgba(239,68,68,.6)!important;color:#b91c1c!important}
+ body[data-v="att"] #app .ad.L{background:rgba(59,130,246,.15)!important;border-color:rgba(59,130,246,.6)!important;color:#1d4ed8!important}
+ body[data-v="att"] #app .ad.HD{background:rgba(139,92,246,.16)!important;border-color:rgba(139,92,246,.6)!important;color:#6d28d9!important}
+ body[data-v="att"] #app .ad.U{background:rgba(100,116,139,.16)!important;border-color:rgba(100,116,139,.6)!important;color:#334155!important}
+ body[data-v="att"] #app .ad.off{background:rgba(127,127,127,.08)!important;color:var(--mu)!important}
+ body[data-v="att"] #app .ad.tod{outline:2px solid #6366f1;outline-offset:1px}
+ body[data-v="att"] #app .ad small{font-size:9px;font-weight:800;letter-spacing:.02em;opacity:.9}
+ /* equal KPI cards */
+ body[data-v="att"] #app div:has(> .kp){align-items:stretch!important}
+ body[data-v="att"] #app .kp{min-height:112px;height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}
+ /* month tiles: live month and unsettled months */
+ body[data-v="att"] #app button[data-a="amset"]{position:relative}
+ body[data-v="att"] #app button[data-a="amset"][data-now]::after{content:'LIVE';position:absolute;top:-7px;right:6px;font-size:8px;font-weight:900;letter-spacing:.08em;padding:2px 6px;border-radius:999px;background:linear-gradient(135deg,#6366f1,#22d3ee);color:#fff}
+ body[data-v="att"] #app button[data-a="amset"].s-pa{background:rgba(245,158,11,.14)!important;border:1.5px solid rgba(245,158,11,.7)!important;color:#b45309!important}
+ body[data-v="att"] #app button[data-a="amset"].s-pe{background:rgba(239,68,68,.10)!important;border:1.5px dashed rgba(239,68,68,.7)!important;color:#b91c1c!important}
+ body[data-v="att"] #app button[data-a="amset"].s-ok{background:rgba(16,185,129,.13)!important;border:1.5px solid rgba(16,185,129,.55)!important;color:#047857!important}
+ /* bottom bar: six equal items, Aptitude always visible */
+ nav.bn{gap:0}
+ nav.bn>button,nav.bn>a{flex:1 1 0!important;min-width:0!important;max-width:none!important}
+ nav.bn button span:last-child{white-space:nowrap;overflow:visible;max-width:100%;font-size:10px!important;letter-spacing:-.02em}
+ `;
+ document.head.appendChild(st);
+})();
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  try{
+   const bn=document.querySelector('nav.bn');
+   if(bn){const sk=bn.querySelector('button[data-v="skills"]');if(sk){sk.innerHTML='<span style="font-size:18px;line-height:1">🧠</span><span>Aptitude</span>'}}
+   if(U.view==='att'){
+    const role=R(U.ar),today=td().slice(0,7);
+    if(role){
+     document.querySelectorAll('#app button[data-a="amset"]').forEach(b=>{
+      const m=b.dataset.v;if(!m)return;
+      b.classList.remove('s-ok','s-pa','s-pe');
+      if(m===today)b.dataset.now='1';else delete b.dataset.now;
+      const pst=payStatus(role,m);
+      const has=(AT(role).set||[]).some(x=>x.ym===m)||Object.keys(AT(role).days||{}).some(k=>k.startsWith(m));
+      if(pst==='settled'&&has)b.classList.add('s-ok');
+      else if(has&&pst!=='settled')b.classList.add(pst==='partial'?'s-pa':'s-pe');
+     });
+    }
+   }
+  }catch(e){}
+  return r;
+ };
+})();
+/* Salary statement: choose the month first */
+(function(){
+ const base=H.stmt;
+ H.stmt=function(t){
+  const r=R(U.ar);if(!r)return base.apply(this,arguments);
+  const months=[...new Set([...monthsOf(r),U.am].filter(Boolean))].sort().reverse();
+  const cur=U.am;
+  const lbl=ym=>{const st=payStatus(r,ym);return (st==='settled'?'✓ Settled':st==='partial'?'Partly paid':'Pending')};
+  modal(`<div class="sm-panel"><div class="sm-head"><h3>Salary statement</h3><p>Choose the month to print.</p></div>
+   <div style="display:grid;gap:8px;margin:12px 0">${months.map(ym=>`<button type="button" class="ui-btn ${ym===cur?'ui-primary':'ui-ghost'}" data-a="stmtpick" data-v="${ym}" style="justify-content:space-between;width:100%"><span>${mlabel(ym)}</span><span style="font-size:12px;opacity:.85">${lbl(ym)}</span></button>`).join('')}</div>
+   <div class="sm-foot"><button type="button" class="ui-btn ui-ghost" data-a="mx">Cancel</button></div></div>`);
+ };
+ H.stmtpick=function(t){
+  U.am=t.dataset.v;
+  if(typeof close==='function')close();
+  base();
  };
 })();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
