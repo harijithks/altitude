@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.155';
+const APP_VER='2026-12-31.156';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -12946,9 +12946,6 @@ function mxMonthLine(r,ym){
  nav.bn{display:flex!important;overflow:visible!important;padding-left:6px!important;padding-right:6px!important}
  nav.bn>button{flex:1 1 0!important;min-width:0!important;width:auto!important;padding-left:2px!important;padding-right:2px!important}
  nav.bn>button>span:last-child{font-size:10px!important;letter-spacing:-.02em!important;overflow:visible!important;white-space:nowrap!important;max-width:none!important}
- body[data-v="att"] #app div:has(> .kp),body[data-v="att"] #app div:has(> .net){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important}
- body[data-v="att"] #app .kp{min-height:104px!important;height:auto!important}
- body[data-v="att"] #app .net,body[data-v="att"] #app div:has(> .net)>.net{grid-column:1/-1!important}
  body[data-v="att"] #app button[data-a="amset"][data-now]::after{content:none!important}
  body[data-v="att"] #app button[data-a="amset"][data-now]{box-shadow:0 0 0 2px rgba(99,102,241,.45)!important}
  body[data-v="att"] #app button[data-a="amset"][data-now]::before{content:'';position:absolute;top:6px;right:8px;width:7px;height:7px;border-radius:50%;background:#6366f1}
@@ -12997,6 +12994,135 @@ function mxPaymentHistoryPlace(){
     mxPaymentHistoryPlace();
    }
   }catch(e){}
+  return r;
+ };
+})();
+
+/* ===== 2026-12-31.156 · Clean fix: summary cards in tidy pairs; legend colours on day cells; Benefits on Attendance with Edit and Remove; no duplicate on Payments ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .mx-pairs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+ .mx-pairs>*{min-width:0;box-sizing:border-box}
+ .mx-full{grid-column:1/-1}
+ .mx-benedit{border:1px solid var(--bd,rgba(127,127,127,.25));background:transparent;color:var(--tx);border-radius:12px;padding:6px 10px;font:inherit;font-size:12px;font-weight:750;cursor:pointer;margin-right:6px}
+ `;
+ document.head.appendChild(st);
+})();
+function mxPairs(){
+ if(U.view!=='att')return;
+ const app=document.getElementById('app');if(!app)return;
+ app.querySelectorAll('div').forEach(d=>{
+  if(d.dataset.mxPair)return;
+  const kids=[...d.children];
+  if(kids.length>=2&&kids.every(k=>k.classList.contains('kp'))){d.classList.add('mx-pairs');d.dataset.mxPair='1'}
+  if(kids.length>=1&&kids.some(k=>k.classList.contains('net'))&&kids.length===1){/* net stays full width */}
+ });
+ app.querySelectorAll('.net').forEach(n=>{n.classList.add('mx-full')});
+}
+function mxDayColours(){
+ if(U.view!=='att')return;
+ const LCc={P:'#10b981',H:'#f59e0b',A:'#ef4444',L:'#3b82f6',HD:'#8b5cf6',U:'#64748b'};
+ document.querySelectorAll('#app button.ad').forEach(b=>{
+  const code=['P','H','A','L','HD','U'].find(k=>b.classList.contains(k));
+  if(!code){b.style.removeProperty('background');b.style.removeProperty('border-color');b.style.removeProperty('color');return}
+  const c=LCc[code];
+  b.style.setProperty('background',c+'2e','important');
+  b.style.setProperty('border-color',c,'important');
+  b.style.setProperty('color',c,'important');
+  b.style.setProperty('font-weight','800','important');
+ });
+}
+function mxBenItems(r){return {ben:(AT(r).ben||[]),ded:(AT(r).ded||[])}}
+function mxBenEdits(){
+ if(U.view!=='att')return;
+ const app=document.getElementById('app');if(!app)return;
+ app.querySelectorAll('button[data-a="bdel"]').forEach(b=>{
+  if(b.dataset.mxEd)return;
+  b.dataset.mxEd='1';
+  const rowEl=b.parentElement&&b.parentElement.parentElement;
+  if(rowEl&&[...rowEl.querySelectorAll('button')].some(x=>/^\s*edit\s*$/i.test(x.textContent||''))){return}
+  const e=document.createElement('button');
+  e.type='button';e.className='mx-benedit';e.dataset.a='aedit';e.dataset.id=b.dataset.id;e.dataset.t=b.dataset.t;e.dataset.x=b.dataset.bid||b.dataset.x;e.textContent='Edit';
+  b.parentElement.insertBefore(e,b);
+ });
+}
+H.aedit=t=>{
+ const r=R(t.dataset.id);if(!r)return;
+ const list=t.dataset.t==='ded'?AT(r).ded:AT(r).ben;
+ const it=(list||[]).find(x=>x.id===t.dataset.x);if(!it)return toast('Item not found');
+ const isMon=it.k==='mon';
+ const cur=isMon?((AT(r).mon||{})[it.id]||{})[U.am]||0:(+it.amt||0);
+ modal(`<div class="sm-panel"><div class="sm-head"><h3>Edit ${t.dataset.t==='ded'?'deduction':'benefit'}</h3><p>${isMon?'Monthly amount applies to '+mlabel(U.am)+' only.':'Changes apply to every month.'}</p></div>
+  <div style="display:grid;gap:10px;margin:12px 0">
+   <label class="l">Name</label><input class="in" id="ed-name" value="${esc(it.name)}">
+   <label class="l">${isMon?'Amount for '+mlabel(U.am)+' (₹)':'Amount (₹)'}</label><input class="in" id="ed-amt" type="number" min="0" step="0.01" value="${cur}">
+   ${t.dataset.t==='ded'?'':'<label class="l">Link (optional)</label><input class="in" id="ed-link" value="'+esc(it.link||'')+'">'}
+  </div>
+  <div class="sm-foot"><button type="button" class="ui-btn ui-ghost" data-a="mx">Cancel</button><button type="button" class="ui-btn ui-primary" data-a="aesave" data-id="${r.id}" data-t="${t.dataset.t}" data-x="${it.id}">Save changes</button></div></div>`);
+};
+H.aesave=t=>{
+ const r=R(t.dataset.id);if(!r)return;
+ const name=(document.getElementById('ed-name')||{}).value||'';
+ const amt=+((document.getElementById('ed-amt')||{}).value)||0;
+ const link=((document.getElementById('ed-link')||{}).value||'').trim();
+ if(!name.trim())return toast('Enter a name');
+ const a=AT(r);
+ const list=t.dataset.t==='ded'?a.ded:a.ben;
+ const it=(list||[]).find(x=>x.id===t.dataset.x);if(!it)return toast('Item not found');
+ it.name=name.trim();
+ if(it.k==='mon'){a.mon=a.mon||{};a.mon[it.id]=a.mon[it.id]||{};a.mon[it.id][U.am]=amt}
+ else it.amt=amt;
+ if(t.dataset.t!=='ded')it.link=link;
+ save();if(typeof close==='function')close();toast('Saved');render();
+};
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  try{
+   // Benefits & deductions belongs on Attendance (definitions); remove the Payments copy
+   document.querySelectorAll('#app [data-ben-card],#app [data-hist-card-x]').forEach(c=>c.remove());
+   if(U.view==='att'){
+    document.querySelectorAll('#app [data-mx-hidden]').forEach(el=>{
+     const t=(el.textContent||'').trim();
+     if(/^Benefits\s*&\s*deductions/i.test(t)){el.style.display='';delete el.dataset.mxHidden}
+    });
+    const hd=[...document.querySelectorAll('#app *')].find(el=>el.children.length<4&&/^Benefits\s*&\s*deductions/i.test((el.textContent||'').trim()));
+    if(hd){let box=hd;while(box.parentElement&&box.parentElement.id!=='app'&&!/wrap|mn/.test(String(box.parentElement.className))&&box.parentElement.parentElement){box=box.parentElement}box.style.display='';delete box.dataset.mxHidden}
+   }
+   mxPairs();mxDayColours();mxBenEdits();
+  }catch(e){}
+  return r;
+ };
+})();
+
+/* ===== 2026-12-31.156b · Summary tiles in two columns, Net payable full width; one Edit per benefit row ===== */
+function mxKpiGrid(){
+ if(U.view!=='att')return;
+ const app=document.getElementById('app');if(!app)return;
+ const txt=el=>(el.textContent||'').replace(/\s+/g,' ').trim();
+ const leaf=re=>[...app.querySelectorAll('*')].filter(el=>el.children.length<=3&&re.test(txt(el))&&txt(el).length<40&&!el.querySelector('button'));
+ const pres=leaf(/^Present\b/i)[0], half=leaf(/^Half days\b/i)[0];
+ if(!pres||!half)return;
+ let host=pres;
+ while(host&&host!==app&&!host.contains(half)){host=host.parentElement}
+ while(host&&host!==app&&host.parentElement&&host.parentElement.contains(half)&&host.parentElement!==app){
+  if(host.children.length>=2)break; host=host.parentElement;
+ }
+ if(!host||host===app)return;
+ if(host.dataset.mxKpi)return;
+ host.dataset.mxKpi='1';
+ host.style.setProperty('display','grid','important');
+ host.style.setProperty('grid-template-columns','repeat(2,minmax(0,1fr))','important');
+ host.style.setProperty('gap','10px','important');
+ [...host.children].forEach(c=>{c.style.minWidth='0';if(/Net payable/i.test(txt(c))||/NET PAYABLE/i.test(txt(c)))c.style.setProperty('grid-column','1 / -1','important')});
+}
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  try{mxKpiGrid()}catch(e){}
   return r;
  };
 })();
