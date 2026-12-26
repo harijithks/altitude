@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.163';
+const APP_VER='2026-12-31.164';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -13525,6 +13525,47 @@ H.salrev=t=>{const r=R(t.dataset.id);if(!r)return;const a=AT(r);if(a.salOv)delet
      box.innerHTML='<b>Agreed salaries</b><div style="font-size:12px;color:var(--mu);margin-bottom:6px">These months use the amount received, not the calculated salary.</div>'+rows.join('');
      wrap.insertBefore(box,wrap.firstElementChild?wrap.firstElementChild.nextElementSibling:null);
     }
+   }
+  }catch(e){}
+  return r;
+ };
+})();
+
+/* ===== 2026-12-31.164 · Bottom bar lives outside the screen, so tapping a tab never makes it blink; Total hours has one input ===== */
+function mxKeepNavV2(){
+ let node=window._mxNavNode;
+ if(!node||!node.isConnected){
+  const found=document.querySelector('nav.bn');
+  if(!found)return;
+  node=found;window._mxNavNode=node;
+ }
+ if(node.parentElement!==document.body)document.body.appendChild(node);
+ const fresh=[...document.querySelectorAll('#app nav.bn')];
+ fresh.forEach(f=>{
+  if(f===node)return;
+  const ob=[...node.querySelectorAll('button')],cb=[...f.querySelectorAll('button')];
+  if(ob.length===cb.length){
+   [...f.attributes].forEach(a=>{if(node.getAttribute(a.name)!==a.value&&a.name!=='style')node.setAttribute(a.name,a.value)});
+   ob.forEach((b,i)=>{
+    const c=cb[i];
+    [...c.attributes].forEach(a=>{if(b.getAttribute(a.name)!==a.value)b.setAttribute(a.name,a.value)});
+    if(b.innerHTML!==c.innerHTML)b.innerHTML=c.innerHTML;
+   });
+  }
+  node.scrollLeft=f.scrollLeft;
+  f.remove();
+ });
+}
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  try{
+   mxKeepNavV2();
+   const h=document.querySelector('#app input[data-c="otmh"]');
+   if(h&&h.parentElement){
+    const cell=h.parentElement,grid=cell.parentElement;
+    if(grid){[...grid.children].forEach(c=>{if(c!==cell)c.style.display='none'});grid.style.gridTemplateColumns='1fr'}
    }
   }catch(e){}
   return r;
