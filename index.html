@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.160';
+const APP_VER='2026-12-31.163';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -13327,6 +13327,209 @@ H.apai=async()=>{
    </div>`;
  }catch(e){box.innerHTML=`<div class="ap-note">${esc(e.message)}</div>`}
 };
+
+/* ===== 2026-12-31.161 · Benefits: dues in other months are listed with a way to open them; hidden monthly items can be removed; six months in a row, smaller month tabs ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .mx-other{margin-top:10px;padding:12px 14px;border-radius:14px;border:1px solid rgba(245,158,11,.5);background:rgba(245,158,11,.10);font-size:12px;line-height:1.5}
+ .mx-other b{font-weight:800}
+ .mx-other button{all:unset;cursor:pointer;display:inline-block;margin:6px 6px 0 0;padding:6px 10px;border-radius:999px;background:rgba(245,158,11,.18);color:#b45309;font-weight:800;font-size:12px}
+ .mx-chipdel{all:unset;cursor:pointer;margin-left:4px;color:#be123c;font-weight:900;font-size:13px;padding:0 4px}
+ body[data-v="att"] #app button[data-a="amset"]{min-height:40px!important;padding:4px 2px!important;font-size:12px!important;border-radius:12px!important}
+ `;
+ document.head.appendChild(st);
+})();
+function mxDueOther(r,ym){
+ return monthsOf(r).filter(m=>m!==ym).map(m=>({m,due:Math.round(mxMonthLine(r,m))})).filter(x=>x.due>0.5);
+}
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  try{
+   if(U.view==='att'){
+    const role=R(U.ar);
+    // six month tabs in a row
+    const mb=[...document.querySelectorAll('#app button[data-a="amset"]')];
+    if(mb.length>1){
+     const seen=new Set();for(let x=mb[0];x;x=x.parentElement)seen.add(x);
+     let box=null;for(let y=mb[mb.length-1];y;y=y.parentElement){if(seen.has(y)){box=y;break}}
+     if(box&&!box.dataset.mxSix){box.dataset.mxSix='1';box.style.setProperty('grid-template-columns','repeat(6,minmax(0,1fr))','important');box.style.setProperty('gap','6px','important')}
+    }
+    // hidden monthly items: a delete mark on each chip, so they can always be removed
+    document.querySelectorAll('#app button[data-a="bshow"]').forEach(b=>{
+     if(b.nextElementSibling&&b.nextElementSibling.dataset.mxDel)return;
+     const d=document.createElement('button');d.type='button';d.className='mx-chipdel';d.dataset.a='mxcdel';d.dataset.bid=b.dataset.bid;d.dataset.id=role?role.id:'';d.dataset.mxDel='1';d.textContent='×';
+     b.insertAdjacentElement('afterend',d);
+    });
+    // dues in other months: listed, and openable
+    document.querySelectorAll('#app .mx-other').forEach(e=>e.remove());
+    if(false){
+     const others=mxDueOther(role,U.am);
+     if(others.length){
+      const card=[...document.querySelectorAll('#app *')].find(el=>el.children.length<4&&/^Benefits\s*&\s*deductions/i.test((el.textContent||'').trim()));
+      const host=card?card.closest('div[style*="border-radius"]')||card.parentElement:null;
+      if(host){
+       const div=document.createElement('div');div.className='mx-other';
+       div.innerHTML='<b>Still due in other months:</b> '+others.map(o=>`<button type="button" data-a="amset" data-v="${o.m}">${mlabel(o.m)} · ₹${o.due.toLocaleString('en-IN')}</button>`).join('');
+       host.appendChild(div);
+      }
+     }
+    }
+   }
+  }catch(e){}
+  return r;
+ };
+})();
+
+/* Remove a hidden monthly item by its own id, with confirmation */
+H.mxcdel=t=>{
+ const r=R(t.dataset.id);if(!r)return;
+ const id=t.dataset.bid;
+ const it=(AT(r).ben||[]).find(x=>x.id===id);
+ if(!it)return toast('Item not found');
+ ask('Delete "'+it.name+'" and all its monthly amounts?',()=>{
+  const a=AT(r);
+  a.ben=(a.ben||[]).filter(x=>x.id!==id);
+  if(a.mon)delete a.mon[id];
+  save();render();toast('Removed');
+ });
+};
+
+/* ===== 2026-12-31.162 · All dues appear on the Payments tab, by month and by item; Attendance shows only the selected month ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ .ad-card{margin:0 0 14px;padding:16px;border-radius:22px;background:var(--cd);border:1px solid var(--line);box-sizing:border-box}
+ .ad-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+ .ad-head b{font-size:16px;font-weight:800}
+ .ad-tot{font-size:18px;font-weight:800;color:#be123c}
+ .ad-m{border-top:1px solid var(--line);padding:12px 0}
+ .ad-m:first-of-type{border-top:0}
+ .ad-mh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+ .ad-mh b{font-size:14px;font-weight:800}
+ .ad-mh button{all:unset;cursor:pointer;font-size:12px;font-weight:800;color:var(--ac,#4f46e5);padding:4px 10px;border-radius:999px;background:rgba(79,70,229,.10)}
+ .ad-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:4px 0}
+ .ad-row span:first-child{color:var(--tx)}
+ .ad-row b{font-weight:800}
+ .ad-mt{display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+ .ad-empty{font-size:13px;color:var(--mu)}
+ `;
+ document.head.appendChild(st);
+})();
+function mxAllDues(){
+ const groups=pendingItems();
+ if(!groups.length)return '<div class="ad-empty">No dues. Everything recorded so far is settled.</div>';
+ const inr2=v=>'₹'+Math.round(v).toLocaleString('en-IN');
+ const grand=groups.reduce((q,g)=>q+g.total,0);
+ return groups.map(g=>{
+  const months=g.months.map(m=>`<div class="ad-m">
+    <div class="ad-mh"><b>${esc(mlabel(m.ym))}</b><button type="button" data-a="amset" data-v="${m.ym}">Open month</button></div>
+    ${m.items.filter(i=>i.bal>0.5).map(i=>`<div class="ad-row"><span>${esc(i.name)}</span><b>${inr2(i.bal)}</b></div>`).join('')}
+    ${m.adj>0.5?`<div class="ad-row"><span>Adjusted (not received)</span><b>${inr2(m.adj)}</b></div>`:''}
+    <div class="ad-mt"><span>Due for ${esc(mlabel(m.ym))}</span><span style="color:#be123c">${inr2(m.bal)}</span></div>
+   </div>`).join('');
+  return `<div class="ad-card"><div class="ad-head"><div><b>${esc(g.org)}</b><div style="font-size:12px;color:var(--mu)">${esc(g.title)}</div></div><div class="ad-tot">${inr2(g.total)}</div></div>${months}</div>`;
+ }).join('')+`<div class="ad-card" style="display:flex;justify-content:space-between;align-items:center"><b>All dues in total</b><span class="ad-tot">${inr2(grand)}</span></div>`;
+}
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  try{
+   document.querySelectorAll('#app [data-all-dues]').forEach(e=>e.remove());
+   if(U.view==='pays'){
+    const app=document.getElementById('app');
+    const wrap=app&&(app.querySelector('.wrap')||app);
+    if(wrap){
+     const box=document.createElement('section');
+     box.dataset.allDues='1';
+     box.innerHTML='<div class="ap-sec" style="margin:0 0 8px">All dues</div>'+mxAllDues();
+     wrap.insertBefore(box,wrap.firstElementChild?wrap.firstElementChild.nextElementSibling:null);
+    }
+   }
+  }catch(e){}
+  return r;
+ };
+})();
+
+/* ===== 2026-12-31.163 · Agreed salary: a salary paid within the variation limit (or admitted as received) becomes that month's salary ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`.sal-ov{margin:0 0 14px;padding:14px 16px;border-radius:18px;border:1px solid rgba(16,185,129,.45);background:rgba(16,185,129,.08);font-size:13px}
+ .sal-ov b{font-weight:800}
+ .sal-ov button{all:unset;cursor:pointer;margin-left:8px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;color:#047857;background:rgba(16,185,129,.16)}
+ .sal-ov .r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(16,185,129,.25)}
+ .sal-ov .r:first-of-type{border-top:0}`;
+ document.head.appendChild(st);
+})();
+function mxSalOv(r,ym){const o=(AT(r).salOv||{})[ym];return o&&typeof o.amt==='number'?o.amt:null}
+function mxSetSalOv(r,ym,amt,reason){const a=AT(r);a.salOv=a.salOv||{};a.salOv[ym]={amt:Math.round(amt*100)/100,reason,date:td()};save()}
+/* salary figure: the agreed amount where one exists */
+(function(){
+ const base=calcPay;
+ calcPay=function(r,ym){
+  const c=base.apply(this,arguments);
+  const ov=mxSalOv(r,ym);
+  if(ov!=null&&c){const orig=(c.basic||0)*(c.fac||0);const diff=ov-orig;c.gross=(c.gross||0)+diff;c.net=Math.max(0,c.gross-(c.ded||0));c.bal=c.net-(c.rec||0);c.salOv=ov}
+  return c;
+ };
+})();
+(function(){
+ const base=compList;
+ compList=function(r,ym){
+  const L=base.apply(this,arguments);
+  const ov=mxSalOv(r,ym);
+  if(ov!=null){const e=L.find(x=>x.id==='salary');if(e){e.exp=ov;e.name='Salary (agreed)'}}
+  return L;
+ };
+})();
+/* A salary payment within the variation limit becomes the agreed salary for that month */
+(function(){
+ const base=settleSmall;
+ settleSmall=function(r,ym,comp,date){
+  if(comp==='salary'){
+   const cash=mxCash(r,ym,'salary');
+   const orig=(calcPay(r,ym).basic||0)*(calcPay(r,ym).fac||0);
+   const lim=settleMinFor(r);
+   if(cash>0&&Math.abs(cash-orig)<=lim&&mxSalOv(r,ym)==null){mxSetSalOv(r,ym,cash,'Paid within the variation limit of ₹'+lim)}
+  }
+  return base.apply(this,arguments);
+ };
+})();
+/* Admitted as received: the salary is that cash amount */
+(function(){
+ const base=mkRecord;
+ mkRecord=function(r,ym){
+  const amt=base.apply(this,arguments);
+  const cash=mxCash(r,ym,'salary');
+  if(cash>0)mxSetSalOv(r,ym,cash,'Admitted as received');
+  return amt;
+ };
+})();
+/* Show agreed salaries on Payments, with revert */
+H.salrev=t=>{const r=R(t.dataset.id);if(!r)return;const a=AT(r);if(a.salOv)delete a.salOv[t.dataset.ym];save();render();toast('Salary restored to calculated')};
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  try{
+   document.querySelectorAll('#app [data-sal-ov]').forEach(e=>e.remove());
+   if(U.view==='pays'){
+    const app=document.getElementById('app');const wrap=app&&(app.querySelector('.wrap')||app);
+    const rows=[];
+    RL().forEach(r=>{Object.keys(r.attn&&r.attn.salOv||{}).sort().forEach(ym=>{const o=r.attn.salOv[ym];rows.push(`<div class="r"><span><b>${esc(mlabel(ym))}</b> · ${esc(r.org)}<br><span style="font-size:12px;color:var(--mu)">${esc(o.reason||'')}</span></span><span><b>₹${Math.round(o.amt).toLocaleString('en-IN')}</b><button type="button" data-a="salrev" data-id="${r.id}" data-ym="${ym}">Restore calculated</button></span></div>`)})});
+    if(wrap&&rows.length){
+     const box=document.createElement('section');box.dataset.salOv='1';box.className='sal-ov';
+     box.innerHTML='<b>Agreed salaries</b><div style="font-size:12px;color:var(--mu);margin-bottom:6px">These months use the amount received, not the calculated salary.</div>'+rows.join('');
+     wrap.insertBefore(box,wrap.firstElementChild?wrap.firstElementChild.nextElementSibling:null);
+    }
+   }
+  }catch(e){}
+  return r;
+ };
+})();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
