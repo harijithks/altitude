@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.165';
+const APP_VER='2026-12-31.166';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -2406,6 +2406,50 @@ Object.assign(H,{
 Object.assign(C,{dvc:t=>{if(t.dataset.k==='DVF')DVF=t.value;else DVT=t.value;refreshDV()}});
 document.addEventListener('input',e=>{if(e.target&&e.target.dataset&&e.target.dataset.i==='dvq'){DVQ=e.target.value;refreshDV()}});
 const _pushNow2=pushNow;pushNow=async()=>{allFiles().forEach(x=>{if(x.d&&!x.at)x.at=td()});return _pushNow2()};
+/* ===== 2026-12-31.166 · Native Bluetooth bridge: inside the Android app, the Device Finder uses the phone's Bluetooth through the BLE plugin ===== */
+(function(){
+ const cap=window.Capacitor;
+ if(!(cap&&cap.isNativePlatform&&cap.isNativePlatform()))return;
+ const BLE=cap.Plugins&&cap.Plugins.BluetoothLe;
+ if(!BLE){window._btNativeErr='The Bluetooth plugin is not installed in this build.';return}
+ const KEY='alt_ble_devices';
+ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}};
+ const store=l=>{try{localStorage.setItem(KEY,JSON.stringify(l))}catch(e){}};
+ let ready=null;
+ const init=()=>ready||(ready=BLE.initialize({androidNeverForLocation:true}));
+ class NativeBTDevice extends EventTarget{
+  constructor(id,name){super();this.id=id;this.name=name||'Unknown device';this.gatt={connected:false}}
+  async watchAdvertisements(opts){
+   await init();
+   const signal=opts&&opts.signal;
+   const stop=()=>{try{BLE.stopLEScan()}catch(e){}};
+   if(signal)signal.addEventListener('abort',stop,{once:true});
+   const handler=res=>{
+    const d=res&&(res.device||{});
+    if((d.deviceId||res.deviceId)!==this.id)return;
+    const ev=new Event('advertisementreceived');
+    ev.rssi=res.rssi;ev.device=this;
+    this.dispatchEvent(ev);
+   };
+   if(BLE.addListener)await BLE.addListener('onScanResult',handler);
+   await BLE.requestLEScan({allowDuplicates:true});
+  }
+ }
+ const shim={
+  getAvailability:async()=>{try{await init();const r=await BLE.isEnabled();return !!(r&&r.value)}catch(e){return false}},
+  getDevices:async()=>load().map(x=>new NativeBTDevice(x.id,x.name)),
+  requestDevice:async(opts)=>{
+   await init();
+   const f=(opts&&opts.filters&&opts.filters[0])||{};
+   const req={};if(f.name)req.name=f.name;
+   const res=await BLE.requestDevice(req);
+   const id=res.deviceId, name=res.name||f.name||'Unknown device';
+   store(load().filter(x=>x.id!==id).concat([{id,name}]));
+   return new NativeBTDevice(id,name);
+  }
+ };
+ Object.defineProperty(navigator,'bluetooth',{value:shim,configurable:true});
+})();
 /* ===== Bluetooth device finder (Web Bluetooth) ===== */
 const BT_OK=!!(typeof navigator!=='undefined'&&navigator.bluetooth);
 function DEV(){return S.devices||(S.devices=[])}
