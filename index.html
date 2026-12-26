@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.157';
+const APP_VER='2026-12-31.158';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -4813,7 +4813,7 @@ async function buildPendingPdf(groups){
     font(9,'normal',K.ink);doc.text(fit(it.name,cA-34-NX),NX,y+4.5);
     doc.text(rs(it.exp),cA,y+4.5,{align:'right'});
     if(it.rc>0.5){font(9,'normal',K.green);doc.text(rs(it.rc),cR,y+4.5,{align:'right'})}else{font(9,'normal',K.mu);doc.text('-',cR,y+4.5,{align:'right'})}
-    if(it.bal>0.5){font(9,'bold',K.rose);doc.text(rs(it.bal),cB,y+4.5,{align:'right'})}else{font(9,'bold',K.green);doc.text('Paid',cB,y+4.5,{align:'right'})}
+    if(it.bal>0.5){font(9,'bold',K.rose);doc.text(rs(it.bal),cB,y+4.5,{align:'right'})}else if(it.bal<-0.5){font(9,'bold',K.amber);doc.text('Over '+rs(-it.bal),cB,y+4.5,{align:'right'})}else if((it.adj||0)>0.5){font(9,'bold',K.mu);doc.text('Adjusted',cB,y+4.5,{align:'right'})}else{font(9,'bold',K.green);doc.text('Paid',cB,y+4.5,{align:'right'})}
     y+=6.6});
    if(m.ded>0.5){font(9,'normal',K.mu);doc.text('Deductions',NX,y+4.5);doc.text(rs(-m.ded),cA,y+4.5,{align:'right'});doc.text('-',cR,y+4.5,{align:'right'});doc.text(rs(-m.ded),cB,y+4.5,{align:'right'});y+=6.6}
    box(MG,y+1,CW,8,2,K.tealBg);
@@ -13164,6 +13164,69 @@ function mxKpiGrid(){
   timer=setTimeout(()=>{try{C[el.dataset.c](el)}catch(err){}},600);
  },true);
 })();
+
+/* ===== 2026-12-31.158 · Web uses the left sidebar only; themed Aptitude icon; clean overtime field; owed months look unsettled even before anything is recorded ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ @media (min-width:900px){nav.bn{display:none!important}}
+ nav.bn .mx-apt-ico{width:22px;height:22px;display:block;margin:0 auto 2px}
+ body[data-v="att"] #app button[data-a="amset"].s-pe{background:linear-gradient(135deg,rgba(244,63,94,.16),rgba(245,158,11,.16))!important;border:1.5px solid rgba(244,63,94,.55)!important;color:#be123c!important;box-shadow:0 8px 18px -12px rgba(244,63,94,.6)}
+ body[data-v="att"] #app button[data-a="amset"].s-pa{background:linear-gradient(135deg,rgba(245,158,11,.20),rgba(251,191,36,.10))!important;border:1.5px solid rgba(245,158,11,.6)!important;color:#b45309!important;box-shadow:0 8px 18px -12px rgba(245,158,11,.6)}
+ body[data-v="att"] #app button[data-a="amset"].s-ok{background:linear-gradient(135deg,rgba(16,185,129,.18),rgba(6,182,212,.08))!important;border:1.5px solid rgba(16,185,129,.55)!important;color:#047857!important}
+ `;
+ document.head.appendChild(st);
+})();
+const MX_APT_SVG='<svg class="mx-apt-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="mxAg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><path d="M3 9l9-4 9 4-9 4-9-4z" fill="url(#mxAg)"/><path d="M7 11.2V15c0 1.4 2.2 3 5 3s5-1.6 5-3v-3.8" stroke="url(#mxAg)" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M21 9v5" stroke="url(#mxAg)" stroke-width="1.8" stroke-linecap="round"/></svg>';
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  try{
+   const sk=document.querySelector('nav.bn button[data-v="skills"]');
+   if(sk&&!sk.querySelector('.mx-apt-ico')){sk.innerHTML=MX_APT_SVG+'<span>Aptitude</span>'}
+   document.querySelectorAll('#app input[data-c="otmh"]').forEach(i=>{i.placeholder=''});
+   if(U.view==='att'){
+    const role=R(U.ar);
+    if(role){
+     document.querySelectorAll('#app button[data-a="amset"]').forEach(b=>{
+      const m=b.dataset.v;if(!m)return;
+      b.classList.remove('s-ok','s-pa','s-pe');
+      const due=mxMonthLine(role,m);
+      if(due<=0.5)return;
+      const st=payStatus(role,m);
+      if(st==='settled')b.classList.add('s-ok');
+      else b.classList.add(st==='partial'?'s-pa':'s-pe');
+     });
+    }
+   }
+  }catch(e){}
+  return r;
+ };
+})();
+
+/* ===== 2026-12-31.158b · Accounting: one set of figures for pending months. Cash received is kept apart from adjustments; month totals equal the sum of their rows ===== */
+function mxCash(r,ym,comp){return (AT(r).set||[]).filter(x=>x.ym===ym&&x.comp===comp&&!x.adj).reduce((t,x)=>t+(+x.amt||0),0)}
+function mxAdj(r,ym,comp){return (AT(r).set||[]).filter(x=>x.ym===ym&&x.comp===comp&&x.adj).reduce((t,x)=>t+(+x.amt||0),0)}
+function pendingItems(){
+ const groups={};
+ allMonthsRows().forEach(x=>{
+  const all=(compList(x.r,x.ym)||[]).map(cp=>{
+   const exp=+cp.exp||0,cash=mxCash(x.r,x.ym,cp.id),adj=mxAdj(x.r,x.ym,cp.id);
+   return {name:cp.name,exp,rc:cash,adj,bal:exp-cash-adj,amt:exp-cash-adj};
+  });
+  const gross=all.reduce((q,i)=>q+i.exp,0);
+  const ded=(calcPay(x.r,x.ym)||{}).ded||0;
+  const net=gross-ded;
+  const rec=all.reduce((q,i)=>q+i.rc,0), adj=all.reduce((q,i)=>q+i.adj,0);
+  const bal=net-rec-adj;
+  if(bal<=0.5)return;
+  const key=x.r.org+'|'+x.r.title;
+  groups[key]=groups[key]||{org:x.r.org,title:x.r.title,from:x.r.from,to:x.r.to,months:[]};
+  groups[key].months.push({ym:x.ym,items:all.filter(i=>i.exp>0.5||i.rc>0.5||i.adj>0.5),ded,net,rec,adj,bal,total:bal});
+ });
+ return Object.values(groups).map(g=>{g.months.sort((a,b)=>a.ym.localeCompare(b.ym));g.total=g.months.reduce((q,m)=>q+m.bal,0);return g}).filter(g=>g.total>0.5);
+}
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
