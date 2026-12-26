@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.158';
+const APP_VER='2026-12-31.159';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -13227,6 +13227,57 @@ function pendingItems(){
  });
  return Object.values(groups).map(g=>{g.months.sort((a,b)=>a.ym.localeCompare(b.ym));g.total=g.months.reduce((q,m)=>q+m.bal,0);return g}).filter(g=>g.total>0.5);
 }
+
+/* ===== 2026-12-31.159 · Solid month colours as before; Aptitude tabs slide sideways; the screen follows you to the feedback and the next question ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ body[data-v="att"] #app button[data-a="amset"].s-ok{background:rgba(16,185,129,.16)!important;background-image:none!important;border:1.5px solid #10b981!important;color:#047857!important;box-shadow:none!important}
+ body[data-v="att"] #app button[data-a="amset"].s-pa{background:rgba(245,158,11,.18)!important;background-image:none!important;border:1.5px solid #f59e0b!important;color:#b45309!important;box-shadow:none!important}
+ body[data-v="att"] #app button[data-a="amset"].s-pe{background:rgba(239,68,68,.16)!important;background-image:none!important;border:1.5px solid #ef4444!important;color:#b91c1c!important;box-shadow:none!important}
+ .ap-tabs{display:flex!important;overflow-x:auto!important;overflow-y:hidden;scroll-snap-type:x proximity;gap:6px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:5px!important}
+ .ap-tabs::-webkit-scrollbar{display:none}
+ .ap-tabs button{flex:0 0 auto!important;min-width:max-content;padding-left:16px!important;padding-right:16px!important;scroll-snap-align:center}
+ `;
+ document.head.appendChild(st);
+})();
+function mxScrollTo(sel,block){
+ setTimeout(()=>{
+  const el=document.querySelector(sel);
+  if(!el||!el.scrollIntoView)return;
+  el.scrollIntoView({block:block||'center',behavior:'smooth'});
+  setTimeout(()=>{
+   const lift=120;
+   let node=el.parentElement;
+   while(node&&node!==document.body){
+    const oy=getComputedStyle(node).overflowY;
+    if((oy==='auto'||oy==='scroll')&&node.scrollHeight>node.clientHeight){node.scrollBy({top:lift,behavior:'smooth'});return}
+    node=node.parentElement;
+   }
+   window.scrollBy({top:lift,behavior:'smooth'});
+  },420);
+ },90);
+}
+(function(){
+ const base=apShowFb;
+ apShowFb=function(){
+  base.apply(this,arguments);
+  mxScrollTo('[data-a="apnext"]','center');
+  setTimeout(()=>{if(!document.querySelector('[data-a="apnext"]'))mxScrollTo('.ap-fb','center')},120);
+ };
+})();
+(function(){
+ const base=apRenderSession;
+ let lastI=-1;
+ apRenderSession=function(){
+  base.apply(this,arguments);
+  const w=window._ap;
+  if(w&&!w.done&&w.i!==lastI){
+   lastI=w.i;
+   if(w.i>0)mxScrollTo('.ap-qtext','start');
+  }
+ };
+})();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
