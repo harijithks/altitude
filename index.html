@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.156';
+const APP_VER='2026-12-31.157';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -13125,6 +13125,44 @@ function mxKpiGrid(){
   try{mxKpiGrid()}catch(e){}
   return r;
  };
+})();
+
+/* ===== 2026-12-31.157 · Bottom bar: five tabs in view, the rest by sliding; overtime hours save as you type ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`
+ nav.bn{overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;justify-content:flex-start!important;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+ nav.bn::-webkit-scrollbar{display:none}
+ nav.bn>button{flex:0 0 20%!important;max-width:20%!important;min-width:20%!important;width:20%!important;scroll-snap-align:center}
+ `;
+ document.head.appendChild(st);
+})();
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  try{
+   const bn=document.querySelector('nav.bn');
+   if(bn){
+    const act=bn.querySelector('button.on')||bn.querySelector('button[aria-current="page"]');
+    if(act){
+     const target=act.offsetLeft-(bn.clientWidth/2)+(act.offsetWidth/2);
+     bn.scrollLeft=Math.max(0,target);
+    }
+   }
+  }catch(e){}
+  return r;
+ };
+})();
+/* Overtime total hours: save as you type (pause of 600 ms), not only when leaving the box */
+(function(){
+ let timer=null;
+ document.addEventListener('input',e=>{
+  const el=e.target;
+  if(!el||!el.dataset||!(el.dataset.c==='otmh'||el.dataset.c==='otmr'))return;
+  clearTimeout(timer);
+  timer=setTimeout(()=>{try{C[el.dataset.c](el)}catch(err){}},600);
+ },true);
 })();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
