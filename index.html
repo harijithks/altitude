@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.159';
+const APP_VER='2026-12-31.160';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -12954,7 +12954,7 @@ function mxMonthLine(r,ym){
  `;
  document.head.appendChild(st);
 })();
-const MX_NAV_LABEL={dash:'Home',att:'Attend',career:'Career',jobs:'Jobs',work:'Work',habits:'Habits',skills:'Aptitude'};
+const MX_NAV_LABEL={dash:'Dashboard',att:'Attendance',career:'Career',jobs:'Jobs',work:'Work',habits:'Habits',skills:'Aptitude'};
 function mxNavLabels(){
  document.querySelectorAll('nav.bn>button').forEach(b=>{
   const v=b.dataset.v;const lab=MX_NAV_LABEL[v];
@@ -13193,7 +13193,7 @@ const MX_APT_SVG='<svg class="mx-apt-ico" viewBox="0 0 24 24" fill="none" aria-h
       const m=b.dataset.v;if(!m)return;
       b.classList.remove('s-ok','s-pa','s-pe');
       const due=mxMonthLine(role,m);
-      if(due<=0.5)return;
+      if(due<=0.5){const had=(AT(role).set||[]).some(x=>x.ym===m)||Object.keys(AT(role).days||{}).some(k=>k.startsWith(m));if(had)b.classList.add('s-ok');return}
       const st=payStatus(role,m);
       if(st==='settled')b.classList.add('s-ok');
       else b.classList.add(st==='partial'?'s-pa':'s-pe');
@@ -13278,6 +13278,55 @@ function mxScrollTo(sel,block){
   }
  };
 })();
+
+/* ===== 2026-12-31.160 · Stable bottom bar (one element kept, no blinking); full tab names; AI tutor gives the fastest method and another method ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`nav.bn{animation:none!important;transition:none!important;will-change:auto;backface-visibility:hidden}
+ nav.bn .mx-apt-ico{animation:none!important}`;
+ document.head.appendChild(st);
+})();
+function mxKeepNav(){
+ const cur=document.querySelector('nav.bn');if(!cur)return;
+ const old=window._mxNavNode;
+ if(!old||old===cur){window._mxNavNode=cur;return}
+ const ob=[...old.querySelectorAll('button')],cb=[...cur.querySelectorAll('button')];
+ if(ob.length!==cb.length){window._mxNavNode=cur;return}
+ [...cur.attributes].forEach(a=>{if(old.getAttribute(a.name)!==a.value)old.setAttribute(a.name,a.value)});
+ ob.forEach((b,i)=>{
+  const c=cb[i];
+  [...c.attributes].forEach(a=>{if(b.getAttribute(a.name)!==a.value)b.setAttribute(a.name,a.value)});
+  if(b.innerHTML!==c.innerHTML)b.innerHTML=c.innerHTML;
+ });
+ old.scrollLeft=cur.scrollLeft;
+ cur.replaceWith(old);
+}
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  try{mxKeepNav()}catch(e){}
+  return r;
+ };
+})();
+/* AI tutor: the fastest, simplest method first, then another method where one exists */
+H.apai=async()=>{
+ const w=window._ap;if(!w||!w.fb)return;
+ const q=w.qs[w.i],box=document.getElementById('ap-ai');if(!box)return;
+ box.innerHTML='<div class="ap-note">Checking the working with the tutor…</div>';
+ try{
+  const res=await apAi('solve',{question:q.q,options:q.opts,topic:q.topic});
+  const agree=+res.answerIndex===q.a;
+  const fast=res.fastest||{title:'Fastest method',steps:res.steps||[]};
+  const alt=res.alternative&&Array.isArray(res.alternative.steps)&&res.alternative.steps.length?res.alternative:null;
+  box.innerHTML=`<div class="ap-ai">
+    <div class="ap-card" style="margin:0;padding:14px"><h3 style="font-size:14px">⚡ ${esc(fast.title||'Fastest method')}</h3>${apStepsHTML(fast.steps||[])}</div>
+    ${alt?`<div class="ap-card" style="margin:10px 0 0;padding:14px"><h3 style="font-size:14px">🔁 ${esc(alt.title||'Another method')}</h3>${apStepsHTML(alt.steps)}</div>`:''}
+    ${res.explanation?`<p style="font-size:13px;margin:10px 2px 0">${esc(res.explanation)}</p>`:''}
+    ${agree?'<div class="ap-ok" style="margin-top:10px">The tutor agrees with the verified answer.</div>':'<div class="ap-trap" style="margin-top:10px">The tutor disagreed with the verified answer. Trust the verified working above, and report this question.</div>'}
+   </div>`;
+ }catch(e){box.innerHTML=`<div class="ap-note">${esc(e.message)}</div>`}
+};
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
