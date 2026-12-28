@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Altitude</title><meta name="theme-color" content="#4f46e5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Altitude"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.166';
+const APP_VER='2026-12-31.171';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -2407,11 +2407,11 @@ Object.assign(C,{dvc:t=>{if(t.dataset.k==='DVF')DVF=t.value;else DVT=t.value;ref
 document.addEventListener('input',e=>{if(e.target&&e.target.dataset&&e.target.dataset.i==='dvq'){DVQ=e.target.value;refreshDV()}});
 const _pushNow2=pushNow;pushNow=async()=>{allFiles().forEach(x=>{if(x.d&&!x.at)x.at=td()});return _pushNow2()};
 /* ===== 2026-12-31.166 · Native Bluetooth bridge: inside the Android app, the Device Finder uses the phone's Bluetooth through the BLE plugin ===== */
-(function(){
+function installBtBridge(){
  const cap=window.Capacitor;
- if(!(cap&&cap.isNativePlatform&&cap.isNativePlatform()))return;
+ if(!(cap&&cap.isNativePlatform&&cap.isNativePlatform()))return false;
  const BLE=cap.Plugins&&cap.Plugins.BluetoothLe;
- if(!BLE){window._btNativeErr='The Bluetooth plugin is not installed in this build.';return}
+ if(!BLE){window._btNativeErr='The Bluetooth plugin is not installed in this build.';return false}
  const KEY='alt_ble_devices';
  const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}};
  const store=l=>{try{localStorage.setItem(KEY,JSON.stringify(l))}catch(e){}};
@@ -2449,9 +2449,14 @@ const _pushNow2=pushNow;pushNow=async()=>{allFiles().forEach(x=>{if(x.d&&!x.at)x
   }
  };
  Object.defineProperty(navigator,'bluetooth',{value:shim,configurable:true});
-})();
+ BT_OK=true;
+ return true;
+}
+
 /* ===== Bluetooth device finder (Web Bluetooth) ===== */
-const BT_OK=!!(typeof navigator!=='undefined'&&navigator.bluetooth);
+let BT_OK=!!(typeof navigator!=='undefined'&&navigator.bluetooth);
+(function btRetry(n){ if(installBtBridge()){ try{ if(typeof render==='function')render(); }catch(e){} return; } if(n>0) setTimeout(()=>btRetry(n-1),300); })(40);
+
 function DEV(){return S.devices||(S.devices=[])}
 function btCard(){const n=DEV().length;
  return `<div class="card" style="padding:14px"><div class="r2" style="justify-content:space-between;flex-wrap:nowrap"><div style="min-width:0"><b>Bluetooth device finder</b><div class="sub">${n?n+' saved device'+(n>1?'s':''):'Save devices you use on site and find them later.'}</div></div><button class="btn sm" data-a="btopen">Open</button></div></div>`}
@@ -10084,7 +10089,18 @@ apAi=async function(task,payload){
  const url=aiUrl();
  if(!url)throw new Error('The AI tutor is not connected yet. Connect it on the Aptitude home page, in the AI tutor card.');
  const tok=await apAiToken();
- const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(Object.assign({task},payload))});
+ const ctl=new AbortController();
+ const timer=setTimeout(()=>ctl.abort(),35000);
+ let r;
+ try{
+  r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(Object.assign({task},payload)),signal:ctl.signal});
+ }catch(e){
+  if(e&&e.name==='AbortError')throw new Error('The tutor is taking too long. Tap the question again in a moment.');
+  throw new Error('Could not reach the tutor. Check your internet connection and try again.');
+ }finally{clearTimeout(timer)}
+ if(r.status===401)throw new Error('Please sign in again to use the tutor.');
+ if(r.status===403)throw new Error('The tutor is not allowed from this app yet. Update the Worker, then try again.');
+ if(r.status===503)throw new Error('The tutor is busy right now. Try again in a minute.');
  if(!r.ok){let msg='';try{msg=(await r.json()).error||''}catch(e){}throw new Error('The AI tutor replied with an error ('+r.status+')'+(msg?': '+msg:'.'))}
  return await r.json();
 };
@@ -13723,6 +13739,344 @@ H.axpickback=()=>{U.axPick=null;render()};
   return r;
  };
 })();
+
+/* ===== 2026-12-31.168 · Reminders: phone notifications for work tasks and milestones, with settings for times, day-before alerts and quiet hours ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent=`.nt-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+ .nt-row:last-child{border-bottom:0}.nt-row b{font-size:14px;font-weight:750}.nt-row small{display:block;font-size:12px;color:var(--mu);margin-top:2px;line-height:1.4}
+ .nt-row input[type=checkbox]{width:22px;height:22px;accent-color:#4f46e5}
+ .nt-row input[type=time]{height:38px;border-radius:10px;border:1px solid var(--line);background:var(--cd);color:var(--tx);padding:0 8px;font:inherit}`;
+ document.head.appendChild(st);
+})();
+const NT_CFG_KEY='alt_notif_cfg', NT_IDS_KEY='alt_notif_ids', NT_CH='altitude_reminders';
+function ntCfg(){let c={};try{c=JSON.parse(localStorage.getItem(NT_CFG_KEY)||'{}')}catch(e){}return Object.assign({on:false,tasks:true,miles:true,morning:'09:00',dayBefore:true,quietFrom:'22:00',quietTo:'07:00'},c)}
+function ntSaveCfg(c){try{localStorage.setItem(NT_CFG_KEY,JSON.stringify(c))}catch(e){}}
+function ntNative(){const c=window.Capacitor;return !!(c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins&&c.Plugins.LocalNotifications)}
+function ntLN(){return window.Capacitor.Plugins.LocalNotifications}
+function ntYmd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function ntAt(dateStr,hhmm){const [y,m,d]=dateStr.split('-').map(Number);const [H,M]=(hhmm||'09:00').split(':').map(Number);return new Date(y,m-1,d,H,M,0,0)}
+function ntHash(str){let h=0;for(const ch of str)h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)%2000000000+1}
+function ntQuiet(dt,c){
+ if(!c.quietFrom||!c.quietTo)return dt;
+ const [fh,fm]=c.quietFrom.split(':').map(Number),[th,tm]=c.quietTo.split(':').map(Number);
+ const f=fh*60+fm,t=th*60+tm,mins=dt.getHours()*60+dt.getMinutes();
+ const inQuiet=f>t?(mins>=f||mins<t):(mins>=f&&mins<t);
+ if(!inQuiet)return dt;
+ const d=new Date(dt);d.setHours(th,tm,0,0);
+ if(f>t&&mins>=f)d.setDate(d.getDate()+1);
+ return d;
+}
+function ntBuild(){
+ const c=ntCfg(),out=[],now=Date.now(),horizon=now+60*864e5;
+ const push=(key,title,body,when)=>{const w=ntQuiet(when,c);if(w.getTime()<=now+60e3||w.getTime()>horizon)return;out.push({key,title,body,when:w})};
+ if(c.tasks)(S.tasks||[]).forEach(t=>{
+  if(!t.date||/^(closed|done|completed)$/i.test(t.status||''))return;
+  push('t:'+t.id,'Work task: '+(t.title||'Task'),(t.project?t.project+' · ':'')+'Status: '+(t.status||'Open'),ntAt(t.date,c.morning));
+  if(c.dayBefore){const d=ntAt(t.date,'18:00');d.setDate(d.getDate()-1);push('tb:'+t.id,'Due tomorrow: '+(t.title||'Task'),'Work task due tomorrow',d)}
+ });
+ if(c.miles)(S.miles||[]).forEach(m=>{
+  if(!m.date)return;
+  const today=ntYmd(new Date()),md=m.date.slice(5);
+  const dates=m.yearly
+    ? [0,1,2,3,4,5].map(k=>(new Date().getFullYear()+k)+'-'+md).filter(d=>d>=today)
+    : [m.date].filter(d=>d>=today);
+  dates.forEach((ds,y)=>{
+   push('m:'+m.id+':'+ds,(m.emoji||'🎉')+' '+(m.title||'Milestone'),m.note||'Today',ntAt(ds,'09:00'));
+   if(c.dayBefore){const d=ntAt(ds,'18:00');d.setDate(d.getDate()-1);push('mb:'+m.id+':'+ds,'Tomorrow: '+(m.title||'Milestone'),'Milestone tomorrow',d)}
+  });
+ });
+ return out.sort((a,b)=>a.when-b.when).slice(0,200);
+}
+async function ntSync(){
+ if(!ntNative())return;
+ const LN=ntLN(),c=ntCfg();
+ let prev=[];try{prev=JSON.parse(localStorage.getItem(NT_IDS_KEY)||'[]')}catch(e){}
+ if(prev.length){try{await LN.cancel({notifications:prev.map(id=>({id}))})}catch(e){}}
+ localStorage.setItem(NT_IDS_KEY,'[]');
+ if(!c.on)return;
+ const perm=await LN.checkPermissions().catch(()=>({display:'denied'}));
+ if(perm.display!=='granted')return;
+ const list=ntBuild();
+ try{await LN.createChannel({id:NT_CH,name:'Altitude reminders',description:'Work tasks and milestones',importance:4,visibility:1,vibration:true})}catch(e){}
+ if(!list.length)return;
+ const notes=list.map(x=>({id:ntHash(x.key),title:x.title,body:x.body,channelId:NT_CH,schedule:{at:x.when,allowWhileIdle:true},extra:{key:x.key}}));
+ await LN.schedule({notifications:notes});
+ localStorage.setItem(NT_IDS_KEY,JSON.stringify(notes.map(n=>n.id)));
+ window._ntCount=notes.length;
+}
+let _ntTimer=null;
+function ntQueue(){clearTimeout(_ntTimer);_ntTimer=setTimeout(()=>{ntSync().catch(()=>{})},1500)}
+/* Web browsers: show today's reminders once when the app opens */
+function ntWebToday(){
+ const c=ntCfg();if(!c.on||ntNative()||!('Notification' in window)||Notification.permission!=='granted')return;
+ const today=ntYmd(new Date());const key='alt_notif_web_'+today;
+ if(localStorage.getItem(key))return;localStorage.setItem(key,'1');
+ const items=[];
+ if(c.tasks)(S.tasks||[]).forEach(t=>{if(t.date===today&&!/^(closed|done|completed)$/i.test(t.status||''))items.push('Work task: '+(t.title||'Task'))});
+ if(c.miles)(S.miles||[]).forEach(m=>{if(m.date&&m.date.slice(5)===today.slice(5))items.push((m.emoji||'🎉')+' '+(m.title||'Milestone'))});
+ items.forEach(t=>{try{new Notification('Altitude reminder',{body:t})}catch(e){}});
+}
+/* Tap a notification to open its screen */
+function ntListen(){
+ if(!ntNative()||window._ntListening)return;window._ntListening=true;
+ try{ntLN().addListener('localNotificationActionPerformed',e=>{
+  const key=(e&&e.notification&&e.notification.extra&&e.notification.extra.key)||'';
+  U.view=key.startsWith('m')?'miles':'work';render();
+ })}catch(e){}
+}
+/* Settings screen */
+H.ntOpen=()=>{
+ const c=ntCfg();
+ const nat=ntNative();
+ modal(`<h3>Reminders</h3>
+  <p class="sub" style="margin:4px 0 10px">${nat?'Alerts arrive on this phone even when Altitude is closed.':'Browser mode: reminders show when you open the app. Use the Android app for alerts when closed.'}</p>
+  <div class="nt-row"><div><b>Reminders on</b><small>Turn all reminders on or off</small></div><input type="checkbox" id="nt-on" ${c.on?'checked':''}></div>
+  <div class="nt-row"><div><b>Work tasks</b><small>Open tasks, on their date</small></div><input type="checkbox" id="nt-tasks" ${c.tasks?'checked':''}></div>
+  <div class="nt-row"><div><b>Milestones</b><small>Birthdays, anniversaries and yearly events</small></div><input type="checkbox" id="nt-miles" ${c.miles?'checked':''}></div>
+  <div class="nt-row"><div><b>Morning time</b><small>When the same-day reminder arrives</small></div><input type="time" id="nt-morning" value="${c.morning}"></div>
+  <div class="nt-row"><div><b>Day-before reminder</b><small>An extra alert the evening before</small></div><input type="checkbox" id="nt-daybefore" ${c.dayBefore?'checked':''}></div>
+  <div class="nt-row"><div><b>Quiet hours</b><small>No alerts between these times; they move to the end</small></div><div style="display:flex;gap:6px"><input type="time" id="nt-qf" value="${c.quietFrom}"><input type="time" id="nt-qt" value="${c.quietTo}"></div></div>
+  <div style="display:grid;gap:8px;margin-top:12px">
+   ${nat?'<button type="button" class="ui-btn ui-ghost" data-a="ntPerm">Allow notifications on this phone</button><button type="button" class="ui-btn ui-ghost" data-a="ntTest">Send a test in 5 seconds</button>':'<button type="button" class="ui-btn ui-ghost" data-a="ntWebPerm">Allow browser notifications</button>'}
+  </div>
+  <div class="sm-foot" style="margin-top:14px"><button type="button" class="ui-btn ui-ghost" data-a="mx">Cancel</button><button type="button" class="ui-btn ui-primary" data-a="ntSave">Save</button></div>`);
+};
+H.remind=H.ntOpen;
+H.ntSave=()=>{
+ const g=id=>document.getElementById(id);
+ const c={on:g('nt-on').checked,tasks:g('nt-tasks').checked,miles:g('nt-miles').checked,morning:g('nt-morning').value||'09:00',dayBefore:g('nt-daybefore').checked,quietFrom:g('nt-qf').value||'22:00',quietTo:g('nt-qt').value||'07:00'};
+ ntSaveCfg(c);
+ if(typeof close==='function')close();
+ toast(c.on?'Reminders saved':'Reminders turned off');
+ ntQueue();
+};
+H.ntPerm=async()=>{
+ if(!ntNative())return;
+ const LN=ntLN();const r=await LN.requestPermissions().catch(()=>({display:'denied'}));
+ toast(r.display==='granted'?'Notifications allowed':'Notifications were not allowed. Turn them on in phone settings.');
+};
+H.ntTest=async()=>{
+ if(!ntNative())return;
+ const LN=ntLN();const perm=await LN.checkPermissions().catch(()=>({display:'denied'}));
+ if(perm.display!=='granted')return toast('Allow notifications first');
+ try{await LN.createChannel({id:NT_CH,name:'Altitude reminders',description:'Work tasks and milestones',importance:4,visibility:1,vibration:true})}catch(e){}
+ await LN.schedule({notifications:[{id:ntHash('test'+Date.now()),title:'Altitude test',body:'Reminders are working',channelId:NT_CH,schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true}}]});
+ toast('Test reminder in 5 seconds');
+};
+H.ntWebPerm=async()=>{
+ if(!('Notification' in window))return toast('Notifications are not supported in this browser');
+ const p=await Notification.requestPermission();toast(p==='granted'?'Browser notifications allowed':'Not allowed');
+};
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  try{ntListen();ntQueue();ntWebToday()}catch(e){}
+  return r;
+ };
+})();
+
+/* ===== 2026-12-31.169 · Reminders v2: custom lead times (any minutes, hours or days before), important priority, rich styled notifications with Open and Snooze ===== */
+const NT_CH2='altitude_important_v2';
+function ntCfg(){
+ let c={};try{c=JSON.parse(localStorage.getItem(NT_CFG_KEY)||'{}')}catch(e){}
+ const base={on:false,tasks:true,miles:true,morning:'09:00',quietFrom:'22:00',quietTo:'07:00'};
+ let leads=Array.isArray(c.leads)?c.leads:null;
+ if(!leads)leads=(c.dayBefore===false)?[0]:[1440,0];
+ return Object.assign(base,c,{leads:[...new Set(leads.map(n=>Math.max(0,Math.round(+n||0))))].sort((a,b)=>b-a)});
+}
+function ntFmt(min){
+ if(min===0)return 'Now';
+ if(min%1440===0){const d=min/1440;return d+' day'+(d>1?'s':'')}
+ if(min%60===0){const h=min/60;return h+' hour'+(h>1?'s':'')}
+ return min+' min';
+}
+function ntBuild(){
+ const c=ntCfg(),out=[],now=Date.now(),horizon=now+120*864e5;
+ const add=(key,title,body,eventAt,kind)=>{
+  c.leads.forEach(L=>{
+   const when=ntQuiet(new Date(eventAt.getTime()-L*60000),c);
+   if(when.getTime()<=now+60e3||when.getTime()>horizon)return;
+   const head=L===0?title:(ntFmt(L)+' to go · '+title);
+   out.push({key:key+':'+L,title:head,body:body,kind:kind,lead:L,when});
+  });
+ };
+ if(c.tasks)(S.tasks||[]).forEach(t=>{
+  if(!t.date||/^(closed|done|completed)$/i.test(t.status||''))return;
+  add('t:'+t.id,'🛠️ '+(t.title||'Work task'),(t.project?t.project+' · ':'')+'Status: '+(t.status||'Open'),ntAt(t.date,c.morning),'task');
+ });
+ if(c.miles)(S.miles||[]).forEach(m=>{
+  if(!m.date)return;
+  const today=ntYmd(new Date()),md=m.date.slice(5);
+  const dates=m.yearly?[0,1,2,3,4,5].map(k=>(new Date().getFullYear()+k)+'-'+md).filter(d=>d>=today):[m.date].filter(d=>d>=today);
+  dates.forEach(ds=>add('m:'+m.id+':'+ds,(m.emoji||'🎉')+' '+(m.title||'Milestone'),m.note||'Milestone',ntAt(ds,'09:00'),'miles'));
+ });
+ return out.sort((a,b)=>a.when-b.when).slice(0,250);
+}
+function ntStyle(kind){return kind==='miles'?{color:'#ec4899',label:'Milestone'}:{color:'#6366f1',label:'Work task'}}
+async function ntSync(){
+ if(!ntNative())return;
+ const LN=ntLN(),c=ntCfg();
+ let prev=[];try{prev=JSON.parse(localStorage.getItem(NT_IDS_KEY)||'[]')}catch(e){}
+ if(prev.length){try{await LN.cancel({notifications:prev.map(id=>({id}))})}catch(e){}}
+ localStorage.setItem(NT_IDS_KEY,'[]');
+ if(!c.on)return;
+ const perm=await LN.checkPermissions().catch(()=>({display:'denied'}));
+ if(perm.display!=='granted')return;
+ try{await LN.registerActionTypes({types:[{id:'ALT_REMINDER',actions:[{id:'open',title:'Open'},{id:'snooze',title:'Snooze 1 h'}]}]})}catch(e){}
+ try{await LN.createChannel({id:NT_CH2,name:'Important reminders',description:'Work tasks and milestones',importance:5,visibility:1,vibration:true,lights:true,lightColor:'#6366f1'})}catch(e){}
+ const list=ntBuild();
+ if(!list.length)return;
+ const notes=list.map(x=>{const st=ntStyle(x.kind);return {
+  id:ntHash(x.key),title:x.title,body:x.body,largeBody:x.body+'\n'+st.label+' · '+ntFmt(x.lead)+' before · '+new Date(x.when).toLocaleString(),
+  summaryText:'Altitude',group:'altitude',iconColor:st.color,channelId:NT_CH2,actionTypeId:'ALT_REMINDER',
+  schedule:{at:x.when,allowWhileIdle:true},extra:{key:x.key,title:x.title,body:x.body,kind:x.kind}
+ }});
+ await LN.schedule({notifications:notes});
+ localStorage.setItem(NT_IDS_KEY,JSON.stringify(notes.map(n=>n.id)));
+ window._ntCount=notes.length;
+}
+function ntListen(){
+ if(!ntNative()||window._ntListening)return;window._ntListening=true;
+ try{ntLN().addListener('localNotificationActionPerformed',e=>{
+  const n=e.notification||{},x=n.extra||{};
+  if(e.actionId==='snooze'){
+   ntLN().schedule({notifications:[{id:ntHash('snz'+Date.now()),title:n.title||'Reminder',body:n.body||'',channelId:NT_CH2,iconColor:ntStyle(x.kind).color,actionTypeId:'ALT_REMINDER',schedule:{at:new Date(Date.now()+3600000),allowWhileIdle:true},extra:x}]}).then(()=>toast('Snoozed for 1 hour')).catch(()=>{});
+   return;
+  }
+  U.view=(x.key||'').startsWith('m')?'miles':'work';render();
+ })}catch(e){}
+}
+/* Settings with custom lead times */
+window._ntLeadsDraft=null;
+function ntLeadsHTML(){
+ const L=window._ntLeadsDraft||[];
+ return L.length?L.map(n=>`<span style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(99,102,241,.12);color:var(--tx);font-size:13px;font-weight:700">${esc(ntFmt(n))} before<button type="button" data-a="ntLeadDel" data-v="${n}" style="all:unset;cursor:pointer;color:#be123c;font-weight:900;padding:0 2px">×</button></span>`).join(''):'<span style="font-size:12px;color:var(--mu)">No reminders chosen yet. Add one below.</span>';
+}
+H.ntOpen=()=>{
+ const c=ntCfg();window._ntLeadsDraft=c.leads.slice();
+ const nat=ntNative();
+ modal(`<h3>Reminders</h3>
+  <p class="sub" style="margin:4px 0 10px">${nat?'Important alerts arrive on this phone, even when Altitude is closed.':'Browser mode: reminders show when you open the app. Use the Android app for alerts when closed.'}</p>
+  <div class="nt-row"><div><b>Reminders on</b><small>Turn all reminders on or off</small></div><input type="checkbox" id="nt-on" ${c.on?'checked':''}></div>
+  <div class="nt-row"><div><b>Work tasks</b><small>Open tasks, on their date</small></div><input type="checkbox" id="nt-tasks" ${c.tasks?'checked':''}></div>
+  <div class="nt-row"><div><b>Milestones</b><small>Birthdays, anniversaries and yearly events</small></div><input type="checkbox" id="nt-miles" ${c.miles?'checked':''}></div>
+  <div class="nt-row"><div><b>Morning time</b><small>Work task alerts arrive at this time</small></div><input type="time" id="nt-morning" value="${c.morning}"></div>
+  <div style="padding:12px 0;border-bottom:1px solid var(--line)"><b style="font-size:14px">Remind me before</b><small style="display:block;font-size:12px;color:var(--mu);margin:2px 0 8px">Add as many as you like, for example 4 hours or 5 days before.</small>
+   <div id="nt-leads" style="display:flex;flex-wrap:wrap;gap:6px">${ntLeadsHTML()}</div>
+   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${[[0,'At time'],[15,'15 min'],[60,'1 hour'],[240,'4 hours'],[1440,'1 day'],[7200,'5 days']].map(([v,l])=>`<button type="button" data-a="ntLeadAdd" data-v="${v}" style="all:unset;cursor:pointer;padding:6px 10px;border-radius:999px;border:1px dashed var(--line);font-size:12px;font-weight:700;color:var(--tx)">+ ${l}</button>`).join('')}</div>
+   <div style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="number" id="nt-lnum" min="0" value="2" style="width:90px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--cd);color:var(--tx);padding:0 8px;font:inherit"><select id="nt-lunit" style="height:40px;border-radius:10px;border:1px solid var(--line);background:var(--cd);color:var(--tx);padding:0 8px;font:inherit"><option value="1">minutes</option><option value="60" selected>hours</option><option value="1440">days</option></select><button type="button" class="ui-btn ui-ghost" data-a="ntLeadCustom" style="min-height:40px">Add</button></div>
+  </div>
+  <div style="display:grid;gap:8px;margin-top:12px">
+   ${nat?'<button type="button" class="ui-btn ui-ghost" data-a="ntPerm">Allow notifications on this phone</button><button type="button" class="ui-btn ui-ghost" data-a="ntTest">Send a test in 5 seconds</button>':'<button type="button" class="ui-btn ui-ghost" data-a="ntWebPerm">Allow browser notifications</button>'}
+  </div>
+  <div class="sm-foot" style="margin-top:14px"><button type="button" class="ui-btn ui-ghost" data-a="mx">Cancel</button><button type="button" class="ui-btn ui-primary" data-a="ntSave">Save</button></div>`);
+};
+H.remind=H.ntOpen;
+function ntLeadsRedraw(){const el=document.getElementById('nt-leads');if(el)el.innerHTML=ntLeadsHTML()}
+H.ntLeadAdd=t=>{const v=+t.dataset.v;window._ntLeadsDraft=[...new Set([...(window._ntLeadsDraft||[]),v])].sort((a,b)=>b-a);ntLeadsRedraw()};
+H.ntLeadDel=t=>{const v=+t.dataset.v;window._ntLeadsDraft=(window._ntLeadsDraft||[]).filter(x=>x!==v);ntLeadsRedraw()};
+H.ntLeadCustom=()=>{
+ const n=+((document.getElementById('nt-lnum')||{}).value)||0;const u=+((document.getElementById('nt-lunit')||{}).value)||60;
+ const min=Math.round(n*u);
+ if(min<0||min>60*24*60)return toast('Choose up to 60 days');
+ window._ntLeadsDraft=[...new Set([...(window._ntLeadsDraft||[]),min])].sort((a,b)=>b-a);ntLeadsRedraw();
+};
+H.ntSave=()=>{
+ const g=id=>document.getElementById(id);
+ const leads=(window._ntLeadsDraft||[]).length?(window._ntLeadsDraft||[]):[0];
+ const c={on:g('nt-on').checked,tasks:g('nt-tasks').checked,miles:g('nt-miles').checked,morning:g('nt-morning').value||'09:00',leads,quietFrom:ntCfg().quietFrom,quietTo:ntCfg().quietTo};
+ ntSaveCfg(c);
+ if(typeof close==='function')close();
+ toast(c.on?'Reminders saved':'Reminders turned off');
+ ntQueue();
+};
+H.ntTest=async()=>{
+ if(!ntNative())return;
+ const LN=ntLN();const perm=await LN.checkPermissions().catch(()=>({display:'denied'}));
+ if(perm.display!=='granted')return toast('Allow notifications first');
+ try{await LN.registerActionTypes({types:[{id:'ALT_REMINDER',actions:[{id:'open',title:'Open'},{id:'snooze',title:'Snooze 1 h'}]}]})}catch(e){}
+ try{await LN.createChannel({id:NT_CH2,name:'Important reminders',description:'Work tasks and milestones',importance:5,visibility:1,vibration:true,lights:true,lightColor:'#6366f1'})}catch(e){}
+ await LN.schedule({notifications:[{id:ntHash('test'+Date.now()),title:'⭐ Altitude test',body:'Your reminders are working',largeBody:'Your important reminders will look like this.',summaryText:'Altitude',group:'altitude',iconColor:'#6366f1',channelId:NT_CH2,actionTypeId:'ALT_REMINDER',schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true}}]});
+ toast('Test reminder in 5 seconds');
+};
+
+/* ===== 2026-12-31.170 · Designed notifications: a custom banner per reminder (altitude graphic, countdown pill, accent), structured text, group summary ===== */
+function ntWrap(g,text,x,y,maxW,lh,maxLines){
+ const words=String(text||'').split(/\s+/);let line='',lines=[];
+ for(const w of words){const t=line?line+' '+w:w;if(g.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t}
+ if(line)lines.push(line);
+ lines=lines.slice(0,maxLines);
+ if(lines.length===maxLines&&words.length&&lines.join(' ').length<String(text).length){lines[maxLines-1]=lines[maxLines-1].replace(/\s*\S*$/,'')+'…'}
+ lines.forEach((l,i)=>g.fillText(l,x,y+i*lh));
+ return lines.length;
+}
+function ntBannerB64(x){
+ const W=1200,H=600,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+ const st=ntStyle(x.kind),accent=st.color;
+ const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#0a0f1f');bg.addColorStop(.55,'#1b1a4a');bg.addColorStop(1,'#0c3443');
+ g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.strokeStyle='rgba(255,255,255,.05)';g.lineWidth=1;
+ for(let i=0;i<=W;i+=60){g.beginPath();g.moveTo(i,0);g.lineTo(i,H);g.stroke()}
+ for(let j=0;j<=H;j+=60){g.beginPath();g.moveTo(0,j);g.lineTo(W,j);g.stroke()}
+ for(let i=1;i<=5;i++){g.beginPath();g.arc(W*.82,H*1.05,i*115,Math.PI*1.08,Math.PI*1.92);g.strokeStyle='rgba(255,255,255,'+(0.22-i*0.035)+')';g.lineWidth=2;g.stroke()}
+ g.beginPath();g.moveTo(0,H);g.lineTo(0,H*.99);g.lineTo(W*.16,H*.95);g.lineTo(W*.29,H*.97);g.lineTo(W*.44,H*.93);g.lineTo(W*.58,H*.97);g.lineTo(W*.73,H*.94);g.lineTo(W,H*.98);g.lineTo(W,H);g.closePath();
+ g.fillStyle='rgba(255,255,255,.06)';g.fill();
+ g.strokeStyle=accent;g.lineWidth=3;g.globalAlpha=.7;g.beginPath();g.moveTo(0,H*.99);g.lineTo(W*.16,H*.95);g.lineTo(W*.29,H*.97);g.lineTo(W*.44,H*.93);g.lineTo(W*.58,H*.97);g.lineTo(W*.73,H*.94);g.lineTo(W,H*.98);g.stroke();g.globalAlpha=1;
+ g.fillStyle=accent;g.fillRect(72,118,8,112);
+ g.font='700 26px sans-serif';g.fillStyle='rgba(255,255,255,.75)';
+ g.fillText(st.label.toUpperCase()+'   ·   ALTITUDE',100,150);
+ const pill=(x.lead===0?'NOW':ntFmt(x.lead).toUpperCase()+' TO GO');
+ g.font='800 30px sans-serif';const pw=g.measureText(pill).width+48;
+ g.fillStyle=accent;g.beginPath();g.roundRect?g.roundRect(100,178,pw,58,29):g.rect(100,178,pw,58);g.fill();
+ g.fillStyle='#ffffff';g.fillText(pill,124,217);
+ g.font='800 62px sans-serif';g.fillStyle='#ffffff';
+ const title=String(x.title||'').replace(/^[^\p{L}\p{N}]+/u,'').trim()||String(x.title||'');
+ ntWrap(g,title,100,318,W-180,74,2);
+ g.font='400 30px sans-serif';g.fillStyle='rgba(255,255,255,.78)';
+ ntWrap(g,x.body||'',100,448,W-200,40,1);
+ g.font='600 24px sans-serif';g.fillStyle='rgba(255,255,255,.55)';
+ g.fillText(new Date(x.when).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),100,516);
+ return cv.toDataURL('image/png').split(',')[1];
+}
+async function ntBannerUri(x){
+ const FS=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem;
+ if(!FS)return null;
+ try{const b64=ntBannerB64(x);const path='ntb/'+ntHash(x.key)+'.png';const r=await FS.writeFile({path,data:b64,directory:'CACHE',recursive:true});return r.uri||null}catch(e){return null}
+}
+async function ntSync(){
+ if(!ntNative())return;
+ const LN=ntLN(),c=ntCfg();
+ let prev=[];try{prev=JSON.parse(localStorage.getItem(NT_IDS_KEY)||'[]')}catch(e){}
+ if(prev.length){try{await LN.cancel({notifications:prev.map(id=>({id}))})}catch(e){}}
+ localStorage.setItem(NT_IDS_KEY,'[]');
+ if(!c.on)return;
+ const perm=await LN.checkPermissions().catch(()=>({display:'denied'}));
+ if(perm.display!=='granted')return;
+ try{await LN.registerActionTypes({types:[{id:'ALT_REMINDER',actions:[{id:'open',title:'Open'},{id:'snooze',title:'Snooze 1 h'}]}]})}catch(e){}
+ try{await LN.createChannel({id:NT_CH2,name:'Important reminders',description:'Work tasks and milestones',importance:5,visibility:1,vibration:true,lights:true,lightColor:'#6366f1'})}catch(e){}
+ const list=ntBuild().slice(0,120);
+ if(!list.length)return;
+ const notes=[];
+ for(const x of list){
+  const st=ntStyle(x.kind),id=ntHash(x.key);
+  const uri=await ntBannerUri(x);
+  const when=new Date(x.when).toLocaleString('en-IN',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const n={
+   id,title:(L=>L===0?'Now · ':ntFmt(x.lead)+' to go · ')(x.lead)+x.title,
+   body:(x.body||'')+' · '+when,
+   largeBody:['◆ '+st.label.toUpperCase()+'  ·  '+ntFmt(x.lead)+' before','',x.title,'🗓  '+when,x.body?'▸ '+x.body:'','','Tap Open to view · Snooze for one hour'].filter(l=>l!==undefined).join('\n'),
+   summaryText:'Altitude · your schedule',group:'altitude',groupSummary:false,iconColor:st.color,channelId:NT_CH2,actionTypeId:'ALT_REMINDER',
+   schedule:{at:x.when,allowWhileIdle:true},extra:{key:x.key,title:x.title,body:x.body,kind:x.kind}
+  };
+  if(uri)n.attachments=[{id:'banner',url:uri}];
+  notes.push(n);
+ }
+ await LN.schedule({notifications:notes});
+ localStorage.setItem(NT_IDS_KEY,JSON.stringify(notes.map(n=>n.id)));
+ window._ntCount=notes.length;
+}
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
