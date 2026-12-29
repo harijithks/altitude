@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.173';
+const APP_VER='2026-12-31.174';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -14155,6 +14155,43 @@ function syncLabel(){
   return _onUser.apply(this,arguments);
  };
 })();
+
+/* ===== 2026-12-31.174 · Aptitude: One-word substitution added; coverage list updated to what is built ===== */
+const OWS_PAIRS=[
+ ['One who believes in the existence of God','Theist'],['A person who eats too much','Glutton'],['Fear of heights','Acrophobia'],
+ ['One who knows everything','Omniscient'],['The study of insects','Entomology'],['Government by the wealthy','Plutocracy'],
+ ['A speech given without preparation','Impromptu'],['One who lives alone, away from society','Hermit'],['The killing of a king','Regicide'],
+ ['Relating to the stars','Stellar'],['A person who speaks many languages','Polyglot'],['Lasting for a very short time','Ephemeral'],
+ ['One who cannot be defeated','Invincible'],['A doctor who treats the eye','Ophthalmologist'],['Pertaining to a city','Urban'],
+ ['A person who is unable to read or write','Illiterate'],['A list of books or works by one author','Bibliography'],
+ ['Excessive love of oneself','Narcissism'],['A place where animals are kept for display','Zoo'],['Able to be understood by only a few','Esoteric']
+];
+function owsGen(){
+ const pick=AP_R(OWS_PAIRS);
+ const wrong=AP_SH(OWS_PAIRS.filter(p=>p!==pick).map(p=>p[1])).slice(0,3);
+ const opts=AP_SH([pick[1],...wrong]);
+ const a=opts.indexOf(pick[1]);
+ return {q:'Choose the one word for: "'+pick[0]+'"',opts,a,steps:['Read the phrase and identify its core meaning: '+pick[0].toLowerCase(),'Only one word matches the meaning exactly','Answer: '+pick[1]]};
+}
+AP_TOPICS.push({id:'ows',sec:'verbal',name:'One-word substitution',ic:'💬',
+ theory:'A one-word substitution replaces a whole phrase with a single precise word. Most of these words share a root: the Greek or Latin part tells you the meaning.',
+ formulas:['Phrase → one word that carries the same meaning','Roots: phil (love), theo (god), omni (all), poly (many), hetero (other)'],
+ fast:{t:'Find the root, then match the meaning',steps:['Read the phrase and find its key idea','Check the root of each option','Choose the single word whose meaning is exact'],ex:'"One who knows everything" → omni (all) + sci (know) = omniscient'},
+ traps:['A word that is close in meaning is not always exact: check the whole phrase','Prefer the precise word over a general one'],
+ gen:owsGen});
+Object.assign(APT_PREMIUM,{ows:{why:'Many single words were coined from Greek and Latin roots, so one word packs a whole definition. Learning the roots lets you decode words you have never seen.',rare:['Phobia = fear (acro = height; claustro = enclosed spaces; xeno = strangers).','-cide = killing (regicide, homicide); -logy = study of (entomology, geology).','Plutocracy = rule by the rich; autocracy = rule by one person; democracy = rule by the people.']}});
+Object.assign(APT_WORKED,{ows:{t:'Choose the one word for "One who knows everything"',s:['Core meaning: complete knowledge','omni = all, sci = know → omniscient','Check: the other options (illiterate, hermit, impromptu) do not fit the meaning','Answer: Omniscient']}});
+(function(){
+ const st=document.createElement('style');st.textContent='';document.head.appendChild(st);
+})();
+AX_COVERAGE.forEach(row=>{
+ if(row[0]==='Antonyms and one-word substitution')row[1]='in';
+ if(row[0]==='Grammar and error spotting')row[1]='in';
+ if(row[0]==='Simplification and approximation')row[1]='in';
+ if(row[0]==='Line, caselet and mixed DI')row[1]='part';
+ if(row[0]==='Seating arrangement and puzzles')row[1]='part';
+ if(row[0]==='Reading comprehension')row[1]='part';
+});
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
