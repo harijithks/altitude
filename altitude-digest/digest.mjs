@@ -1,8 +1,11 @@
 // Altitude daily digest. Runs on a schedule (GitHub Actions). Node 20+.
-// Env: FIREBASE_SERVICE_ACCOUNT (JSON), UID, TO_EMAIL, RESEND_API_KEY, FROM_EMAIL
+// Env: FIREBASE_SERVICE_ACCOUNT (JSON), ALT_UID, TO_EMAIL, RESEND_API_KEY, FROM_EMAIL
 import admin from 'firebase-admin';
 import { renderEmail } from './template.mjs';
 
+const REQUIRED = ['FIREBASE_SERVICE_ACCOUNT', 'ALT_UID', 'TO_EMAIL', 'RESEND_API_KEY', 'FROM_EMAIL'];
+const missing = REQUIRED.filter(k => !process.env[k]);
+if (missing.length) throw new Error('Missing GitHub secrets (add them under Settings > Secrets > Actions): ' + missing.join(', '));
 const need = k => { if (!process.env[k]) throw new Error('Missing secret: ' + k); return process.env[k]; };
 admin.initializeApp({ credential: admin.credential.cert(JSON.parse(need('FIREBASE_SERVICE_ACCOUNT'))) });
 
@@ -38,7 +41,7 @@ async function send({ subject, html, attachment }) {
   return r.json();
 }
 
-const uid = need('UID');
+const uid = need('ALT_UID');
 const { state, ts } = await loadState(uid);
 const data = JSON.parse(state);
 const quote = await dailyQuote();
