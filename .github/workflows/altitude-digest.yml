@@ -28,7 +28,7 @@ jobs:
           cd altitude-digest && node digest.mjs
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          UID: ${{ secrets.ALTITUDE_UID }}
+          ALT_UID: ${{ secrets.ALTITUDE_UID }}
           TO_EMAIL: ${{ secrets.TO_EMAIL }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
