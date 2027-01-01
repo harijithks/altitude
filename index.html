@@ -2039,7 +2039,7 @@ function paintOT(){if(U.view!=='att'||!U.ar)return;const r=R(U.ar);if(!r)return;
   const pill=document.createElement('i');pill.className='otb';pill.textContent='+'+txt;pill.title='Overtime '+txt+(e.note?' · '+e.note:'');btn.appendChild(pill)})}
 const _render2=render;render=function(){_render2();paintOT()};
 /* ===== Version control: always run the newest build ===== */
-const APP_VER='2026-12-31.174';
+const APP_VER='2026-12-31.176';
 if('serviceWorker' in navigator){let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}})}
 H.cloud=()=>{if(!CL.u)return;const st=!navigator.onLine?'Offline. Changes are kept on this device and sync automatically when you reconnect.':CL.sync=='saving'?'Saving changes…':CL.sync=='error'?'Sync problem. Changes will retry when the connection returns.':'All changes synced'+(CL.last?' at '+new Date(CL.last).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'')+'.';
  modal(`<h3>Your account</h3><div class="fl" style="margin-top:12px"><span><b>${esc(CL.u.displayName||'Signed in')}</b><br><small style="color:var(--mu)">${esc(CL.u.email||'')}</small></span></div><p class="sub" style="margin:14px 0 4px">${st}</p><p class="sub" style="margin:0 0 6px">Live sync is on. Changes from your other devices appear here automatically.</p><p class="sub" style="margin:0 0 16px;font-size:11px">App version ${APP_VER}</p><div class="r2" style="justify-content:space-between"><button class="btn gh" data-a="mx">Close</button><button class="btn dg" data-a="gso">Sign out</button></div>`)};
@@ -14192,6 +14192,97 @@ AX_COVERAGE.forEach(row=>{
  if(row[0]==='Seating arrangement and puzzles')row[1]='part';
  if(row[0]==='Reading comprehension')row[1]='part';
 });
+
+/* ===== 2026-12-31.175 · Benefit links open as a button; unpaid leave has its own dark colour, distinct from unmarked days ===== */
+const MX_UNPAID='#1e293b';
+function mxLinkButtons(){
+ document.querySelectorAll('#app a[href^="http"]').forEach(a=>{
+  if(a.dataset.mxBtn)return;
+  if(!/open|link|document/i.test(a.textContent||''))return;
+  a.dataset.mxBtn='1';
+  a.textContent='🔗 Open link ↗';
+  a.target='_blank';a.rel='noopener';
+  a.setAttribute('style','display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:10px 16px;border-radius:14px;font-size:13px;font-weight:800;color:#fff;text-decoration:none;background:linear-gradient(135deg,#6366f1,#22d3ee);box-shadow:0 10px 20px -12px rgba(99,102,241,.8)');
+  a.addEventListener('click',e=>{
+   const C=window.Capacitor;
+   if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Browser){e.preventDefault();C.Plugins.Browser.open({url:a.href}).catch(()=>window.open(a.href,'_blank'))}
+  });
+ });
+}
+function mxUnpaidStyle(){
+ document.querySelectorAll('#app button.ad.U').forEach(b=>{
+  b.style.setProperty('background',MX_UNPAID,'important');
+  b.style.setProperty('border-color',MX_UNPAID,'important');
+  b.style.setProperty('color','#ffffff','important');
+  b.style.setProperty('font-weight','800','important');
+ });
+ // legend dot for Unpaid leave
+ document.querySelectorAll('#app *').forEach(el=>{
+  if(el.children.length===0&&/^\s*Unpaid leave\s*$/.test(el.textContent||'')){
+   const dot=el.parentElement&&el.parentElement.querySelector(':scope > span,:scope > i');
+   if(dot&&dot!==el)dot.style.background=MX_UNPAID;
+  }
+ });
+}
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  try{if(U.view==='att'){mxLinkButtons();mxUnpaidStyle()}}catch(e){}
+  return r;
+ };
+})();
+
+/* ===== 2026-12-31.176 · Only completed months are unsettled. The current and future months are shown as in progress, never red or amber ===== */
+function mxMonthState(ym){const cur=td().slice(0,7);return ym<cur?'past':(ym===cur?'current':'future')}
+(function(){
+ const base=render;
+ render=function(){
+  const r=base.apply(this,arguments);
+  try{
+   if(U.view==='att'){
+    const role=R(U.ar);
+    if(role){
+     // final rule for every month tile: only completed months can be unsettled
+     document.querySelectorAll('#app button[data-a="amset"]').forEach(b=>{
+      const m=b.dataset.v;if(!m)return;
+      b.classList.remove('s-ok','s-pa','s-pe');
+      const had=(AT(role).set||[]).some(x=>x.ym===m)||Object.keys(AT(role).days||{}).some(k=>k.startsWith(m));
+      const due=mxMonthLine(role,m);
+      const settled=payStatus(role,m)==='settled';
+      if(mxMonthState(m)!=='past'){if(settled&&had)b.classList.add('s-ok');return}
+      if(due<=0.5){if(had)b.classList.add('s-ok');return}
+      if(settled)b.classList.add('s-ok');
+      else b.classList.add(payStatus(role,m)==='partial'?'s-pa':'s-pe');
+     });
+     const st=document.querySelector('#app .mx-status');
+     if(st){
+      const m=U.am;
+      if(m&&mxMonthState(m)!=='past'){
+       const settled=payStatus(role,m)==='settled';
+       st.classList.remove('no');st.classList.toggle('ok',settled);
+       st.innerHTML=`<div class="dot">${settled?'✅':'🕒'}</div><div><b>${settled?'Settled so far':'In progress'}</b><small>${mxMonthState(m)==='future'?'This month has not started yet.':'The month is not over. Its status is final at month end.'}</small></div>`;
+      }
+     }
+    }
+   }
+   if(U.view==='pays'){
+    const cur=td().slice(0,7);
+    document.querySelectorAll('#app [data-all-dues] .ad-m').forEach(box=>{
+     const btn=box.querySelector('.ad-mh button[data-v]');if(!btn)return;
+     const ym=btn.dataset.v;
+     if(mxMonthState(ym)==='past')return;
+     const tot=box.querySelector('.ad-mt span:last-child');
+     if(tot)tot.style.color='var(--mu)';
+     const lab=box.querySelector('.ad-mt span:first-child');
+     if(lab)lab.textContent='In progress · not final yet';
+     box.style.opacity='.85';
+    });
+   }
+  }catch(e){}
+  return r;
+ };
+})();
 document.addEventListener('change',e=>{const c=e.target.dataset.c;c&&C[c]&&C[c](e.target)});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.s,v=Object.fromEntries(new FormData(f));
 if(k=='pw'){CL.pw=v.pw;close();CL.next&&CL.next();return}
